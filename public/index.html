@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Agendador WhatsApp - Telegram WebApp</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="icon-badge">📱</div>
+        <div>
+          <h1>Agendador WhatsApp</h1>
+          <p class="subtitle">Disparos programados via Telegram</p>
+        </div>
+      </div>
+      <div id="wa-status-badge" class="status-badge connecting">
+        <span class="status-dot"></span>
+        <span id="wa-status-text">Verificando...</span>
+      </div>
+    </header>
+
+    <!-- Banner QR Code caso desconectado -->
+    <div id="qr-banner" class="qr-banner hidden">
+      <div class="qr-info">
+        <h3>⚡ Conectar WhatsApp</h3>
+        <p>Abra o WhatsApp no seu celular > Dispositivos conectados > Conectar um dispositivo e escaneie o código abaixo:</p>
+      </div>
+      <div class="qr-img-wrapper">
+        <img id="qr-image" src="" alt="QR Code WhatsApp">
+      </div>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <div class="tab-nav">
+      <button id="tab-btn-form" class="tab-btn active" onclick="switchTab('form')">✨ Novo Agendamento</button>
+      <button id="tab-btn-list" class="tab-btn" onclick="switchTab('list')">📋 Agendados (<span id="msg-count">0</span>)</button>
+    </div>
+
+    <!-- Conteúdo da Aba 1: Formulário -->
+    <section id="tab-form" class="tab-content active">
+      <form id="schedule-form" class="glass-card">
+        <div class="input-group">
+          <label for="phone-numbers">Contatos / Números WhatsApp</label>
+          <textarea id="phone-numbers" rows="2" placeholder="Ex: 11999998888, 21988887777 (com DDD)" required></textarea>
+          <small class="hint">Insira os números com DDD. Separe múltiplos números por vírgula.</small>
+        </div>
+
+        <div class="input-group">
+          <label for="scheduled-datetime">Data e Horário do Envio</label>
+          <input type="datetime-local" id="scheduled-datetime" required>
+        </div>
+
+        <div class="input-group">
+          <label for="message-text">Mensagem</label>
+          <textarea id="message-text" rows="4" placeholder="Digite aqui o texto da mensagem..." required></textarea>
+          <div class="text-footer">
+            <span id="char-count">0 caracteres</span>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit" class="primary-btn">
+          <span class="btn-text">📅 Programar Mensagem</span>
+          <div class="spinner hidden"></div>
+        </button>
+      </form>
+    </section>
+
+    <!-- Conteúdo da Aba 2: Lista de Mensagens -->
+    <section id="tab-list" class="tab-content">
+      <div class="list-header">
+        <h2>Histórico e Agendamentos</h2>
+        <button onclick="loadMessages()" class="icon-btn" title="Atualizar">🔄</button>
+      </div>
+      <div id="messages-list" class="messages-container">
+        <!-- Itens inseridos dinamicamente pelo app.js -->
+        <div class="empty-state">Carregando agendamentos...</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
