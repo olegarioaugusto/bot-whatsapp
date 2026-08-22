@@ -9,7 +9,7 @@ const { initTelegramBot, notifyTelegramUser } = require('./telegramBot');
 const { initScheduler } = require('./scheduler');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
 
 app.use(cors());
@@ -124,18 +124,18 @@ app.get('/api/status', (req, res) => {
 });
 
 // Inicialização dos serviços
-async function startApp() {
+function startApp() {
   initDb();
-  await connectToWhatsApp();
+  connectToWhatsApp().catch(err => console.error('Erro ao conectar WhatsApp:', err));
   initTelegramBot(process.env.TELEGRAM_BOT_TOKEN, WEBAPP_URL);
   initScheduler();
 
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`\n==================================================`);
-    console.log(`🌐 Servidor Web & API ativo na porta ${PORT}`);
+    console.log(`🌐 Servidor Web & API ativo na porta ${PORT} (0.0.0.0)`);
     console.log(`📱 WebApp disponível em: ${WEBAPP_URL}`);
     console.log(`==================================================\n`);
   });
 }
 
-startApp().catch(err => console.error('Erro ao iniciar a aplicação:', err));
+startApp();
