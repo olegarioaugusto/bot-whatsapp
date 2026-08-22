@@ -1,7 +1,8 @@
 FROM node:20-alpine
 
-# Instala o Chromium no Alpine Linux para o Railway
+# Instala Git e Chromium no Alpine Linux
 RUN apk add --no-cache \
+    git \
     chromium \
     nss \
     freetype \
