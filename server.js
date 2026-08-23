@@ -9,7 +9,9 @@ const { initTelegramBot, notifyTelegramUser } = require('./telegramBot');
 const { initScheduler } = require('./scheduler');
 
 const app = express();
-const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+
+// Porta fixa 3000 alinhada 100% com a porta do Railway (Port 3000)
+const PORT = 3000;
 const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
 
 app.use(cors());
