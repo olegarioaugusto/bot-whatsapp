@@ -361,7 +361,7 @@ function letivo(s) {
   if (e && CATS[e.cat].letivo === false) return false;
   return !c.sem.has(s);
 }
-const nomeEv = e => e ? (CATS[e.cat].nome + (e.nome ? ` – ${e.nome}` : "")) : "";
+const nomeEv = e => !e ? "" : !e.nome ? CATS[e.cat].nome : e.cat === "feriado" ? `${CATS[e.cat].nome} – ${e.nome}` : e.nome;
 
 /* situação agora: em aula, intervalo, entre aulas, ou fora de turno */
 function situacao() {

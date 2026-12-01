@@ -27,7 +27,8 @@ window.CAT_CALENDARIO = {
   seguranca:   { nome: "Dia Nacional de Segurança e de Saúde nas Escolas", cor: "#9999c8" },
   professor:   { nome: "Comemoração do Dia do Professor",           cor: "#bb27f5" },
   familia:     { nome: "Dia Estadual da Família na Escola",         cor: "#ec702d" },
-  termino:     { nome: "Término das aulas / conselho de classe",    cor: "#194270" }
+  termino:     { nome: "Término das aulas / conselho de classe",    cor: "#194270" },
+  atitude:     { nome: "Dia do Estudante de Atitude",               cor: "#06cbf8" }
 };
 
 window.CALENDARIOS = {
@@ -97,6 +98,72 @@ window.CALENDARIOS = {
 12-01..12-04 | blocos
 12-08 | culminancia
 12-18 | termino
+12-25 | feriado | Natal
+`
+  },
+  2027: {
+    fonte: "Calendário Escolar 2027, SIAP (siap.educacao.go.gov.br)",
+    inicio: "2027-01-18",
+    fim: "2027-12-17",
+    oficial: { semestre1: 110, semestre2: 92, total: 202, meses: [10, 17, 21, 21, 19, 22, 0, 22, 20, 17, 20, 13] },
+    semAula: "10-15",
+    sabadosLetivos: "",
+    eventos: `
+01-01 | feriado | Ano Novo
+01-02 | recesso
+01-04..01-09 | recesso
+01-11..01-15 | recesso
+01-18 | inicio
+01-19 | acolhimento | Início das aulas e acolhimento dos estudantes
+02-02 | avaliacao
+02-05 | trabalho
+02-08 | recesso
+02-09 | feriado | Carnaval
+02-10 | recesso
+03-01 | avaliacao
+03-03 | trabalho
+03-15 | atitude
+03-25 | recesso
+03-26 | feriado | Sexta-feira Santa
+03-28 | feriado | Páscoa
+03-30..04-01 | blocos
+04-09 | conselho
+04-20 | paz
+04-21 | feriado | Tiradentes
+05-01 | feriado | Dia do Trabalho
+05-05 | trabalho
+05-27 | feriado | Corpus Christi
+05-28 | recesso
+06-01 | avaliacao
+06-15..06-17 | blocos
+06-23 | culminancia
+06-30 | conselho
+07-01..07-30 | ferias
+08-02 | trabalho
+08-03 | acolhimento | Retorno das aulas
+08-06 | mariapenha
+08-11 | estudante
+09-01 | trabalho
+09-06 | recesso
+09-07 | feriado | Independência do Brasil
+09-17 | transito
+09-21..09-23 | blocos
+10-05 | avaliacao
+10-07 | seguranca
+10-08 | conselho
+10-11 | recesso
+10-12 | feriado | Nossa Senhora Aparecida
+10-15 | professor
+10-21 | familia
+10-28 | feriado | Dia do Servidor Público (provável; não consta na lista de feriados)
+11-02 | feriado | Finados
+11-03 | avaliacao
+11-10 | trabalho
+11-15 | feriado | Proclamação da República
+11-20 | feriado | Dia Nacional de Zumbi e da Consciência Negra
+11-30..12-02 | blocos
+12-08 | culminancia
+12-17 | termino
 12-25 | feriado | Natal
 `
   }
