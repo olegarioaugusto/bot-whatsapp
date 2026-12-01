@@ -89,6 +89,6 @@ Página estática em `public/horario/` (servida em `/horario/` pelo servidor Exp
 - **Dia:** um cartão por turma com as aulas do dia; tocar num nome destaca as aulas do professor (demais em hachura).
 - **Grade geral:** a semana inteira na mesma disposição da planilha; tocar num nome destaca as aulas do professor (demais em hachura).
 - **Por turma:** grade semanal da turma e aulas por professor.
-- **Por professor:** soma todos os turnos: aulas, horas, turmas, dias na escola e janelas, com uma grade por turno.
+- **Por professor:** soma todos os turnos: aulas, horas, turmas, dias na escola e janelas, com uma grade por turno; tocar numa turma destaca as aulas dela (demais em hachura).
 
 Para alterar, edite `public/horario/dados.js`: cada turno tem `horarios` (intervalo entre colchetes), `turmas` e `dias` (uma linha por aula, nomes na ordem das turmas).

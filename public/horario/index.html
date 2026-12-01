@@ -455,6 +455,7 @@ function renderLista() {
     return `<li><button class="${p === st.prof ? "sel" : ""}" data-p="${esc(p)}"><span>${esc(nome(p))}</span><small>${P[p].length} aulas · ${tks}</small></button></li>`;
   }).join("") || `<li style="padding:10px 14px;color:var(--mut)">Nenhum nome encontrado.</li>`;
 }
+let pHl = null; /* {tk, turma} destacada no horário do professor */
 function renderProf() {
   renderLista();
   const box = $("who"), p = st.prof;
@@ -473,19 +474,28 @@ function renderProf() {
     const t = T[tk], Lt = L.filter(x => x.tk === tk);
     const mt = Lt.reduce((s, x) => s + durA(tk, x.a), 0);
     h += `<h3>Turno ${esc(t.nome.toLowerCase())} <small>${Lt.length} aulas${t.temHora ? ` · ${fmtH(mt)}` : ""}</small></h3>`;
-    h += semGrid(tk, (d, a) => {
+    const hlT = pHl && pHl.tk === tk ? pHl.turma : null;
+    let g = semGrid(tk, (d, a) => {
       const x = Lt.find(y => y.d === d && y.a === a);
-      if (x) return `<a class="c on lk" style="--c:${cor(d)}" href="#turma/${tk}/${encodeURIComponent(t.turmas[x.t])}" title="${DN[d]}, ${a + 1}ª aula">${esc(t.turmas[x.t])}</a>`;
+      if (x) return `<a class="c on lk${hlT === t.turmas[x.t] ? " sel" : ""}" style="--c:${cor(d)}" href="#turma/${tk}/${encodeURIComponent(t.turmas[x.t])}" title="${DN[d]}, ${a + 1}ª aula">${esc(t.turmas[x.t])}</a>`;
       const as = Lt.filter(y => y.d === d).map(y => y.a);
       const isJan = as.length && a > Math.min(...as) && a < Math.max(...as);
       return `<div class="c${isJan ? " janela" : ""}">${isJan ? "janela" : ""}</div>`;
     });
+    if (hlT) g = g.replace('<div class="sem">', '<div class="sem foco">');
+    h += g;
     const porT = {};
     Lt.forEach(x => { const n = t.turmas[x.t]; porT[n] = (porT[n] || 0) + 1; });
-    h += `<p class="mini">Turmas: ${Object.entries(porT).map(([n, c]) => `<b>${esc(n)}</b> (${c})`).join(" · ")}</p>`;
+    h += `<p class="mini">Turmas no ${esc(t.nome.toLowerCase())}. Toque numa turma para destacar as aulas dela na grade:</p><div class="tags">` +
+      Object.entries(porT).map(([n, c]) => `<button class="tag" data-tk="${tk}" data-hl="${esc(n)}" aria-pressed="${hlT === n}">${esc(n)} <b>${c}</b></button>`).join("") + `</div>`;
   }
   box.innerHTML = h;
 }
+$("who").addEventListener("click", e => {
+  const b = e.target.closest("button[data-hl]"); if (!b) return;
+  pHl = pHl && pHl.tk === b.dataset.tk && pHl.turma === b.dataset.hl ? null : {tk: b.dataset.tk, turma: b.dataset.hl};
+  renderProf();
+});
 $("busca").addEventListener("input", renderLista);
 $("lista").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) location.hash = "professor/" + encodeURIComponent(b.dataset.p); });
 
@@ -495,7 +505,7 @@ function rota() {
   const v = ["dia", "grade", "turma", "professor"].includes(parts[0]) ? parts[0] : "dia";
   st.v = v;
   if (v === "professor") {
-    if (parts[1] && P[parts[1]]) { st.prof = parts[1]; try { localStorage.setItem("horario.prof", parts[1]); } catch (e) {} }
+    if (parts[1] && P[parts[1]]) { if (st.prof !== parts[1]) pHl = null; st.prof = parts[1]; try { localStorage.setItem("horario.prof", parts[1]); } catch (e) {} }
   } else {
     if (parts[1] && T[parts[1]]) st.tk = parts[1];
     if (v === "turma" && parts[2]) st.turma[st.tk] = parts[2];
