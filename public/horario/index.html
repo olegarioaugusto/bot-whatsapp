@@ -110,6 +110,12 @@ td.vz{color:var(--mut)}
 button.tag{min-height:36px;padding:2px 12px;font-weight:500;background:var(--bg);color:var(--ink);border-color:var(--line)}
 button.tag:hover{border-color:var(--ink);background:var(--bg)}
 button.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* destaque na visão Dia: mesma lógica (demais em hachura, escolhido em cor sólida) */
+#cards.foco .aula:not(.iv){margin-inline:-14px;padding-inline:14px;box-shadow:none}
+#cards.foco .aula:not(.iv):not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--bg)) 0 6px,var(--bg) 6px 11px)}
+#cards.foco .aula:not(.iv):not(.sel) .p,#cards.foco .aula:not(.iv):not(.sel) .def{color:var(--mut);font-weight:500}
+#cards.foco .aula.sel{background:var(--c)}
+#cards.foco .aula.sel .p,#cards.foco .aula.sel .def,#cards.foco .aula.sel .n,#cards.foco .aula.sel .n small{color:#fff;font-weight:800}
 /* destaque na grade geral: mesma lógica (demais em hachura, escolhido em cor sólida) */
 table.foco td.on:not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--bg)) 0 6px,var(--bg) 6px 11px)}
 table.foco td.on:not(.sel) a,table.foco td.on:not(.sel) .def{color:var(--mut);font-weight:500}
@@ -146,6 +152,8 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
   <section id="v-dia" hidden>
     <div class="dias" id="dDias" role="group" aria-label="Dia da semana"></div>
     <div class="hero"><div><div class="big" id="dBig"></div></div><div class="when" id="dWhen"></div></div>
+    <p class="mini">Toque num nome para destacar as aulas dele no dia. Toque de novo para desmarcar.</p>
+    <div class="tags" id="dTags"></div>
     <div id="cards"></div>
   </section>
 
@@ -329,6 +337,7 @@ $("turnos").addEventListener("click", e => {
 });
 
 /* ---------- visão Dia ---------- */
+let dHl = "";
 function renderDia() {
   const tk = st.tk, t = T[tk], hoje = agoraBR().d;
   if (!st.dia) st.dia = hoje || "seg";
@@ -337,9 +346,18 @@ function renderDia() {
   $("v-dia").style.setProperty("--c", cor(d));
   $("dBig").textContent = DN[d].split("-")[0];
   $("dWhen").innerHTML = `<b>Turno ${esc(t.nome.toLowerCase())}</b>${t.temGrade ? `${t.NA} aulas · ${t.turmas.length} turmas` : "grade a cadastrar"}`;
-  if (!t.temGrade) { $("cards").innerHTML = vazio(tk); return; }
+  if (!t.temGrade) { $("dTags").innerHTML = ""; $("cards").innerHTML = vazio(tk); $("cards").classList.remove("foco"); return; }
   const s = situacao();
   const rows = t.G[d] || [];
+  /* lista de professores do dia, com aulas no dia */
+  const cont = {};
+  rows.forEach(r => r.forEach(p => { if (p) cont[p] = (cont[p] || 0) + 1; }));
+  if (dHl && !profs.some(p => p === dHl && P[p].some(x => x.tk === tk)) && dHl !== VAGO) dHl = "";
+  if (dHl && !cont[dHl]) cont[dHl] = 0;
+  $("dTags").innerHTML = Object.keys(cont).filter(p => p !== VAGO).sort((x, y) => x.localeCompare(y, "pt-BR"))
+    .map(p => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${p === dHl}">${esc(nome(p))} <b>${cont[p]}</b></button>`).join("") +
+    (cont[VAGO] !== undefined ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${dHl === VAGO}"><span class="def">Déficit</span> <b>${cont[VAGO]}</b></button>` : "");
+  $("cards").classList.toggle("foco", !!dHl);
   let h = "";
   for (const [se, idx] of Object.entries(series(tk))) {
     h += `<p class="serie">${se}ª série</p><div class="grid">`;
@@ -348,7 +366,7 @@ function renderDia() {
       for (let a = 0; a < t.NA; a++) {
         const p = (rows[a] || [])[i] || "";
         const now = s.tipo === "aula" && s.tk === tk && s.n.d === d && s.a === a;
-        h += `<div class="aula${now ? " now" : ""}"><span class="n">${a + 1}ª${t.temHora ? `<small>${t.aulas[a].ini}</small>` : ""}</span><span>${p ? pLink(p) : '<span class="when">—</span>'}</span></div>`;
+        h += `<div class="aula${now ? " now" : ""}${dHl && p === dHl ? " sel" : ""}"><span class="n">${a + 1}ª${t.temHora ? `<small>${t.aulas[a].ini}</small>` : ""}</span><span>${p ? pLink(p) : '<span class="when">—</span>'}</span></div>`;
         for (const iv of t.ivs) if (iv.apos === a + 1) h += `<div class="aula iv">Intervalo ${iv.ini}–${iv.fim}</div>`;
       }
       h += `</div>`;
@@ -357,6 +375,7 @@ function renderDia() {
   }
   $("cards").innerHTML = h;
 }
+$("dTags").addEventListener("click", e => { const b = e.target.closest("button[data-hl]"); if (!b) return; dHl = dHl === b.dataset.hl ? "" : b.dataset.hl; renderDia(); });
 $("dDias").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (b) { st.dia = b.dataset.d; renderDia(); } });
 
 /* ---------- visão Grade ---------- */

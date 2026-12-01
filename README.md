@@ -86,7 +86,7 @@ Para cadastrar um novo mês, edite `public/escalas/dados.js` e acrescente a chav
 Página estática em `public/horario/` (servida em `/horario/` pelo servidor Express, ou aberta direto no navegador).
 
 - **Turnos:** matutino, vespertino e noturno, com seletor de turno; o painel "Aula agora" acha sozinho o turno em andamento (inclusive intervalo).
-- **Dia:** um cartão por turma com as aulas do dia.
+- **Dia:** um cartão por turma com as aulas do dia; tocar num nome destaca as aulas do professor (demais em hachura).
 - **Grade geral:** a semana inteira na mesma disposição da planilha; tocar num nome destaca as aulas do professor (demais em hachura).
 - **Por turma:** grade semanal da turma e aulas por professor.
 - **Por professor:** soma todos os turnos: aulas, horas, turmas, dias na escola e janelas, com uma grade por turno.
