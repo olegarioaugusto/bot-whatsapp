@@ -8,6 +8,8 @@
        MM-DD..MM-DD | categoria
    - Feriados municipais (categoria feriadomun) não constam do calendário estadual: a conferência
      com os totais oficiais ignora esses dias.
+   - "aula: false" numa categoria = dia que conta como letivo para o Estado, mas sem aula
+     para os alunos (trabalho coletivo, início do ano letivo).
    - Dia letivo = segunda a sexta, entre inicio e fim, que não seja feriado, recesso,
      férias nem esteja em "semAula". Sábados letivos vão em "sabadosLetivos".
    - Categorias disponíveis: veja CAT_CALENDARIO, abaixo ("curto" é o rótulo usado no celular; pode ter hífen invisível U+00AD marcando onde a palavra pode quebrar). */
@@ -16,9 +18,9 @@ window.CAT_CALENDARIO = {
   feriado:     { nome: "Feriado",                                   curto: "Feriado", cor: "#e93323", letivo: false },
   recesso:     { nome: "Recesso escolar",                           curto: "Recesso", cor: "#9fce62", letivo: false },
   ferias:      { nome: "Férias",                                    curto: "Férias", cor: "#9fcbda", letivo: false },
-  inicio:      { nome: "Início do ano letivo e trabalho coletivo",  curto: "Início ano letivo", cor: "#a3a3a3" },
+  inicio:      { nome: "Início do ano letivo e trabalho coletivo",  curto: "Início ano letivo", cor: "#a3a3a3", aula: false },
   acolhimento: { nome: "Início / retorno das aulas",                curto: "Início aulas", cor: "#5c4a78" },
-  trabalho:    { nome: "Trabalho coletivo",                         curto: "Trab. cole­tivo", cor: "#bfbfbf" },
+  trabalho:    { nome: "Trabalho coletivo",                         curto: "Trab. cole­tivo", cor: "#bfbfbf", aula: false },
   avaliacao:   { nome: "Avaliação",                                 curto: "Avalia­ção", cor: "#f6ce46", nota: "na legenda oficial, a mesma cor amarela serve para avaliação diagnóstica, formativa, externa/institucional, fluência leitora e MEC/CAEd" },
   blocos:      { nome: "Blocos de avaliações",                      curto: "Avalia­ções", cor: "#f6ce9f" },
   conselho:    { nome: "Conselho de classe / encerramento do bimestre", curto: "Conse­lho", cor: "#b86560" },

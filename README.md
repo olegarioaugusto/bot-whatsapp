@@ -94,7 +94,7 @@ Página estática em `public/horario/` (servida em `/horario/` pelo servidor Exp
 - **Calendário:** calendário escolar, um mês por vez (setas, botão "Hoje" e troca de ano), com o nome do evento dentro do dia, número em círculo nos dias com atividade na escola, totais conferidos com os oficiais, próximos eventos e feriados.
 - **Avisos:** aba reservada (em construção).
 
-Uma faixa no topo faz a contagem regressiva para o fim das aulas (a partir de 30 dias antes) e, no recesso, para o retorno. O painel "Aula agora" usa o calendário: em feriado, recesso ou férias não mostra "Aula agora" e aponta o próximo dia letivo.
+Uma faixa no topo faz a contagem regressiva para o fim das aulas (a partir de 30 dias antes) e some depois do último dia. Dias de trabalho coletivo contam como letivos, mas aparecem como "sem aula". O painel "Aula agora" usa o calendário: em feriado, recesso ou férias não mostra "Aula agora" e aponta o próximo dia letivo.
 
 Para alterar o calendário, edite `public/horario/calendario.js` (um bloco por ano).
 

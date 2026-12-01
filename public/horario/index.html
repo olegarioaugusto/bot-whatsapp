@@ -402,6 +402,8 @@ function letivo(s) {
   if (e && CATS[e.cat].letivo === false) return false;
   return !c.sem.has(s);
 }
+/* dia com aula para os alunos: letivo e sem evento do tipo "sem aula" (trabalho coletivo etc.) */
+const diaComAula = s => letivo(s) && !(evento(s) && CATS[evento(s).cat].aula === false);
 const nomeEv = e => !e ? "" : !e.nome ? CATS[e.cat].nome : (e.cat === "feriado" || CATS[e.cat].municipal) ? `${CATS[e.cat].nome} – ${e.nome}` : e.nome;
 
 /* situação agora: em aula, intervalo, entre aulas, ou fora de turno */
@@ -409,7 +411,7 @@ function situacao() {
   const n = agoraBR();
   const ok = k => T[k].temHora && T[k].temGrade;
   const temAula = (k, d) => (T[k].G[d] || []).some(r => r.some(Boolean));
-  const hojeLet = !!n.d && letivo(n.iso);
+  const hojeLet = !!n.d && diaComAula(n.iso);
   if (hojeLet) for (const tk of TK) {
     const t = T[tk]; if (!t.temHora) continue;
     if (n.m < t.aulas[0].i0 || n.m >= t.aulas[t.aulas.length - 1].i1) continue;
@@ -433,7 +435,7 @@ function situacao() {
   for (let k = 1; k <= 200; k++) {
     const s = somaDias(n.iso, k), d = KEYd[dataD(s).getDay()];
     if (Object.keys(CALS).length && !CALS[s.slice(0, 4)]) return {n, tipo: "semcal", ano: s.slice(0, 4), motivo};
-    if (!d || !letivo(s)) continue;
+    if (!d || !diaComAula(s)) continue;
     const tk = TK.find(x => ok(x) && temAula(x, d));
     if (tk) return {n, tipo: "prox", tk, d, iso: s, hoje: false, dias: k, motivo};
   }
@@ -625,14 +627,14 @@ function renderDia() {
   const d = st.dia, iso = somaDias(st.sem, DK.indexOf(d));
   const temCal = !!CALS[iso.slice(0, 4)];
   $("dDias").innerHTML = DK.map((x, i) => {
-    const s = somaDias(st.sem, i), off = temCal && !letivo(s);
+    const s = somaDias(st.sem, i), off = temCal && !diaComAula(s);
     return `<button style="--c:${cor(x)}" class="${off ? "off" : ""}" aria-pressed="${x === d}" data-d="${x}" title="${off ? "Sem aula" : ""}">${DC[x]}${s === hojeIso ? '<span class="hj">hoje</span>' : `<span class="dt">${ddmm(s)}</span>`}</button>`;
   }).join("");
   $("v-dia").style.setProperty("--c", cor(d));
   $("dBig").textContent = DN[d].split("-")[0];
   $("dWhen").innerHTML = `<b>${iso === hojeIso ? "Hoje, " : ""}${ddmm(iso)}/${iso.slice(0, 4)}</b>Turno ${esc(t.nome.toLowerCase())}${t.temGrade ? ` · ${t.NA} aulas · ${t.turmas.length} turmas` : " · grade a cadastrar"}`;
   /* dia sem aula pelo calendário escolar */
-  const semAula = temCal && !letivo(iso);
+  const semAula = temCal && !diaComAula(iso);
   const box = $("dSemAula");
   if (semAula) {
     const e = evento(iso);
@@ -862,24 +864,16 @@ function renderFaixa() {
   const volta = prox ? (Object.keys(prox.ev).sort().find(s => prox.ev[s].cat === "acolhimento") || prox.inicio) : null;
   const profs = prox ? prox.inicio : null;
   let html = "";
-  /* início do ano: ainda antes da volta às aulas deste ano */
+  /* início do ano: sem faixa (o painel "Próximo turno" já informa a volta) */
   const voltaAno = Object.keys(c.ev).sort().find(s => c.ev[s].cat === "acolhimento") || c.inicio;
-  if (hoje < voltaAno) {
-    const dias = diasEntre(hoje, voltaAno), emTrab = hoje >= c.inicio, ant = CALS[String(+ano - 1)];
-    box.innerHTML = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>${emTrab ? "Bem-vindos de volta, professores!" : "Boas férias, professores!"}</h2><p>${emTrab ? "Semana de planejamento e trabalho coletivo. " : `${ant ? `O ano letivo de ${+ano - 1} terminou em ${ddmm(ant.fim)}. ` : ""}Descansem, vocês merecem. `}As aulas voltam em <b>${dLonga(voltaAno)}</b> (${ddmm(voltaAno)})${c.inicio !== voltaAno && !emTrab ? `; retorno dos professores em <b>${ddmm(c.inicio)}</b>, para o trabalho coletivo` : ""}.</p></div>`;
-    box.hidden = false; return;
-  }
+  if (hoje < voltaAno) return;
   if (hoje <= fim) {
     const dias = diasEntre(hoje, fim);
     if (dias > 30) return;
     let let_ = 0; for (let s = hoje; s <= fim; s = somaDias(s, 1)) if (letivo(s)) let_++;
-    if (dias === 0) html = `<div class="num">0<small>dias</small></div><div><h2>Hoje é o último dia de aulas do ano!</h2><p>Parabéns pelo ano letivo, professores. ${volta ? `As aulas voltam em <b>${dLonga(volta)}</b>${profs && profs !== volta ? ` (professores no dia ${ddmm(profs)}, trabalho coletivo)` : ""}.` : ""}</p></div>`;
-    else html = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>Contagem regressiva para o fim das aulas</h2><p>Último dia de aulas: <b>${dLonga(fim)}</b> (${ddmm(fim)}). Faltam <b>${let_} ${let_ === 1 ? "dia letivo" : "dias letivos"}</b>${volta ? `, e depois recesso até o retorno em <b>${ddmm(volta)}</b>` : ""}. Força, professores: a reta final chegou!</p></div>`;
-  } else if (volta && hoje < volta) {
-    const dias = diasEntre(hoje, volta);
-    const emTrab = profs && hoje >= profs;
-    html = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>${emTrab ? "Bem-vindos de volta, professores!" : "Boas férias, professores!"}</h2><p>${emTrab ? `Semana de planejamento e trabalho coletivo. ` : `O ano letivo de ${ano} terminou em ${ddmm(fim)}. Descansem, vocês merecem. `}As aulas voltam em <b>${dLonga(volta)}</b> (${ddmm(volta)})${profs && profs !== volta && !emTrab ? `; retorno dos professores em <b>${ddmm(profs)}</b>, para o trabalho coletivo` : ""}.</p></div>`;
-  } else return;
+    if (dias === 0) html = `<div class="num">0<small>dias</small></div><div><h2>Hoje é o último dia de aulas do ano!</h2><p>Parabéns pelo ano letivo, professores. ${profs ? `Retorno dos professores em <b>${dLonga(profs)}</b> (${ddmm(profs)})${volta && volta !== profs ? `; aulas a partir de ${ddmm(volta)}` : ""}.` : ""}</p></div>`;
+    else html = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>Contagem regressiva para o fim das aulas</h2><p>Último dia de aulas: <b>${dLonga(fim)}</b> (${ddmm(fim)}). Faltam <b>${let_} ${let_ === 1 ? "dia letivo" : "dias letivos"}</b>${profs ? `, e depois recesso até o retorno dos professores em <b>${dLonga(profs)}</b> (${ddmm(profs)})${volta && volta !== profs ? `; aulas a partir de ${ddmm(volta)}` : ""}` : ""}. Força, professores: a reta final chegou!</p></div>`;
+  } else return; /* depois do último dia de aulas a faixa some */
   box.innerHTML = html; box.hidden = false;
 }
 setInterval(() => { renderAgora(); renderFaixa(); }, 60000);
