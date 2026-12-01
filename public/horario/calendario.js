@@ -1,0 +1,103 @@
+/* CALENDÁRIO ESCOLAR - Rede estadual de Goiás (SIAP / SEDUC-GO)
+
+   COMO EDITAR
+   - Cada ano tem: inicio e fim do ano letivo, os totais oficiais (para conferência),
+     a lista de eventos e, se houver, dias úteis sem aula além de feriado/recesso/férias.
+   - Eventos: uma linha por data ou intervalo, no formato
+       MM-DD | categoria | nome (opcional)
+       MM-DD..MM-DD | categoria
+   - Dia letivo = segunda a sexta, entre inicio e fim, que não seja feriado, recesso,
+     férias nem esteja em "semAula". Sábados letivos vão em "sabadosLetivos".
+   - Categorias disponíveis: veja CAT_CALENDARIO, abaixo. */
+window.CAT_CALENDARIO = {
+  feriado:     { nome: "Feriado",                                   cor: "#e93323", letivo: false },
+  recesso:     { nome: "Recesso escolar",                           cor: "#9fce62", letivo: false },
+  ferias:      { nome: "Férias",                                    cor: "#9fcbda", letivo: false },
+  inicio:      { nome: "Início do ano letivo e trabalho coletivo",  cor: "#a3a3a3" },
+  acolhimento: { nome: "Início / retorno das aulas",                cor: "#5c4a78" },
+  trabalho:    { nome: "Trabalho coletivo",                         cor: "#bfbfbf" },
+  avaliacao:   { nome: "Avaliação",                                 cor: "#f6ce46", nota: "na legenda oficial, a mesma cor amarela serve para avaliação diagnóstica, formativa, externa/institucional, fluência leitora e MEC/CAEd" },
+  blocos:      { nome: "Blocos de avaliações",                      cor: "#f6ce9f" },
+  conselho:    { nome: "Conselho de classe / encerramento do bimestre", cor: "#b86560" },
+  culminancia: { nome: "Culminância eletiva",                       cor: "#f09e38" },
+  paz:         { nome: "Dia Estadual da Paz na Escola",             cor: "#d6fdfe" },
+  mariapenha:  { nome: "Dia e Semana Estadual da Lei Maria da Penha", cor: "#9168c6" },
+  estudante:   { nome: "Dia do Estudante",                          cor: "#0000f4" },
+  transito:    { nome: "Dia e Semana Nacional de Trânsito nas Escolas", cor: "#b1fc7b" },
+  seguranca:   { nome: "Dia Nacional de Segurança e de Saúde nas Escolas", cor: "#9999c8" },
+  professor:   { nome: "Comemoração do Dia do Professor",           cor: "#bb27f5" },
+  familia:     { nome: "Dia Estadual da Família na Escola",         cor: "#ec702d" },
+  termino:     { nome: "Término das aulas / conselho de classe",    cor: "#194270" }
+};
+
+window.CALENDARIOS = {
+  2026: {
+    fonte: "Calendário Escolar 2026, SIAP (siap.educacao.go.gov.br)",
+    inicio: "2026-01-19",
+    fim: "2026-12-18",
+    oficial: { semestre1: 106, semestre2: 95, total: 201, meses: [10, 17, 21, 18, 20, 20, 1, 21, 21, 19, 19, 14] },
+    semAula: "10-15",
+    sabadosLetivos: "",
+    eventos: `
+01-01 | feriado | Ano Novo
+01-02 | recesso
+01-05..01-09 | recesso
+01-12..01-16 | recesso
+01-19 | inicio
+01-20 | acolhimento | Início das aulas e acolhimento dos estudantes
+02-04 | trabalho
+02-10..02-11 | avaliacao
+02-16 | recesso
+02-17 | feriado | Carnaval
+02-18 | recesso
+03-06 | trabalho
+03-16 | blocos
+03-20 | recesso
+03-24..03-27 | blocos
+04-02 | recesso
+04-03 | feriado | Sexta-feira Santa
+04-05 | feriado | Páscoa
+04-10 | conselho
+04-17 | paz
+04-20 | recesso
+04-21 | feriado | Tiradentes
+05-01 | feriado | Dia do Trabalho
+05-06 | trabalho
+06-04 | feriado | Corpus Christi
+06-05 | recesso
+06-08 | blocos
+06-10..06-11 | avaliacao
+06-16..06-19 | blocos
+06-24 | culminancia
+06-30 | conselho
+07-01..07-30 | ferias
+07-31 | trabalho
+08-03 | acolhimento | Retorno das aulas
+08-07 | mariapenha
+08-11 | estudante
+09-07 | feriado | Independência do Brasil
+09-14 | blocos
+09-16 | trabalho
+09-18 | transito
+09-22..09-25 | blocos
+10-06 | avaliacao
+10-07 | conselho
+10-09 | seguranca
+10-12 | feriado | Nossa Senhora Aparecida
+10-15 | professor
+10-21 | familia
+10-24 | feriado | Lançamento da Pedra Fundamental de Goiânia
+10-30 | feriado | Dia do Servidor Público (provável; não consta na lista de feriados)
+11-02 | feriado | Finados
+11-11 | trabalho
+11-15 | feriado | Proclamação da República
+11-20 | feriado | Dia Nacional de Zumbi e da Consciência Negra
+11-23 | blocos
+11-24..11-25 | avaliacao
+12-01..12-04 | blocos
+12-08 | culminancia
+12-18 | termino
+12-25 | feriado | Natal
+`
+  }
+};

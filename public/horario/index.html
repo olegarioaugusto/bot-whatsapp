@@ -131,6 +131,36 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
 .sem.foco .c.on:not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--bg)) 0 6px,var(--bg) 6px 11px);color:var(--mut);border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--bg));font-weight:600}
 .sem.foco .c.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
 .tag b{font-variant-numeric:tabular-nums}
+.calinfo{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin:4px 0 16px;font-size:15px}
+.calinfo b{font-stretch:112%}
+.calinfo .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.calinfo ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 18px}
+.calinfo li{font-size:14px;color:var(--mut)}
+.calinfo li b{color:var(--ink);font-variant-numeric:tabular-nums;font-stretch:100%}
+.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mes{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.mes h3{margin:0 0 6px;font-size:18px;font-weight:800;font-stretch:112%}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.mgrid .h{font-size:11px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:2px}
+.dd{all:unset;box-sizing:border-box;text-align:center;font-size:14px;line-height:1;padding:7px 0;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums;color:var(--ink)}
+.dd:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.dd.let{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}
+.dd.fds{color:var(--mut)}
+.dd.ev{background:var(--c);color:var(--t)}
+.dd.hoje{box-shadow:inset 0 0 0 2px var(--red)}
+.dd.sel{box-shadow:0 0 0 2px var(--ink);position:relative;z-index:1}
+.dd.hoje.sel{box-shadow:inset 0 0 0 2px var(--red),0 0 0 2px var(--ink)}
+.mlet{font-size:12px;color:var(--mut);margin:6px 0 0}
+.calbaixo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:18px}
+.calbaixo h3{font-size:17px;font-weight:800;font-stretch:112%;margin:0 0 6px}
+.leg,.feri{list-style:none;margin:0;padding:0;font-size:14px}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-2px;border:1px solid var(--line)}
+.leg small,.feri small{color:var(--mut)}
+.leg .u{text-decoration:underline;text-underline-offset:3px;font-weight:700;margin-right:6px}
+.feri li{padding:3px 0;border-bottom:1px solid var(--line)}
+.feri b{font-variant-numeric:tabular-nums;margin-right:6px}
+@media(max-width:760px){.calbaixo{grid-template-columns:minmax(0,1fr)}}
 .fonte{font-size:13px;color:var(--mut);padding-block:12px 30px;border-top:1px solid var(--line);margin-top:24px}
 .fonte ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:760px){.pessoa{grid-template-columns:minmax(0,1fr)}.lista{max-height:240px}}
@@ -147,6 +177,8 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
       <a href="#grade" data-v="grade">Grade geral</a>
       <a href="#turma" data-v="turma">Por turma</a>
       <a href="#professor" data-v="professor">Por professor</a>
+      <a href="#calendario" data-v="calendario">Calendário</a>
+      <a href="#avisos" data-v="avisos">Avisos</a>
     </nav>
     <p class="aviso" id="aviso" hidden></p>
   </header>
@@ -181,6 +213,24 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
     <div id="tBox"></div>
   </section>
 
+  <section id="v-calendario" hidden>
+    <div class="hero" style="padding-top:20px">
+      <div class="when"><b id="calTit">Calendário escolar</b><span id="calFonte"></span></div>
+      <div class="turnos" id="calAnos" role="group" aria-label="Ano" style="margin-top:0"></div>
+    </div>
+    <div class="stats" id="calStats"></div>
+    <div class="calinfo" id="calInfo"></div>
+    <div class="meses" id="calMeses"></div>
+    <div class="calbaixo">
+      <div><h3>Legenda</h3><ul class="leg" id="calLeg"></ul></div>
+      <div><h3>Feriados</h3><ul class="feri" id="calFer"></ul></div>
+    </div>
+  </section>
+
+  <section id="v-avisos" hidden>
+    <div class="vazio" style="margin-top:24px"><b>Avisos</b><br>Em breve: comunicados e lembretes da escola aparecerão aqui.</div>
+  </section>
+
   <section id="v-professor" hidden>
     <div class="pessoa">
       <div class="pick">
@@ -196,6 +246,7 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
 </div>
 
 <script src="dados.js"></script>
+<script src="calendario.js"></script>
 <script>
 {
 const H = window.HORARIO || {turnos: {}};
@@ -271,17 +322,54 @@ for (const tk of TKg) for (const d of DK) (T[tk].G[d] || []).forEach((row, a) =>
 
 /* ---------- relógio (horário de Brasília = Goiás) ---------- */
 function agoraBR() {
-  const f = new Intl.DateTimeFormat("en-US", {timeZone: H.fuso || "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date());
+  const f = new Intl.DateTimeFormat("en-US", {timeZone: H.fuso || "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date());
   const g = k => f.find(x => x.type === k).value;
   const map = {Mon:"seg",Tue:"ter",Wed:"qua",Thu:"qui",Fri:"sex"};
-  return {d: map[g("weekday")] || null, wd: {Sat: "Sábado", Sun: "Domingo"}[g("weekday")] || "", m: Number(g("hour")) * 60 + Number(g("minute")), hhmm: `${g("hour")}:${g("minute")}`};
+  return {d: map[g("weekday")] || null, wd: {Sat: "Sábado", Sun: "Domingo"}[g("weekday")] || "", m: Number(g("hour")) * 60 + Number(g("minute")), hhmm: `${g("hour")}:${g("minute")}`, iso: `${g("year")}-${g("month")}-${g("day")}`};
 }
+/* ---------- calendário escolar: dados e regra de dia letivo ---------- */
+const CATS = window.CAT_CALENDARIO || {};
+const CALS = {};
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const SEMd = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const KEYd = [null, "seg", "ter", "qua", "qui", "sex", null];
+const p2 = n => String(n).padStart(2, "0");
+const isoD = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const dataD = s => new Date(s + "T12:00:00");
+const somaDias = (s, k) => { const d = dataD(s); d.setDate(d.getDate() + k); return isoD(d); };
+const ddmm = s => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+for (const [ano, c] of Object.entries(window.CALENDARIOS || {})) {
+  const ev = {};
+  for (const l of (c.eventos || "").split("\n")) {
+    if (!l.trim()) continue;
+    const [r, cat, nm] = l.split("|").map(s => s.trim());
+    if (!CATS[cat]) { erros.push(`Calendário ${ano}: categoria "${cat}" desconhecida.`); continue; }
+    const [a, b] = r.split("..");
+    for (let s = `${ano}-${a}`; s <= `${ano}-${b || a}`; s = somaDias(s, 1)) ev[s] = {cat, nome: nm || ""};
+  }
+  const lista = x => new Set((x || "").split(",").map(s => s.trim()).filter(Boolean).map(s => `${ano}-${s}`));
+  CALS[ano] = {...c, ev, sem: lista(c.semAula), sab: lista(c.sabadosLetivos)};
+}
+const evento = s => CALS[s.slice(0, 4)]?.ev[s] || null;
+function letivo(s) {
+  const c = CALS[s.slice(0, 4)], wd = dataD(s).getDay();
+  if (!c) return wd >= 1 && wd <= 5;
+  if (s < c.inicio || s > c.fim) return false;
+  if (c.sab.has(s)) return true;
+  if (wd === 0 || wd === 6) return false;
+  const e = c.ev[s];
+  if (e && CATS[e.cat].letivo === false) return false;
+  return !c.sem.has(s);
+}
+const nomeEv = e => e ? (CATS[e.cat].nome + (e.nome ? ` – ${e.nome}` : "")) : "";
+
 /* situação agora: em aula, intervalo, entre aulas, ou fora de turno */
 function situacao() {
   const n = agoraBR();
   const ok = k => T[k].temHora && T[k].temGrade;
   const temAula = (k, d) => (T[k].G[d] || []).some(r => r.some(Boolean));
-  if (n.d) for (const tk of TK) {
+  const hojeLet = !!n.d && letivo(n.iso);
+  if (hojeLet) for (const tk of TK) {
     const t = T[tk]; if (!t.temHora) continue;
     if (n.m < t.aulas[0].i0 || n.m >= t.aulas[t.aulas.length - 1].i1) continue;
     const a = t.aulas.findIndex(x => n.m >= x.i0 && n.m < x.i1);
@@ -291,20 +379,22 @@ function situacao() {
     return {n, tipo: iv ? "int" : "entre", tk, iv, prox};
   }
   const ord = k => ORD[k] || 9;
-  if (n.d) {
+  if (hojeLet) {
     const nx = TK.find(k => ok(k) && temAula(k, n.d) && T[k].aulas[0].i0 > n.m);
     /* turno com grade mas sem horários, entre o último turno encerrado e o próximo com horário */
     const fim = Math.max(0, ...TK.filter(k => T[k].temHora && T[k].aulas[T[k].aulas.length - 1].i1 <= n.m).map(ord));
     const semH = TK.find(k => T[k].temGrade && !T[k].temHora && ord(k) > fim && (!nx || ord(k) < ord(nx)));
     if (semH) return {n, tipo: "semhora", tk: semH, nx: nx || null};
-    if (nx) return {n, tipo: "prox", tk: nx, d: n.d, hoje: true};
+    if (nx) return {n, tipo: "prox", tk: nx, d: n.d, iso: n.iso, hoje: true, dias: 0};
   }
-  /* próximo dia letivo */
-  const i0 = n.d ? DK.indexOf(n.d) + 1 : 0;
-  for (let k = 0; k < 5; k++) {
-    const d = DK[(i0 + k) % 5];
+  /* próximo dia letivo, pelo calendário escolar (feriados, recessos e férias não contam) */
+  const motivo = !hojeLet && n.d ? (evento(n.iso) || {cat: null}) : null;
+  for (let k = 1; k <= 200; k++) {
+    const s = somaDias(n.iso, k), d = KEYd[dataD(s).getDay()];
+    if (Object.keys(CALS).length && !CALS[s.slice(0, 4)]) return {n, tipo: "semcal", ano: s.slice(0, 4), motivo};
+    if (!d || !letivo(s)) continue;
     const tk = TK.find(x => ok(x) && temAula(x, d));
-    if (tk) return {n, tipo: "prox", tk, d, hoje: false, amanha: n.d && k === 0 && i0 < 5};
+    if (tk) return {n, tipo: "prox", tk, d, iso: s, hoje: false, dias: k, motivo};
   }
   return {n, tipo: "nada"};
 }
@@ -316,6 +406,66 @@ const ds = (tk, d, a, i) => ((T[tk].DS[d] || [])[a] || [])[i] || "";
 const dTag = s => s ? ` <small class="disc">${esc(s)}</small>` : "";
 const series = tk => { const s = {}; T[tk].turmas.forEach((t, i) => { const k = (t.match(/^\d+/) || ["?"])[0]; (s[k] ||= []).push(i); }); return s; };
 const vazio = tk => `<div class="vazio">A grade do turno <b>${esc(T[tk].nome.toLowerCase())}</b> ainda não foi cadastrada.${T[tk].temHora ? ` Horários já cadastrados: ${T[tk].aulas[0].ini} às ${T[tk].aulas[T[tk].aulas.length - 1].fim}.` : ""}</div>`;
+
+/* ---------- visão Calendário ---------- */
+let calAno = null, calSel = null;
+const corTxt = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff"; };
+function renderCalendario() {
+  const anos = Object.keys(CALS).sort();
+  if (!anos.length) { $("calMeses").innerHTML = `<div class="vazio">Nenhum calendário cadastrado.</div>`; return; }
+  const hoje = agoraBR().iso;
+  if (!CALS[calAno]) calAno = CALS[hoje.slice(0, 4)] ? hoje.slice(0, 4) : anos[anos.length - 1];
+  const c = CALS[calAno], y = +calAno;
+  $("calTit").textContent = `Calendário escolar ${calAno}`;
+  $("calFonte").textContent = c.fonte ? `Fonte: ${c.fonte}.` : "";
+  $("calAnos").innerHTML = anos.map(a => `<button data-ano="${a}" aria-pressed="${a === calAno}">${a}</button>`).join("");
+  /* dias letivos por mês */
+  const porMes = MESES.map((_, m) => { let n = 0; const nd = new Date(y, m + 1, 0).getDate(); for (let d = 1; d <= nd; d++) if (letivo(`${calAno}-${p2(m + 1)}-${p2(d)}`)) n++; return n; });
+  const s1 = porMes.slice(0, 6).reduce((a, b) => a + b, 0), s2 = porMes.slice(6).reduce((a, b) => a + b, 0);
+  const of = c.oficial || {};
+  const confere = of.total ? s1 === of.semestre1 && s2 === of.semestre2 && s1 + s2 === of.total && (!of.meses || of.meses.every((v, i) => v === porMes[i])) : null;
+  $("calStats").innerHTML = `<div><b>${s1}</b>dias letivos no 1º semestre</div><div><b>${s2}</b>no 2º semestre</div><div><b>${s1 + s2}</b>no ano</div>` +
+    (confere === null ? "" : `<div style="align-self:end">${confere ? "Confere com os totais oficiais." : `<span class="def">Não confere com os totais oficiais (${of.semestre1} + ${of.semestre2} = ${of.total}).</span>`}</div>`);
+  /* dia selecionado (ou hoje) e próximos eventos */
+  const sel = calSel && calSel.startsWith(calAno) ? calSel : (hoje.startsWith(calAno) ? hoje : null);
+  let info = "";
+  if (sel) {
+    const e = evento(sel), wd = dataD(sel).getDay();
+    const L = letivo(sel);
+    info += `<div>${e ? `<span class="sw" style="background:${CATS[e.cat].cor}"></span>` : ""}<b>${SEMd[wd][0].toUpperCase() + SEMd[wd].slice(1)}, ${ddmm(sel)}/${calAno}${sel === hoje ? " (hoje)" : ""}</b> · ${e ? esc(nomeEv(e)) + " · " : ""}${L ? "dia letivo" : "não é dia letivo"}</div>`;
+  }
+  const desde = hoje.startsWith(calAno) ? hoje : `${calAno}-01-01`;
+  const prox = [];
+  for (const s of Object.keys(c.ev).sort()) {
+    if (s < desde) continue;
+    const e = c.ev[s], ult = prox[prox.length - 1];
+    if (ult && ult.cat === e.cat && ult.nome === e.nome && somaDias(ult.fim, 1) === s) { ult.fim = s; continue; }
+    if (prox.length >= 8) break;
+    prox.push({ini: s, fim: s, cat: e.cat, nome: e.nome});
+  }
+  if (prox.length) info += `<ul>${prox.map(x => `<li><span class="sw" style="background:${CATS[x.cat].cor}"></span><b>${ddmm(x.ini)}${x.fim !== x.ini ? `–${ddmm(x.fim)}` : ""}</b> ${esc(nomeEv(x))}</li>`).join("")}</ul>`;
+  $("calInfo").innerHTML = (hoje.startsWith(calAno) ? `<div style="color:var(--mut);font-size:13px;margin-bottom:2px">Toque num dia para ver o que acontece. Próximos eventos:</div>` : `<div style="color:var(--mut);font-size:13px;margin-bottom:2px">Toque num dia para ver o que acontece. Eventos do início do ano:</div>`) + info;
+  /* meses */
+  const usados = {};
+  $("calMeses").innerHTML = MESES.map((mn, m) => {
+    const nd = new Date(y, m + 1, 0).getDate(), w0 = new Date(y, m, 1).getDay();
+    let g = ["D", "S", "T", "Q", "Q", "S", "S"].map(x => `<span class="h">${x}</span>`).join("") + "<span></span>".repeat(w0);
+    for (let d = 1; d <= nd; d++) {
+      const s = `${calAno}-${p2(m + 1)}-${p2(d)}`, e = c.ev[s], wd = (w0 + d - 1) % 7, L = letivo(s);
+      if (e) usados[e.cat] = (usados[e.cat] || 0) + 1;
+      const cls = ["dd", L ? "let" : "", wd === 0 || wd === 6 ? "fds" : "", e ? "ev" : "", s === hoje ? "hoje" : "", s === sel ? "sel" : ""].filter(Boolean).join(" ");
+      const tip = `${d}/${m + 1}: ${e ? nomeEv(e) + "; " : ""}${L ? "dia letivo" : "não letivo"}`;
+      g += `<button class="${cls}" data-iso="${s}"${e ? ` style="--c:${CATS[e.cat].cor};--t:${corTxt(CATS[e.cat].cor)}"` : ""} title="${esc(tip)}" aria-label="${esc(tip)}">${d}</button>`;
+    }
+    return `<div class="mes"><h3>${mn[0].toUpperCase() + mn.slice(1)}</h3><div class="mgrid">${g}</div><p class="mlet">${porMes[m]} dia${porMes[m] === 1 ? "" : "s"} letivo${porMes[m] === 1 ? "" : "s"}</p></div>`;
+  }).join("");
+  $("calLeg").innerHTML = `<li><span class="u">12</span>Dia letivo (sublinhado)</li>` + Object.keys(CATS).filter(k => usados[k])
+    .map(k => `<li><i style="background:${CATS[k].cor}"></i>${esc(CATS[k].nome)} <small>(${usados[k]} dia${usados[k] > 1 ? "s" : ""})</small>${CATS[k].nota ? `<br><small>${esc(CATS[k].nota)}</small>` : ""}</li>`).join("");
+  $("calFer").innerHTML = Object.keys(c.ev).sort().filter(s => c.ev[s].cat === "feriado")
+    .map(s => `<li><b>${ddmm(s)}</b>${esc(c.ev[s].nome || "Feriado")} <small>${SEMd[dataD(s).getDay()]}</small></li>`).join("");
+}
+$("calAnos").addEventListener("click", e => { const b = e.target.closest("button[data-ano]"); if (b) { calAno = b.dataset.ano; calSel = null; renderCalendario(); } });
+$("calMeses").addEventListener("click", e => { const b = e.target.closest("button[data-iso]"); if (b) { calSel = calSel === b.dataset.iso ? null : b.dataset.iso; renderCalendario(); } });
 
 /* ---------- estado ---------- */
 const st = {v: "dia", tk: null, dia: null, turma: {}, prof: null};
@@ -363,9 +513,16 @@ function renderAgora() {
   }
   if (s.tipo === "prox") {
     const t = T[s.tk];
-    const quando = s.hoje ? "hoje" : s.amanha ? `amanhã (${DN[s.d].toLowerCase()})` : DN[s.d].toLowerCase();
+    const dn = DN[s.d].toLowerCase();
+    const quando = s.hoje ? "hoje" : s.dias === 1 ? `amanhã (${dn})` : s.dias < 7 ? dn : `${dn}, ${ddmm(s.iso)}`;
+    const mot = s.motivo ? `<p><b>Hoje não há aula</b>${s.motivo.cat ? `: ${esc(nomeEv(s.motivo))}` : " (fora do ano letivo)"}.</p>` : "";
     box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>Próximo turno <small>${t.nome} · ${quando}, às ${t.aulas[0].ini} · ${agora}</small></h2>
-      <p>Primeira aula de cada turma:</p>` + linhas(s.tk, s.d, null);
+      ${mot}<p>Primeira aula de cada turma:</p>` + linhas(s.tk, s.d, null);
+    return;
+  }
+  if (s.tipo === "semcal") {
+    const m = s.motivo && s.motivo.cat ? `Hoje não há aula: ${esc(nomeEv(s.motivo))}. ` : "";
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>Próximo turno <small>${agora}</small></h2><p>${m}O ano letivo terminou e o calendário escolar de ${s.ano} ainda não foi cadastrado; por isso a página não consegue dizer quando as aulas voltam.</p>`;
     return;
   }
   box.innerHTML = `<h2>Aula agora <small>${agora}</small></h2><p>Não há aulas cadastradas.</p>`;
@@ -374,7 +531,7 @@ function renderAgora() {
 /* ---------- seletor de turno ---------- */
 function renderTurnos() {
   const box = $("turnos");
-  box.hidden = st.v === "professor";
+  box.hidden = ["professor", "calendario", "avisos"].includes(st.v);
   box.innerHTML = TK.map(k => {
     const t = T[k], faixa = t.temHora ? `${t.aulas[0].ini}–${t.aulas[t.aulas.length - 1].fim}` : "sem horário";
     return `<button data-tk="${k}" aria-pressed="${k === st.tk}">${esc(t.nome)}<small>${t.temGrade ? faixa : "a cadastrar"}</small></button>`;
@@ -554,9 +711,12 @@ $("lista").addEventListener("click", e => { const b = e.target.closest("button[d
 /* ---------- roteamento: #dia/turno · #grade/turno · #turma/turno/turma · #professor/NOME ---------- */
 function rota() {
   const parts = location.hash.slice(1).split("/").map(decodeURIComponent);
-  const v = ["dia", "grade", "turma", "professor"].includes(parts[0]) ? parts[0] : "dia";
+  const v = ["dia", "grade", "turma", "professor", "calendario", "avisos"].includes(parts[0]) ? parts[0] : "dia";
   st.v = v;
-  if (v === "professor") {
+  const semTurno = v === "professor" || v === "calendario" || v === "avisos";
+  if (v === "calendario") { if (parts[1] && CALS[parts[1]]) calAno = parts[1]; }
+  else if (v === "avisos") {}
+  else if (v === "professor") {
     if (parts[1] && P[parts[1]]) { if (st.prof !== parts[1]) pHl = null; st.prof = parts[1]; try { localStorage.setItem("horario.prof", parts[1]); } catch (e) {} }
   } else {
     if (parts[1] && T[parts[1]]) st.tk = parts[1];
@@ -565,14 +725,14 @@ function rota() {
   }
   if (!st.tk) st.tk = turnoPadrao();
   document.querySelectorAll("nav.tabs a").forEach(x => {
-    x.href = "#" + x.dataset.v + (x.dataset.v === "professor" ? "" : "/" + st.tk);
+    x.href = "#" + x.dataset.v + (["professor", "calendario", "avisos"].includes(x.dataset.v) ? "" : "/" + st.tk);
     if (x.dataset.v === v) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current");
   });
-  for (const s of ["dia", "grade", "turma", "professor"]) $("v-" + s).hidden = s !== v;
+  for (const s of ["dia", "grade", "turma", "professor", "calendario", "avisos"]) $("v-" + s).hidden = s !== v;
   renderTurnos();
   $("parc").textContent = T[st.tk].parcial;
-  $("parc").hidden = v === "professor" || !T[st.tk].parcial;
-  ({dia: renderDia, grade: renderGrade, turma: renderTurma, professor: renderProf})[v]();
+  $("parc").hidden = semTurno || !T[st.tk].parcial;
+  ({dia: renderDia, grade: renderGrade, turma: renderTurma, professor: renderProf, calendario: renderCalendario, avisos: () => {}})[v]();
 }
 addEventListener("hashchange", () => { rota(); window.scrollTo({top: 0}); });
 

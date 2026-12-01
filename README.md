@@ -91,4 +91,11 @@ Página estática em `public/horario/` (servida em `/horario/` pelo servidor Exp
 - **Por turma:** grade semanal da turma e aulas por professor.
 - **Por professor:** soma todos os turnos: aulas, horas, turmas, dias na escola e janelas, com uma grade por turno; tocar numa turma destaca as aulas dela (demais em hachura).
 
+- **Calendário:** calendário escolar do ano (cores por tipo de evento, dias letivos sublinhados, totais conferidos com os oficiais, feriados e próximos eventos), com troca de ano.
+- **Avisos:** aba reservada (em construção).
+
+O painel do topo usa o calendário: em feriado, recesso ou férias não mostra "Aula agora" e aponta o próximo dia letivo.
+
+Para alterar o calendário, edite `public/horario/calendario.js` (um bloco por ano).
+
 Para alterar, edite `public/horario/dados.js`: cada turno tem `horarios` (intervalo entre colchetes), `turmas` e `dias` (uma linha por aula, nomes na ordem das turmas; opcionalmente `PROFESSOR/DISCIPLINA`).
