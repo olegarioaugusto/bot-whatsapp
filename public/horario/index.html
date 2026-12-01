@@ -58,14 +58,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .card{border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:12px 14px 10px}
 .card h3{margin:0 0 6px;font-size:22px;font-stretch:112%;font-weight:800;line-height:1.1}
 .card h3 a{color:inherit;text-decoration:none}
-.card h3 a:hover{text-decoration:underline}
+@media(hover:hover){.card h3 a:hover{text-decoration:underline}}
 .aula{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;padding-block:5px;border-top:1px solid var(--line);align-items:center}
 .aula .n{font-weight:800;font-stretch:112%;color:var(--c);font-size:15px}
 .aula .n small{display:block;font-size:11px;color:var(--mut);font-weight:500;font-stretch:100%;line-height:1.1}
 .aula.now{padding-left:9px;margin-left:-9px;background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 4px 0 0 var(--c)}
 .aula.iv{background:var(--int);font-size:13px;color:var(--mut);padding-block:2px;margin-inline:-14px;padding-inline:14px;display:block}
 .p{color:var(--ink);text-decoration:none;font-weight:600}
-.p:hover{text-decoration:underline}
+@media(hover:hover){.p:hover{text-decoration:underline}}
 .disc{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.03em;margin-left:4px;white-space:nowrap}
 .sem .c.on{flex-direction:column;line-height:1.15}
 .sem .c.on small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:.03em;font-stretch:100%}
