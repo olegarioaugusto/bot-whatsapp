@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Plantão DPLC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: quadro de plantão consultado por colegas, no celular ou no PC
+   IDEA quadro de horários suíço: numeral grande do dia, régua grossa, nomes em blocos por divisão
+   PICTURE faixa do mês: uma coluna empilhada por dia (quantos de cada divisão), clicável
+   COLOUR branco, preto, vermelho sinal; cada divisão tem uma cor de marcador
+   TYPE Archivo largo 800 para números e títulos + Archivo texto
+   LAYOUT topo: dia gigante à esquerda, navegação à direita; faixa do mês; grade de cartões. Celular: tudo empilhado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5f6368,#a3a7ad);--line:light-dark(#d9d9d9,#2d2d2d);--soft:light-dark(#f3f3f3,#1a1a1a);--red:light-dark(#e4002b,#ff3b55)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{border-top:10px solid var(--ink);padding-block:18px 8px}
+.org{font-size:14px;color:var(--mut);margin:0}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:2px 0 0}
+nav.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;color:var(--ink);text-decoration:none;font-weight:600;border-radius:6px 6px 0 0}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.tabs a:hover:not([aria-current]){background:var(--soft)}
+.aviso{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--red);background:var(--soft);font-size:15px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 24px;align-items:end;padding-block:20px 10px}
+.num{font-stretch:125%;font-weight:800;font-size:clamp(84px,12vw,148px);line-height:.82;letter-spacing:-.04em;color:var(--red);font-variant-numeric:tabular-nums}
+.when b{display:block;font-size:clamp(22px,2.6vw,30px);font-stretch:112%;font-weight:800;line-height:1.1}
+.when span{color:var(--mut)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:0 14px}
+button{cursor:pointer;font-weight:600}
+button:hover{background:var(--soft)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.icon{width:44px;padding:0;font-size:20px;line-height:1}
+.strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;height:118px;align-items:end;border-bottom:3px solid var(--ink);margin-top:8px}
+.strip button{all:unset;cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;border-radius:3px 3px 0 0}
+.strip button:hover{background:var(--soft)}
+.strip button:focus-visible{outline:2px solid var(--red)}
+.strip .stk{display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden;margin-inline:1px}
+.strip .stk i{display:block}
+.strip button.sel{background:color-mix(in srgb,var(--red) 14%,transparent);box-shadow:inset 0 -4px 0 var(--red)}
+.strip button.we .stk{opacity:1}
+.days{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;font-size:12px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums;padding-top:3px}
+.days .we{color:var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);padding-block:10px 4px}
+.legend i,.card h3 i,.who i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.total{font-size:15px;color:var(--mut);margin:16px 0 0}
+.total b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding-block:14px 40px}
+.card{border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:14px 16px 16px;background:var(--bg)}
+.card h3{margin:0;font-size:19px;font-stretch:112%;font-weight:800;line-height:1.15}
+.card .sub{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.turno{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}
+.turno .t{font-weight:800;font-stretch:112%;font-size:15px;white-space:nowrap;color:var(--c)}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.nm{font-weight:600;font-size:16px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,transparent);text-decoration:none;color:var(--ink)}
+.nm:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.turno .t small{display:block;font-size:13px;font-weight:700;color:var(--mut);font-stretch:100%;line-height:1.2}
+.turno.oc .t small{color:var(--c)}
+.turno.oc .nm{background:var(--c);color:#fff;border:1.5px solid var(--c)}
+.turno.oc .nm:hover{filter:brightness(1.12)}
+.turno.laudo{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--c) 7%,transparent) 7px 9px)}
+.turno.laudo .nm{background:var(--bg);border:1.5px dashed var(--c);color:var(--ink);font-weight:500}
+.turno.laudo .t{color:var(--mut)}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-weight:600;font-size:13px;margin-right:4px}
+.chip.oc{background:var(--ink);color:var(--bg);border:1.5px solid var(--ink)}
+.chip.laudo{border:1.5px dashed var(--ink)}
+.strip .stk i.l{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 4px)!important;box-shadow:inset 0 0 0 1px var(--c)}
+td .x.laudo{color:var(--mut)}
+td .x small.oc{color:var(--ink)}
+td .x small.laudo{font-style:italic}
+.vazio{color:var(--mut);font-size:15px;font-style:italic;border-top:1px solid var(--line);padding-top:8px}
+.card.pend{border-style:dashed;border-top-style:solid;background:var(--soft)}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;margin-block:16px 40px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{position:sticky;top:0;background:var(--bg);border-bottom:3px solid var(--ink);white-space:nowrap}
+thead th span{display:block;height:4px;border-radius:2px;background:var(--c);margin-top:4px}
+tbody th a{text-decoration:none}
+tbody th{white-space:nowrap;font-variant-numeric:tabular-nums;position:sticky;left:0;background:var(--bg);z-index:1}
+tbody tr.we th{color:var(--red)}
+tbody tr.hoje{background:color-mix(in srgb,var(--red) 9%,transparent)}
+tbody tr:hover{background:var(--soft)}
+td .x{display:block;white-space:nowrap}
+td .x small{color:var(--mut);font-weight:700;margin-right:4px}
+td.pp{color:var(--mut)}
+.pessoa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;padding-block:18px 40px;align-items:start}
+.pick label{display:block;font-weight:700;margin-bottom:6px}
+.pick input{width:100%}
+.lista{list-style:none;margin:10px 0 0;padding:0;max-height:470px;overflow:auto;border:1.5px solid var(--line);border-radius:10px}
+.lista button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lista button:hover,.lista button.sel{background:var(--soft)}
+.lista button.sel{box-shadow:inset 4px 0 0 var(--red)}
+.lista small,.who small{color:var(--mut)}
+.who h2{margin:0;font-size:clamp(28px,3.5vw,40px);font-stretch:112%;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.stats{display:flex;gap:28px;margin:14px 0;flex-wrap:wrap}
+.stats div{font-size:14px;color:var(--mut)}
+.stats b{display:block;font-size:34px;font-stretch:125%;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:13px;color:var(--mut);text-align:center;font-weight:700}
+.cal .d{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.cal .d.on{text-decoration:none;background:var(--c);border-color:var(--c);color:#fff;cursor:pointer}
+.cal .d.on b{display:block;font-size:17px;font-stretch:112%;margin-top:4px}
+.cal .d.on:hover{filter:brightness(1.1)}
+.cal .d.on.laudo{background:repeating-linear-gradient(135deg,var(--bg) 0 7px,color-mix(in srgb,var(--c) 16%,var(--bg)) 7px 9px);border:2px dashed var(--c);color:var(--ink)}
+.fonte{font-size:13px;color:var(--mut);padding-block:0 30px;border-top:1px solid var(--line);margin-top:0;padding-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:auto minmax(0,1fr)}.ctrl{grid-column:1/-1;justify-content:flex-start}.pessoa{grid-template-columns:minmax(0,1fr)}.lista{max-height:260px}}
+@media(max-width:600px){.days span:nth-child(even){visibility:hidden}.strip{height:90px;gap:1px}.days{gap:1px}table{font-size:13px}th,td{padding:6px 6px}.cal .d{min-height:52px}.cal .d.on b{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="org">Instituto de Criminalística Leonardo Rodrigues · Departamento de Perícias em Locais de Crime</p>
+    <h1>Quem está de plantão</h1>
+    <nav class="tabs" aria-label="Visões">
+      <a href="#dia" data-v="dia">Dia</a>
+      <a href="#mes" data-v="mes">Mês inteiro</a>
+      <a href="#servidor" data-v="servidor">Por servidor</a>
+    </nav>
+    <p class="aviso" id="aviso" hidden></p>
+  </header>
+
+  <section id="v-dia" hidden>
+    <div class="hero">
+      <div class="num" id="dNum">01</div>
+      <div class="when"><b id="dSem">domingo</b><span id="dMes">novembro de 2026</span></div>
+      <div class="ctrl">
+        <button class="icon" id="prev" aria-label="Dia anterior">&#8249;</button>
+        <input type="date" id="data" aria-label="Escolher data">
+        <button class="icon" id="next" aria-label="Próximo dia">&#8250;</button>
+        <button id="hoje">Hoje</button>
+      </div>
+    </div>
+    <div class="strip" id="strip" aria-label="Servidores de plantão por dia do mês"></div>
+    <div class="days" id="days"></div>
+    <div class="legend" id="legend"></div>
+    <p class="total" id="total"></p>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section id="v-mes" hidden>
+    <div class="hero" style="grid-template-columns:minmax(0,1fr) auto">
+      <div class="when"><b id="mTit">Novembro de 2026</b><span>Todas as divisões, dia a dia. Toque no dia para abrir. Peritos: <strong style="color:var(--ink)">Oc</strong> = ocorrência, <i>Laudo</i> = plantão de laudo (em cinza).</span></div>
+      <div class="ctrl"><select id="mSel" aria-label="Mês"></select></div>
+    </div>
+    <div class="scroll"><table id="tab"></table></div>
+  </section>
+
+  <section id="v-servidor" hidden>
+    <div class="pessoa">
+      <div class="pick">
+        <label for="busca">Buscar servidor</label>
+        <input id="busca" type="search" placeholder="Digite um nome" autocomplete="off">
+        <ul class="lista" id="lista"></ul>
+      </div>
+      <div class="who" id="who"></div>
+    </div>
+  </section>
+
+  <p class="fonte" id="fonte"></p>
+</div>
+
+<script src="dados.js"></script>
+<script>
+{
+const E = window.ESCALAS || {divisoes: [], meses: {}};
+const DIV = E.divisoes;
+const SEM = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const SEMc = ["D","S","T","Q","Q","S","S"];
+const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const HORAS = t => parseInt(t, 10) || 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const $ = id => document.getElementById(id);
+
+/* ---- leitura dos dados: mês -> divisão -> dia -> [{t, nomes}] ---- */
+const M = {};
+for (const [k, mes] of Object.entries(E.meses)) {
+  M[k] = {};
+  for (const d of DIV) {
+    if (typeof mes[d.id] !== "string") continue;
+    const dias = {};
+    for (const ln of mes[d.id].split("\n")) {
+      const m = ln.trim().match(/^(\d{1,2})\s*\|?\s*(.*)$/);
+      if (!m) continue;
+      dias[+m[1]] = m[2].split("|").map(s => s.trim()).filter(Boolean).map(seg => {
+        const p = seg.match(/^([^:]+):\s*(.*)$/);
+        if (!p) return null;
+        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : null;
+        return {t: tipo ? r.replace(/^\S+\s*/, "") : r, tipo, nomes: p[2].split(",").map(s => s.trim()).filter(Boolean)};
+      }).filter(x => x && x.nomes.length);
+    }
+    M[k][d.id] = dias;
+  }
+}
+const meses = Object.keys(M).sort();
+const diasNoMes = k => { const [y, m] = k.split("-").map(Number); return new Date(y, m, 0).getDate(); };
+const turnos = (k, div, dia) => (M[k] && M[k][div] && M[k][div][dia]) || [];
+const contaDia = (k, div, dia, f) => turnos(k, div, dia).filter(t => !f || f(t)).reduce((a, t) => a + t.nomes.length, 0);
+const TIPO = {oc: "Ocorrência", laudo: "Laudo"};
+const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : "") + t.t;
+const ORD = t => (t.tipo === "laudo" ? 100 : 0) - HORAS(t.t);
+
+/* ---- estado ---- */
+const hojeD = new Date();
+const hojeK = hojeD.getFullYear() + "-" + pad(hojeD.getMonth() + 1);
+let sel = {k: meses[meses.length - 1], d: 1};
+if (M[hojeK]) sel = {k: hojeK, d: hojeD.getDate()};
+else if (meses.length) {
+  const ult = meses[meses.length - 1];
+  sel = hojeK > ult ? {k: ult, d: diasNoMes(ult)} : {k: meses[0], d: 1};
+  const [y, m] = hojeK.split("-").map(Number);
+  $("aviso").textContent = "A escala de " + MES[m - 1] + " de " + y + " ainda não foi cadastrada. Exibindo a escala mais próxima disponível.";
+  $("aviso").hidden = false;
+}
+let pessoaSel = null;
+try { pessoaSel = localStorage.getItem("plantao-pessoa"); } catch (e) {}
+
+const nomeMes = k => { const [y, m] = k.split("-").map(Number); return MES[m - 1] + " de " + y; };
+const dow = (k, d) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
+
+/* ---- visão Dia ---- */
+function renderDia() {
+  const {k, d} = sel, n = diasNoMes(k);
+  $("dNum").textContent = pad(d);
+  $("dSem").textContent = SEM[dow(k, d)];
+  $("dMes").textContent = nomeMes(k);
+  $("data").value = k + "-" + pad(d);
+  const idx = meses.indexOf(k);
+  $("prev").disabled = d === 1 && idx <= 0;
+  $("next").disabled = d === n && idx === meses.length - 1;
+
+  const ativos = DIV.filter(x => M[k][x.id]);
+  let max = 1;
+  for (let i = 1; i <= n; i++) max = Math.max(max, ativos.reduce((a, x) => a + contaDia(k, x.id, i), 0));
+  const strip = $("strip"), days = $("days");
+  strip.style.setProperty("--n", n); days.style.setProperty("--n", n);
+  let sh = "", dh = "";
+  for (let i = 1; i <= n; i++) {
+    const w = dow(k, i), we = w === 0 || w === 6, tot = ativos.reduce((a, x) => a + contaDia(k, x.id, i), 0);
+    const seg = ativos.map(x => { const o = contaDia(k, x.id, i, t => t.tipo !== "laudo"), l = contaDia(k, x.id, i, t => t.tipo === "laudo"); return (o ? `<i style="height:${o / max * 92}px;background:${x.cor}"></i>` : "") + (l ? `<i class="l" style="height:${l / max * 92}px;--c:${x.cor}"></i>` : ""); }).join("");
+    sh += `<button data-d="${i}" class="${i === d ? "sel" : ""}${we ? " we" : ""}" aria-label="Dia ${i}, ${tot} servidores" title="${pad(i)}/${k.slice(5)} · ${SEM[w]} · ${tot} servidores"><span class="stk">${seg}</span></button>`;
+    dh += `<span class="${we ? "we" : ""}">${i}</span>`;
+  }
+  strip.innerHTML = sh; days.innerHTML = dh;
+  $("legend").innerHTML = ativos.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join("") + `<span style="flex-basis:100%;height:0"></span><span>Peritos: <b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</span>`;
+
+  let tot = 0;
+  $("cards").innerHTML = DIV.map(x => {
+    const ok = !!M[k][x.id], ts = turnos(k, x.id, d);
+    tot += ts.reduce((a, t) => a + t.nomes.length, 0);
+    const corpo = !ok ? `<div class="vazio">Escala de ${esc(nomeMes(k))} não cadastrada</div>`
+      : !ts.length ? `<div class="vazio">Ninguém escalado neste dia</div>`
+      : ts.slice().sort((a, b) => ORD(a) - ORD(b)).map(t => `<div class="turno ${t.tipo || ""}"><div class="t">${t.tipo ? `<small>${TIPO[t.tipo]}</small>` : ""}${esc(t.t)}</div><div class="names">${t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}</div></div>`).join("");
+    return `<article class="card${ok ? "" : " pend"}" style="--c:${x.cor}"><h3><i style="background:${x.cor}"></i>${esc(x.nome)}</h3><div class="sub">${esc(x.grupo)} · ${esc(x.sigla)}</div>${corpo}</article>`;
+  }).join("");
+  $("total").innerHTML = `<b>${tot}</b> servidores escalados em ${pad(d)}/${k.slice(5)}/${k.slice(0, 4)}`;
+}
+function mover(delta) {
+  let {k, d} = sel; d += delta;
+  if (d < 1) { const i = meses.indexOf(k); if (i > 0) { k = meses[i - 1]; d = diasNoMes(k); } else d = 1; }
+  else if (d > diasNoMes(k)) { const i = meses.indexOf(k); if (i < meses.length - 1) { k = meses[i + 1]; d = 1; } else d = diasNoMes(k); }
+  sel = {k, d}; renderDia();
+}
+$("prev").onclick = () => mover(-1);
+$("next").onclick = () => mover(1);
+$("hoje").onclick = () => {
+  if (M[hojeK]) { sel = {k: hojeK, d: hojeD.getDate()}; renderDia(); }
+  else { $("aviso").hidden = false; $("aviso").scrollIntoView({block: "nearest"}); }
+};
+$("data").onchange = e => {
+  const v = e.target.value; if (!v) return;
+  const k = v.slice(0, 7);
+  if (M[k]) { sel = {k, d: +v.slice(8)}; renderDia(); }
+  else { $("data").value = sel.k + "-" + pad(sel.d); $("total").innerHTML = `<b>Sem escala</b> cadastrada para ${esc(nomeMes(k))}.`; }
+};
+$("strip").onclick = e => { const b = e.target.closest("button"); if (b) { sel.d = +b.dataset.d; renderDia(); } };
+$("cards").onclick = e => { const a = e.target.closest("a.nm"); if (a) { pessoaSel = a.dataset.p; guardar(); } };
+document.addEventListener("keydown", e => {
+  if (vista !== "dia" || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowLeft") mover(-1);
+  if (e.key === "ArrowRight") mover(1);
+});
+
+/* ---- visão Mês ---- */
+$("mSel").innerHTML = meses.map(k => `<option value="${k}">${esc(nomeMes(k))}</option>`).join("");
+$("mSel").onchange = e => { sel = {k: e.target.value, d: 1}; renderMes(); };
+function renderMes() {
+  const k = sel.k, n = diasNoMes(k);
+  $("mSel").value = k;
+  $("mTit").textContent = nomeMes(k).replace(/^./, c => c.toUpperCase());
+  const ativos = DIV.filter(x => M[k][x.id]), pend = DIV.filter(x => !M[k][x.id]);
+  let h = `<thead><tr><th>Dia</th>${ativos.map(x => `<th style="--c:${x.cor}">${esc(x.nome)}<span></span></th>`).join("")}${pend.length ? `<th>${pend.map(x => esc(x.nome)).join(", ")}</th>` : ""}</tr></thead><tbody>`;
+  for (let i = 1; i <= n; i++) {
+    const w = dow(k, i);
+    const hoje = k === hojeK && i === hojeD.getDate();
+    h += `<tr class="${w === 0 || w === 6 ? "we" : ""}${hoje ? " hoje" : ""}"><th><a href="#dia" data-d="${i}" style="color:inherit">${pad(i)} ${SEM[w].slice(0, 3)}</a></th>`;
+    h += ativos.map(x => `<td>${turnos(k, x.id, i).slice().sort((a, b) => ORD(a) - ORD(b)).map(t => t.nomes.map(nm => `<span class="x ${t.tipo || ""}"><small class="${t.tipo || ""}">${esc(curto(t))}</small>${esc(nm)}</span>`).join("")).join("") || `<span style="color:var(--mut)">–</span>`}</td>`).join("");
+    if (pend.length) h += `<td class="pp">${i === 1 ? "não cadastrada" : ""}</td>`;
+    h += "</tr>";
+  }
+  $("tab").innerHTML = h + "</tbody>";
+}
+$("tab").onclick = e => { const a = e.target.closest("a[data-d]"); if (a) sel.d = +a.dataset.d; };
+
+/* ---- visão Por servidor ---- */
+function pessoas() {
+  const map = new Map();
+  for (const k of meses) for (const x of DIV) for (const [dia, ts] of Object.entries(M[k][x.id] || {}))
+    for (const t of ts) for (const nm of t.nomes) {
+      const id = x.id + "|" + nm;
+      if (!map.has(id)) map.set(id, {id, nm, div: x, dias: []});
+      map.get(id).dias.push({k, d: +dia, t: t.t, tipo: t.tipo});
+    }
+  return [...map.values()].sort((a, b) => a.nm.localeCompare(b.nm, "pt") || a.div.nome.localeCompare(b.div.nome, "pt"));
+}
+const P = pessoas();
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function renderLista() {
+  const q = norm($("busca").value.trim());
+  const f = P.filter(p => !q || norm(p.nm + " " + p.div.nome).includes(q));
+  $("lista").innerHTML = f.map(p => `<li><button data-p="${esc(p.id)}" class="${p.id === pessoaSel ? "sel" : ""}"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:${p.div.cor}"></i>${esc(p.nm)}</span><small>${esc(p.div.nome)}</small></button></li>`).join("") || `<li style="padding:12px 14px;color:var(--mut)">Nenhum servidor encontrado</li>`;
+}
+function renderPessoa() {
+  renderLista();
+  const p = P.find(x => x.id === pessoaSel);
+  if (!p) { $("who").innerHTML = `<h2>Escolha um servidor</h2><p style="color:var(--mut)">Veja os dias de plantão de qualquer colega no mês e com quem ele divide cada plantão.</p>`; return; }
+  const k = sel.k, n = diasNoMes(k);
+  const meus = p.dias.filter(x => x.k === k);
+  const horas = meus.reduce((a, x) => a + HORAS(x.t), 0);
+  const c = {}; meus.slice().sort((a, b) => ORD(a) - ORD(b)).forEach(x => { const r = (x.tipo ? TIPO[x.tipo].toLowerCase() + " " : "") + x.t; c[r] = (c[r] || 0) + 1; });
+  let cal = SEMc.map(s => `<div class="h">${s}</div>`).join("");
+  for (let i = 0; i < dow(k, 1); i++) cal += "<div></div>";
+  for (let i = 1; i <= n; i++) {
+    const m = meus.filter(x => x.d === i);
+    cal += m.length ? `<a class="d on${m.every(x => x.tipo === "laudo") ? " laudo" : ""}" href="#dia" data-d="${i}" style="--c:${p.div.cor}" title="${SEM[dow(k, i)]}">${pad(i)}<b>${m.map(x => esc(x.t)).join("+")}</b></a>` : `<div class="d">${pad(i)}</div>`;
+  }
+  const parceiros = {};
+  meus.forEach(x => turnos(k, p.div.id, x.d).forEach(t => t.nomes.forEach(nm => { if (nm !== p.nm) parceiros[nm] = (parceiros[nm] || 0) + 1; })));
+  const top = Object.entries(parceiros).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  $("who").innerHTML = `<small><i style="background:${p.div.cor}"></i>${esc(p.div.grupo)} · ${esc(p.div.nome)}</small><h2>${esc(p.nm)}</h2>
+    <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}</div>
+    ${p.dias.some(x => x.tipo) ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}<div class="cal">${cal}</div>
+    ${top.length ? `<p style="color:var(--mut);font-size:15px;margin-top:14px">Mais vezes no mesmo dia, na mesma divisão: ${top.map(([nm, v]) => `<b style="color:var(--ink)">${esc(nm)}</b> (${v})`).join(", ")}</p>` : ""}`;
+}
+$("busca").oninput = renderLista;
+$("lista").onclick = e => { const b = e.target.closest("button"); if (b) { pessoaSel = b.dataset.p; guardar(); renderPessoa(); } };
+$("who").onclick = e => { const a = e.target.closest("a[data-d]"); if (a) sel.d = +a.dataset.d; };
+function guardar() { try { localStorage.setItem("plantao-pessoa", pessoaSel); } catch (e) {} }
+
+/* ---- fontes e rotas ---- */
+function renderFonte() {
+  const f = (E.meses[sel.k] || {}).fontes || {};
+  $("fonte").textContent = "Fonte: escalas assinadas de " + nomeMes(sel.k) + ". " + Object.values(f).join(" | ") + ".";
+}
+let vista = "dia";
+function rota() {
+  const h = location.hash.replace("#", "");
+  vista = ["dia", "mes", "servidor"].includes(h) ? h : "dia";
+  for (const v of ["dia", "mes", "servidor"]) $("v-" + v).hidden = v !== vista;
+  document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === vista ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (!meses.length) { $("aviso").textContent = "Nenhuma escala cadastrada."; $("aviso").hidden = false; return; }
+  if (vista === "dia") renderDia();
+  if (vista === "mes") renderMes();
+  if (vista === "servidor") renderPessoa();
+  renderFonte();
+}
+window.addEventListener("hashchange", () => { rota(); window.scrollTo(0, 0); });
+rota();
+}
+</script>
+</body>
+</html>
