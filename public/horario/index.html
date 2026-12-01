@@ -288,6 +288,11 @@ function situacao() {
     return {n, tipo: iv ? "int" : "entre", tk, iv, prox};
   }
   const nx = TK.find(k => T[k].temHora && T[k].aulas[0].i0 > n.m);
+  /* turno com grade mas sem horários, situado entre o último turno já encerrado e o próximo com horário */
+  const ord = k => ORD[k] || 9;
+  const fim = Math.max(0, ...TK.filter(k => T[k].temHora && T[k].aulas[T[k].aulas.length - 1].i1 <= n.m).map(ord));
+  const semH = TK.find(k => T[k].temGrade && !T[k].temHora && ord(k) > fim && (!nx || ord(k) < ord(nx)));
+  if (semH) return {n, tipo: "semhora", tk: semH, nx: nx || null};
   return {n, tipo: "fora", tk: nx || null};
 }
 
@@ -314,6 +319,10 @@ function renderAgora() {
   const s = situacao(), n = s.n, box = $("agora");
   const hdr = (t, sub) => `<h2>${t} <small>${sub}</small></h2>`;
   if (s.tipo === "fds") { box.innerHTML = hdr("Aula agora", n.hhmm) + `<p>Fim de semana: não há aula.</p>`; return; }
+  if (s.tipo === "semhora") {
+    box.innerHTML = hdr("Aula agora", `${DN[n.d]}, ${n.hhmm}`) + `<p>Este é o período do turno <b>${T[s.tk].nome.toLowerCase()}</b>, mas os horários das aulas dele ainda não foram cadastrados; por isso a página não consegue dizer se há aula agora, nem qual. ${s.nx ? `Próximo turno com horário cadastrado: ${T[s.nx].nome.toLowerCase()}, às ${T[s.nx].aulas[0].ini}.` : ""}</p>`;
+    return;
+  }
   if (s.tipo === "fora") {
     box.innerHTML = hdr("Aula agora", `${DN[n.d]}, ${n.hhmm}`) + `<p>Nenhum turno em andamento. ${s.tk ? `Próximo: turno ${T[s.tk].nome.toLowerCase()}, às ${T[s.tk].aulas[0].ini}.` : "As aulas de hoje já terminaram."}</p>`;
     return;
