@@ -6,10 +6,13 @@
    - Eventos: uma linha por data ou intervalo, no formato
        MM-DD | categoria | nome (opcional)
        MM-DD..MM-DD | categoria
+   - Feriados municipais (categoria feriadomun) não constam do calendário estadual: a conferência
+     com os totais oficiais ignora esses dias.
    - Dia letivo = segunda a sexta, entre inicio e fim, que não seja feriado, recesso,
      férias nem esteja em "semAula". Sábados letivos vão em "sabadosLetivos".
    - Categorias disponíveis: veja CAT_CALENDARIO, abaixo ("curto" é o rótulo usado no celular; pode ter hífen invisível U+00AD marcando onde a palavra pode quebrar). */
 window.CAT_CALENDARIO = {
+  feriadomun:  { nome: "Feriado municipal", curto: "Feriado", cor: "#b8001f", letivo: false, municipal: true },
   feriado:     { nome: "Feriado",                                   curto: "Feriado", cor: "#e93323", letivo: false },
   recesso:     { nome: "Recesso escolar",                           curto: "Recesso", cor: "#9fce62", letivo: false },
   ferias:      { nome: "Férias",                                    curto: "Férias", cor: "#9fcbda", letivo: false },
@@ -63,6 +66,7 @@ window.CALENDARIOS = {
 04-20 | recesso
 04-21 | feriado | Tiradentes
 05-01 | feriado | Dia do Trabalho
+05-11 | feriadomun | Aniversário de Aparecida de Goiânia
 05-06 | trabalho
 06-04 | feriado | Corpus Christi
 06-05 | recesso
@@ -131,6 +135,7 @@ window.CALENDARIOS = {
 04-20 | paz
 04-21 | feriado | Tiradentes
 05-01 | feriado | Dia do Trabalho
+05-11 | feriadomun | Aniversário de Aparecida de Goiânia
 05-05 | trabalho
 05-27 | feriado | Corpus Christi
 05-28 | recesso

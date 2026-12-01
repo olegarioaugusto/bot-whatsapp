@@ -402,7 +402,7 @@ function letivo(s) {
   if (e && CATS[e.cat].letivo === false) return false;
   return !c.sem.has(s);
 }
-const nomeEv = e => !e ? "" : !e.nome ? CATS[e.cat].nome : e.cat === "feriado" ? `${CATS[e.cat].nome} – ${e.nome}` : e.nome;
+const nomeEv = e => !e ? "" : !e.nome ? CATS[e.cat].nome : (e.cat === "feriado" || CATS[e.cat].municipal) ? `${CATS[e.cat].nome} – ${e.nome}` : e.nome;
 
 /* situação agora: em aula, intervalo, entre aulas, ou fora de turno */
 function situacao() {
@@ -460,7 +460,7 @@ function atividade(s) {
   const e = c.ev[s];
   return !(e && CATS[e.cat].letivo === false);
 }
-const rotulo = e => e.nome && e.cat === "feriado" ? e.nome : CATS[e.cat].nome;
+const rotulo = e => e.nome && (e.cat === "feriado" || CATS[e.cat].municipal) ? e.nome : CATS[e.cat].nome;
 const rotuloCurto = e => CATS[e.cat].curto || CATS[e.cat].nome;
 function renderCalendario() {
   const anos = Object.keys(CALS).sort();
@@ -473,12 +473,15 @@ function renderCalendario() {
   $("calFonte").textContent = c.fonte ? `Fonte: ${c.fonte}.` : "";
   $("calAnos").innerHTML = anos.map(a => `<button data-ano="${a}" aria-pressed="${a === calAno}">${a}</button>`).join("");
   /* dias letivos por mês e totais */
-  const porMes = MESES.map((_, k) => { let n = 0; const nd = new Date(y, k + 1, 0).getDate(); for (let d = 1; d <= nd; d++) if (letivo(`${calAno}-${p2(k + 1)}-${p2(d)}`)) n++; return n; });
-  const s1 = porMes.slice(0, 6).reduce((a, b) => a + b, 0), s2 = porMes.slice(6).reduce((a, b) => a + b, 0);
+  const porMes = [], porMesEst = [];
+  MESES.forEach((_, k) => { let n = 0, ne = 0; const nd = new Date(y, k + 1, 0).getDate(); for (let d = 1; d <= nd; d++) { const s = `${calAno}-${p2(k + 1)}-${p2(d)}`; if (letivo(s)) { n++; ne++; } else if (c.ev[s] && CATS[c.ev[s].cat].municipal && dataD(s).getDay() % 6) ne++; } porMes.push(n); porMesEst.push(ne); });
+  const soma = (a, i, j) => a.slice(i, j).reduce((x, b) => x + b, 0);
+  const s1 = soma(porMes, 0, 6), s2 = soma(porMes, 6, 12), e1 = soma(porMesEst, 0, 6), e2 = soma(porMesEst, 6, 12);
   const of = c.oficial || {};
-  const confere = of.total ? s1 === of.semestre1 && s2 === of.semestre2 && s1 + s2 === of.total && (!of.meses || of.meses.every((v, i) => v === porMes[i])) : null;
+  const confere = of.total ? e1 === of.semestre1 && e2 === of.semestre2 && (!of.meses || of.meses.every((v, i) => v === porMesEst[i])) : null;
+  const nMun = e1 + e2 - s1 - s2;
   $("calStats").innerHTML = `<div><b>${s1}</b>dias letivos no 1º semestre</div><div><b>${s2}</b>no 2º semestre</div><div><b>${s1 + s2}</b>no ano</div>` +
-    (confere === null ? "" : `<div style="align-self:end">${confere ? "Confere com os totais oficiais." : `<span class="def">Não confere com os totais oficiais (${of.semestre1} + ${of.semestre2} = ${of.total}).</span>`}</div>`);
+    (confere === null ? "" : `<div style="align-self:end;max-width:360px">${confere ? `Confere com o calendário estadual (${of.total} dias${nMun ? `, menos ${nMun} feriado${nMun > 1 ? "s" : ""} municipal${nMun > 1 ? "is" : ""} de Aparecida de Goiânia` : ""}).` : `<span class="def">Não confere com os totais oficiais (${of.semestre1} + ${of.semestre2} = ${of.total}).</span>`}</div>`);
   /* dia selecionado (ou hoje) e próximos eventos */
   const sel = calSel && calSel.startsWith(calAno) ? calSel : (hoje.startsWith(calAno) ? hoje : null);
   let info = "";
@@ -519,8 +522,8 @@ function renderCalendario() {
   /* legenda do mês e feriados do ano */
   $("calLeg").innerHTML = `<li><span class="u">12</span>Dia com atividade na escola (aula, trabalho coletivo, avaliação...)</li>` + Object.keys(CATS).filter(k => usados[k])
     .map(k => `<li><i style="background:${CATS[k].cor}"></i>${esc(CATS[k].nome)} <small>(${usados[k]} dia${usados[k] > 1 ? "s" : ""} neste mês)</small>${CATS[k].nota ? `<br><small>${esc(CATS[k].nota)}</small>` : ""}</li>`).join("");
-  $("calFer").innerHTML = Object.keys(c.ev).sort().filter(s => c.ev[s].cat === "feriado")
-    .map(s => `<li><b>${ddmm(s)}</b>${esc(c.ev[s].nome || "Feriado")} <small>${SEMd[dataD(s).getDay()]}</small></li>`).join("");
+  $("calFer").innerHTML = Object.keys(c.ev).sort().filter(s => c.ev[s].cat === "feriado" || CATS[c.ev[s].cat].municipal)
+    .map(s => `<li><b>${ddmm(s)}</b>${esc(c.ev[s].nome || "Feriado")} <small>${SEMd[dataD(s).getDay()]}${CATS[c.ev[s].cat].municipal ? " · municipal" : ""}</small></li>`).join("");
 }
 function mudaMes(k) {
   let y = +calAno, m = calMes + k;
