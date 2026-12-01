@@ -47,12 +47,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .agora{border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin-top:18px}
 .agora h2{margin:0;font-size:20px;font-stretch:112%;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .agora h2 .pulse{width:12px;height:12px;border-radius:50%;background:var(--red)}
+.agora h2 .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.agora:not(.emcurso){border-style:dashed}
 .agora h2 small{font-size:15px;font-weight:500;color:var(--mut);font-stretch:100%}
 .agora p{margin:8px 0 0;color:var(--mut);font-size:15px}
 .agora .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 18px;margin-top:10px}
 .agora .row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px}
 .agora .row b{font-stretch:112%}
-@media(prefers-reduced-motion:no-preference){.agora h2 .pulse{animation:pl 2s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 var(--red)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}}
+@media(prefers-reduced-motion:no-preference){.agora h2 .pulse{animation:pl 1.4s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 var(--red);opacity:1}50%{opacity:.35}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent;opacity:1}}}
 .serie{margin:22px 0 0;font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding-block:8px 6px}
 .card{border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:12px 14px 10px}
@@ -272,13 +274,14 @@ function agoraBR() {
   const f = new Intl.DateTimeFormat("en-US", {timeZone: H.fuso || "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date());
   const g = k => f.find(x => x.type === k).value;
   const map = {Mon:"seg",Tue:"ter",Wed:"qua",Thu:"qui",Fri:"sex"};
-  return {d: map[g("weekday")] || null, m: Number(g("hour")) * 60 + Number(g("minute")), hhmm: `${g("hour")}:${g("minute")}`};
+  return {d: map[g("weekday")] || null, wd: {Sat: "Sábado", Sun: "Domingo"}[g("weekday")] || "", m: Number(g("hour")) * 60 + Number(g("minute")), hhmm: `${g("hour")}:${g("minute")}`};
 }
 /* situação agora: em aula, intervalo, entre aulas, ou fora de turno */
 function situacao() {
   const n = agoraBR();
-  if (!n.d) return {n, tipo: "fds"};
-  for (const tk of TK) {
+  const ok = k => T[k].temHora && T[k].temGrade;
+  const temAula = (k, d) => (T[k].G[d] || []).some(r => r.some(Boolean));
+  if (n.d) for (const tk of TK) {
     const t = T[tk]; if (!t.temHora) continue;
     if (n.m < t.aulas[0].i0 || n.m >= t.aulas[t.aulas.length - 1].i1) continue;
     const a = t.aulas.findIndex(x => n.m >= x.i0 && n.m < x.i1);
@@ -287,13 +290,23 @@ function situacao() {
     const prox = t.aulas.findIndex(x => x.i0 > n.m);
     return {n, tipo: iv ? "int" : "entre", tk, iv, prox};
   }
-  const nx = TK.find(k => T[k].temHora && T[k].aulas[0].i0 > n.m);
-  /* turno com grade mas sem horários, situado entre o último turno já encerrado e o próximo com horário */
   const ord = k => ORD[k] || 9;
-  const fim = Math.max(0, ...TK.filter(k => T[k].temHora && T[k].aulas[T[k].aulas.length - 1].i1 <= n.m).map(ord));
-  const semH = TK.find(k => T[k].temGrade && !T[k].temHora && ord(k) > fim && (!nx || ord(k) < ord(nx)));
-  if (semH) return {n, tipo: "semhora", tk: semH, nx: nx || null};
-  return {n, tipo: "fora", tk: nx || null};
+  if (n.d) {
+    const nx = TK.find(k => ok(k) && temAula(k, n.d) && T[k].aulas[0].i0 > n.m);
+    /* turno com grade mas sem horários, entre o último turno encerrado e o próximo com horário */
+    const fim = Math.max(0, ...TK.filter(k => T[k].temHora && T[k].aulas[T[k].aulas.length - 1].i1 <= n.m).map(ord));
+    const semH = TK.find(k => T[k].temGrade && !T[k].temHora && ord(k) > fim && (!nx || ord(k) < ord(nx)));
+    if (semH) return {n, tipo: "semhora", tk: semH, nx: nx || null};
+    if (nx) return {n, tipo: "prox", tk: nx, d: n.d, hoje: true};
+  }
+  /* próximo dia letivo */
+  const i0 = n.d ? DK.indexOf(n.d) + 1 : 0;
+  for (let k = 0; k < 5; k++) {
+    const d = DK[(i0 + k) % 5];
+    const tk = TK.find(x => ok(x) && temAula(x, d));
+    if (tk) return {n, tipo: "prox", tk, d, hoje: false, amanha: n.d && k === 0 && i0 < 5};
+  }
+  return {n, tipo: "nada"};
 }
 
 const pLink = (p, hl) => p === VAGO
@@ -314,30 +327,48 @@ function turnoPadrao() {
   return TKg[0] || TK[0];
 }
 
-/* ---------- painel "Aula agora" ---------- */
+/* ---------- painel "Aula agora" / "Próximo turno" ---------- */
+/* linhas do painel: uma por turma, com professor e disciplina da aula "a" (ou a 1ª aula da turma no dia, se a = null) */
+function linhas(tk, d, a) {
+  const t = T[tk], G = t.G[d] || [];
+  const out = [];
+  t.turmas.forEach((tu, i) => {
+    let k = a;
+    if (k === null) { k = G.findIndex(r => r[i]); if (k < 0) return; }
+    const p = (G[k] || [])[i];
+    const sfx = a === null && k > 0 ? ` <small class="disc">(${k + 1}ª)</small>` : "";
+    out.push(`<div class="row"><b>${esc(tu)}</b><span>${p ? pLink(p) + dTag(ds(tk, d, k, i)) + sfx : '<span class="when">—</span>'}</span></div>`);
+  });
+  return `<div class="rows">${out.join("")}</div>`;
+}
 function renderAgora() {
   const s = situacao(), n = s.n, box = $("agora");
-  const hdr = (t, sub) => `<h2>${t} <small>${sub}</small></h2>`;
-  if (s.tipo === "fds") { box.innerHTML = hdr("Aula agora", n.hhmm) + `<p>Fim de semana: não há aula.</p>`; return; }
+  const agora = `${n.d ? DN[n.d] : n.wd}, ${n.hhmm}`;
+  box.classList.toggle("emcurso", s.tipo === "aula");
+  if (s.tipo === "aula") {
+    const t = T[s.tk], ah = t.aulas[s.a];
+    box.innerHTML = `<h2><span class="pulse" aria-hidden="true"></span>Aula agora <small>${s.a + 1}ª aula do ${t.nome.toLowerCase()} · ${ah.ini}–${ah.fim} · ${agora}</small></h2>` +
+      (t.temGrade ? linhas(s.tk, n.d, s.a) : `<p>A grade deste turno ainda não foi cadastrada.</p>`);
+    return;
+  }
+  if (s.tipo === "int" || s.tipo === "entre") {
+    const t = T[s.tk], px = s.prox;
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>${s.tipo === "int" ? "Intervalo" : "Entre aulas"} <small>${t.nome} · ${s.iv ? `${s.iv.ini}–${s.iv.fim} · ` : ""}${agora}</small></h2>` +
+      (px >= 0 ? `<p>Próxima: <b>${px + 1}ª aula</b>, às ${t.aulas[px].ini}.</p>` + linhas(s.tk, n.d, px) : "");
+    return;
+  }
   if (s.tipo === "semhora") {
-    box.innerHTML = hdr("Aula agora", `${DN[n.d]}, ${n.hhmm}`) + `<p>Este é o período do turno <b>${T[s.tk].nome.toLowerCase()}</b>, mas os horários das aulas dele ainda não foram cadastrados; por isso a página não consegue dizer se há aula agora, nem qual. ${s.nx ? `Próximo turno com horário cadastrado: ${T[s.nx].nome.toLowerCase()}, às ${T[s.nx].aulas[0].ini}.` : ""}</p>`;
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>Turno ${T[s.tk].nome.toLowerCase()} <small>${agora}</small></h2><p>Os horários das aulas deste turno ainda não foram cadastrados; por isso a página não consegue dizer se há aula agora, nem qual.${s.nx ? ` Próximo turno com horário: ${T[s.nx].nome.toLowerCase()}, às ${T[s.nx].aulas[0].ini}.` : ""}</p>`;
     return;
   }
-  if (s.tipo === "fora") {
-    box.innerHTML = hdr("Aula agora", `${DN[n.d]}, ${n.hhmm}`) + `<p>Nenhum turno em andamento. ${s.tk ? `Próximo: turno ${T[s.tk].nome.toLowerCase()}, às ${T[s.tk].aulas[0].ini}.` : "As aulas de hoje já terminaram."}</p>`;
+  if (s.tipo === "prox") {
+    const t = T[s.tk];
+    const quando = s.hoje ? "hoje" : s.amanha ? `amanhã (${DN[s.d].toLowerCase()})` : DN[s.d].toLowerCase();
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>Próximo turno <small>${t.nome} · ${quando}, às ${t.aulas[0].ini} · ${agora}</small></h2>
+      <p>Primeira aula de cada turma:</p>` + linhas(s.tk, s.d, null);
     return;
   }
-  const t = T[s.tk];
-  if (s.tipo !== "aula") {
-    const pr = s.prox >= 0 ? `Próxima: ${s.prox + 1}ª aula às ${t.aulas[s.prox].ini}.` : "";
-    box.innerHTML = hdr(s.tipo === "int" ? `Intervalo do ${t.nome.toLowerCase()}` : "Entre aulas", `${DN[n.d]}, ${s.iv ? `${s.iv.ini}–${s.iv.fim} · ` : ""}agora ${n.hhmm}`) + `<p>${pr}</p>`;
-    return;
-  }
-  const ah = t.aulas[s.a];
-  if (!t.temGrade) { box.innerHTML = hdr(`${s.a + 1}ª aula do ${t.nome.toLowerCase()}`, `${DN[n.d]}, ${ah.ini}–${ah.fim} · agora ${n.hhmm}`) + `<p>A grade deste turno ainda não foi cadastrada.</p>`; return; }
-  const row = t.G[n.d][s.a] || [];
-  box.innerHTML = `<h2><span class="pulse"></span>${s.a + 1}ª aula do ${t.nome.toLowerCase()} <small>${DN[n.d]}, ${ah.ini}–${ah.fim} · agora ${n.hhmm}</small></h2>
-    <div class="rows">${t.turmas.map((tu, i) => `<div class="row"><b>${esc(tu)}</b><span>${row[i] ? pLink(row[i]) + dTag(ds(s.tk, n.d, s.a, i)) : '<span class="when">—</span>'}</span></div>`).join("")}</div>`;
+  box.innerHTML = `<h2>Aula agora <small>${agora}</small></h2><p>Não há aulas cadastradas.</p>`;
 }
 
 /* ---------- seletor de turno ---------- */
