@@ -55,7 +55,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .aula{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding-block:5px;border-top:1px solid var(--line);align-items:center}
 .aula .n{font-weight:800;font-stretch:112%;color:var(--c);font-size:15px}
 .aula .n small{display:block;font-size:11px;color:var(--mut);font-weight:500;font-stretch:100%;line-height:1.1}
-.aula.now{background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 4px 0 0 var(--c)}
+.aula.now{padding-left:9px;margin-left:-9px;background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 4px 0 0 var(--c)}
 .p{color:var(--ink);text-decoration:none;font-weight:600}
 .p:hover{text-decoration:underline}
 .p.def,.def{color:var(--red);font-weight:800}
@@ -372,14 +372,15 @@ addEventListener("hashchange", rota);
 
 /* cabeçalho, avisos e notas */
 $("tit").textContent = H.titulo || "Horário";
-$("org").textContent = H.escola || "Horário escolar · turno noturno";
+$("org").textContent = (H.escola ? H.escola + " · " : "") + "turno noturno";
 const av = [];
 if (deficits.length) av.push(`<b>${deficits.length} aula${deficits.length > 1 ? "s" : ""} sem professor (déficit):</b> ` + deficits.map(x => `${H.turmas[x.t]}, ${DN[x.d].toLowerCase()}, ${x.a + 1}ª aula`).join("; ") + ".");
 if (erros.length) av.push(...erros.map(esc));
 if (av.length) { $("aviso").innerHTML = av.join("<br>"); $("aviso").hidden = false; }
 $("fonte").innerHTML = `Fonte: planilha "Horário noturno 2026". ${profs.length} professores, ${H.turmas.length} turmas, ${Object.values(P).reduce((s, l) => s + l.length, 0)} aulas por semana com professor.
   <ul>
-    <li>Ordem dos dias lida dos blocos coloridos da planilha: vermelho = segunda, laranja = terça, azul-claro = quarta, verde = quinta, azul-escuro = sexta.</li>
+    <li>Ordem dos dias lida dos blocos coloridos da planilha (vermelho = segunda, laranja = terça, azul-claro = quarta, verde = quinta, azul-escuro = sexta). Segunda a quinta conferem com o horário individual do professor Olegário; sexta, por eliminação.</li>
+    <li>Horários: 5 aulas de 40 minutos, das 19h00 às 22h20, sem intervalo.</li>
     <li>"Thiago" (com H) e "Tiago" aparecem como pessoas diferentes: os dois dão aula no mesmo horário na segunda-feira (1ª e 2ª aulas).</li>
     ${temHora ? "" : "<li>Horários das aulas ainda não cadastrados.</li>"}
   </ul>`;

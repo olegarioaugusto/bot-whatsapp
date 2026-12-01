@@ -6,21 +6,22 @@
    - Em cada linha, os nomes seguem a MESMA ORDEM das turmas listadas em "turmas",
      separados por vírgula. Ex.: o 1º nome é do 1ºG, o 2º do 2ºI, e assim por diante.
    - "DÉFICIT" = aula sem professor (vaga em aberto).
-   - Horários das aulas: preencha "inicio" e "fim" (formato "19:00"). Enquanto
-     estiverem vazios, o painel "Aula agora" fica desligado.
+   - Horários das aulas (40 min, sem intervalo no noturno): conforme o
+     "Horário semanal 2026" do professor Olegário Augusto.
    - Ordem dos dias: os 5 blocos coloridos da planilha foram lidos como
      segunda (vermelho), terça (laranja), quarta (azul-claro), quinta (verde)
-     e sexta (azul-escuro). Confirme com a coordenação. */
+     e sexta (azul-escuro). Segunda a quinta conferem com o horário individual
+     do professor Olegário; sexta foi deduzida por eliminação. */
 window.HORARIO = {
   titulo: "Horário noturno 2026",
-  escola: "",
+  escola: "Colégio Estadual Dom Pedro I",
   fuso: "America/Sao_Paulo",
   aulas: [
-    { n: 1, inicio: "", fim: "" },
-    { n: 2, inicio: "", fim: "" },
-    { n: 3, inicio: "", fim: "" },
-    { n: 4, inicio: "", fim: "" },
-    { n: 5, inicio: "", fim: "" }
+    { n: 1, inicio: "19:00", fim: "19:40" },
+    { n: 2, inicio: "19:40", fim: "20:20" },
+    { n: 3, inicio: "20:20", fim: "21:00" },
+    { n: 4, inicio: "21:00", fim: "21:40" },
+    { n: 5, inicio: "21:40", fim: "22:20" }
   ],
   turmas: ["1ºG", "2ºI", "2ºJ", "3ºI", "3ºJ", "3ºK", "3ºL", "1ºA", "2ºA", "3ºA", "3ºB"],
   dias: {
