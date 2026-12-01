@@ -3,6 +3,9 @@
   Como atualizar: acrescente um novo mês em ESCALAS.meses com a chave "AAAA-MM".
   Cada linha: DIA | turno: nome, nome | turno: nome
   Turnos aceitos: 24h, 12h, 12h diurno, 6h. Dia sem ninguém: deixe só o número.
+  Peritos: escreva o tipo antes da carga horária, conforme o bloco da planilha:
+    "ocorrência 24h: ..." / "ocorrência 12h: ..." / "laudo 12h: ..." / "laudo 24h: ..."
+  Sem tipo (fotógrafos, condutores, atendimento): só a carga horária.
   Divisão sem escala no mês: não inclua a chave (aparece como "não cadastrada").
 */
 window.ESCALAS = {
@@ -27,100 +30,100 @@ window.ESCALAS = {
         ate: "Atendimento plantão DPLC/DPCE nov/2026 - Aline Corado Gomes, 19/10/2026"
       },
       hom: `
-01 | 24h: Diogo, Fernanda | 12h: Hesther, Lívia, Olegário
-02 | 24h: Lívia, Tarcizio | 12h: Hugo Lincoln
-03 | 24h: Percilia, Tarcizio | 12h: Hugo Cesar
-04 | 24h: Hesther, Lidiane | 12h: Hugo Cesar
-05 | 24h: Paulo, Percilia | 12h: Hugo Cesar, Kaisson
-06 | 24h: Hugo Lincoln, Rogério | 12h: Kaisson, Lívia, Olegário
-07 | 24h: Lívia, Olegário | 12h: Diogo, Fernanda, Hugo Lincoln
-08 | 24h: Diogo, Fernanda | 12h: Henrique, Lívia, Olegário
-09 | 24h: Hugo Lincoln, Wagner | 12h: Henrique, Hesther, Hugo Cesar, Lidiane
-10 | 24h: Kaisson, Paulo | 12h: Henrique, Percilia, Tarcizio
-11 | 24h: Henrique, Hesther | 12h: Tarcizio
-12 | 24h: Paulo, Percilia | 12h: Fernanda, Hugo Cesar, Kaisson, Lidiane, Tarcizio
-13 | 24h: Henrique, Hugo Lincoln | 12h: Kaisson, Olegário
-14 | 24h: Henrique, Lívia | 12h: Diogo, Wagner
-15 | 24h: Diogo, Fernanda | 12h: Lívia, Wagner
-16 | 24h: Henrique, Lidiane | 12h: Hesther, Hugo Cesar, Hugo Lincoln, Kaisson, Rogério
-17 | 24h: Kaisson, Wagner | 12h: Henrique, Hugo Cesar, Percilia, Rogério, Tarcizio
-18 | 24h: Hesther, Lidiane | 12h: Henrique, Hugo Cesar, Rogério, Tarcizio
-19 | 24h: Paulo, Percilia | 12h: Fernanda, Henrique, Hugo Cesar, Rogério, Tarcizio
-20 | 24h: Lívia, Rogério | 12h: Hugo Lincoln, Olegário
-21 | 24h: Lívia, Olegário | 12h: Diogo, Paulo, Wagner
-22 | 24h: Diogo, Fernanda | 12h: Olegário, Paulo, Wagner
-23 | 24h: Hugo Lincoln, Wagner | 12h: Hesther, Hugo Cesar, Lidiane, Rogério
-24 | 24h: Kaisson, Percilia | 12h: Hesther, Hugo Cesar, Rogério
-25 | 24h: Hesther, Lidiane | 12h: Hugo Cesar, Rogério
-26 | 24h: Fernanda, Paulo | 12h: Hugo Cesar, Kaisson, Percilia, Rogério
-27 | 24h: Kaisson, Tarcizio | 12h: Hugo Lincoln, Lidiane, Rogério
-28 | 24h: Olegário, Tarcizio | 12h: Diogo, Paulo, Rogério, Wagner
-29 | 24h: Diogo, Olegário | 12h: Fernanda, Paulo, Wagner
-30 | 24h: Lidiane, Wagner | 12h: Hesther, Hugo Cesar, Hugo Lincoln, Percilia
+01 | ocorrência 24h: Diogo, Fernanda | laudo 12h: Hesther, Lívia, Olegário
+02 | ocorrência 24h: Lívia, Tarcizio | laudo 12h: Hugo Lincoln
+03 | ocorrência 24h: Percilia, Tarcizio | laudo 12h: Hugo Cesar
+04 | ocorrência 24h: Hesther, Lidiane | laudo 12h: Hugo Cesar
+05 | ocorrência 24h: Paulo, Percilia | laudo 12h: Hugo Cesar, Kaisson
+06 | ocorrência 24h: Hugo Lincoln, Rogério | laudo 12h: Kaisson, Lívia, Olegário
+07 | ocorrência 24h: Lívia, Olegário | laudo 12h: Diogo, Fernanda, Hugo Lincoln
+08 | ocorrência 24h: Diogo, Fernanda | laudo 12h: Henrique, Lívia, Olegário
+09 | ocorrência 24h: Hugo Lincoln, Wagner | laudo 12h: Henrique, Hesther, Hugo Cesar, Lidiane
+10 | ocorrência 24h: Kaisson, Paulo | laudo 12h: Henrique, Percilia, Tarcizio
+11 | ocorrência 24h: Henrique, Hesther | laudo 12h: Tarcizio
+12 | ocorrência 24h: Paulo, Percilia | laudo 12h: Fernanda, Hugo Cesar, Kaisson, Lidiane, Tarcizio
+13 | ocorrência 24h: Henrique, Hugo Lincoln | laudo 12h: Kaisson, Olegário
+14 | ocorrência 24h: Henrique, Lívia | laudo 12h: Diogo, Wagner
+15 | ocorrência 24h: Diogo, Fernanda | laudo 12h: Lívia, Wagner
+16 | ocorrência 24h: Henrique, Lidiane | laudo 12h: Hesther, Hugo Cesar, Hugo Lincoln, Kaisson, Rogério
+17 | ocorrência 24h: Kaisson, Wagner | laudo 12h: Henrique, Hugo Cesar, Percilia, Rogério, Tarcizio
+18 | ocorrência 24h: Hesther, Lidiane | laudo 12h: Henrique, Hugo Cesar, Rogério, Tarcizio
+19 | ocorrência 24h: Paulo, Percilia | laudo 12h: Fernanda, Henrique, Hugo Cesar, Rogério, Tarcizio
+20 | ocorrência 24h: Lívia, Rogério | laudo 12h: Hugo Lincoln, Olegário
+21 | ocorrência 24h: Lívia, Olegário | laudo 12h: Diogo, Paulo, Wagner
+22 | ocorrência 24h: Diogo, Fernanda | laudo 12h: Olegário, Paulo, Wagner
+23 | ocorrência 24h: Hugo Lincoln, Wagner | laudo 12h: Hesther, Hugo Cesar, Lidiane, Rogério
+24 | ocorrência 24h: Kaisson, Percilia | laudo 12h: Hesther, Hugo Cesar, Rogério
+25 | ocorrência 24h: Hesther, Lidiane | laudo 12h: Hugo Cesar, Rogério
+26 | ocorrência 24h: Fernanda, Paulo | laudo 12h: Hugo Cesar, Kaisson, Percilia, Rogério
+27 | ocorrência 24h: Kaisson, Tarcizio | laudo 12h: Hugo Lincoln, Lidiane, Rogério
+28 | ocorrência 24h: Olegário, Tarcizio | laudo 12h: Diogo, Paulo, Rogério, Wagner
+29 | ocorrência 24h: Diogo, Olegário | laudo 12h: Fernanda, Paulo, Wagner
+30 | ocorrência 24h: Lidiane, Wagner | laudo 12h: Hesther, Hugo Cesar, Hugo Lincoln, Percilia
 `,
       pat: `
-01 | 24h: Marcos José, Rafaello
-02 | 24h: Fernando Tomaim, Rafaello
-03 | 24h: Marcos José, Renato
-04 | 24h: Fábio, Solon | 12h: Denise, Marcos José, Renato, Solon
-05 | 24h: Marcos José, Valquiria | 12h: Fábio
-06 | 24h: Andrea, Moisés | 12h: Fernando Tomaim, Marcos José, Rafaello, Valquiria
-07 | 24h: Rafaello, Marcos José
-08 | 24h: Solon, Valquiria | 12h: Marcos José, Rafaello
-09 | 24h: Fernando Tomaim, Moisés | 12h: Marcos José
-10 | 24h: Andrea, Marcos José | 12h: Solon
-11 | 24h: Denise, Fábio | 12h: Andrea
-12 | 24h: Rony, Valquiria | 12h: Andrea, Denise, Fábio, Renato
-13 | 24h: Andrea, Renato | 12h: Fernando Tomaim, Moisés, Rony, Valquiria, Vinicius
-14 | 24h: Denise, Renato | 12h: Vinicius
-15 | 24h: Rony, Vinicius | 12h: Solon
-16 | 24h: Fernando Tomaim, Moisés | 12h: Rony
-17 | 24h: Denise, Rony
-18 | 24h: Fábio, Solon | 12h: Andrea, Denise, Moisés, Rony
-19 | 24h: Rony, Valquiria | 12h: Andrea, Fábio, Renato
-20 | 24h: Renato, Vinicius | 12h: Fernando Tomaim, Rony, Valquiria
-21 | 24h: Renato, Vinicius
-22 | 24h: Fábio, Rony
-23 | 24h: Fábio, Fernando Tomaim | 12h: Moisés, Renato
-24 | 24h: Andrea, Vinicius | 12h: Denise
-25 | 24h: Moisés, Solon | 12h: Fábio
-26 | 24h: Denise, Valquiria | 12h: Rafaello
-27 | 24h: Denise, Rafaello | 12h: Fernando Tomaim, Valquiria, Vinicius, Moisés
-28 | 24h: Andrea, Rafaello | 12h: Vinicius
-29 | 24h: Solon, Vinicius
-30 | 24h: Fernando Tomaim, Moisés | 12h: Rafaello, Solon
+01 | ocorrência 24h: Marcos José, Rafaello
+02 | ocorrência 24h: Fernando Tomaim, Rafaello
+03 | ocorrência 24h: Marcos José, Renato
+04 | ocorrência 24h: Fábio, Solon | laudo 12h: Denise, Marcos José, Renato, Solon
+05 | ocorrência 24h: Marcos José, Valquiria | laudo 12h: Fábio
+06 | ocorrência 24h: Andrea, Moisés | laudo 12h: Fernando Tomaim, Marcos José, Rafaello, Valquiria
+07 | ocorrência 24h: Rafaello, Marcos José
+08 | ocorrência 24h: Solon, Valquiria | laudo 12h: Marcos José, Rafaello
+09 | ocorrência 24h: Fernando Tomaim, Moisés | laudo 12h: Marcos José
+10 | ocorrência 24h: Andrea, Marcos José | laudo 12h: Solon
+11 | ocorrência 24h: Denise, Fábio | laudo 12h: Andrea
+12 | ocorrência 24h: Rony, Valquiria | laudo 12h: Andrea, Denise, Fábio, Renato
+13 | ocorrência 24h: Andrea, Renato | laudo 12h: Fernando Tomaim, Moisés, Rony, Valquiria, Vinicius
+14 | ocorrência 24h: Denise, Renato | laudo 12h: Vinicius
+15 | ocorrência 24h: Rony, Vinicius | laudo 12h: Solon
+16 | ocorrência 24h: Fernando Tomaim, Moisés | laudo 12h: Rony
+17 | ocorrência 24h: Denise, Rony
+18 | ocorrência 24h: Fábio, Solon | laudo 12h: Andrea, Denise, Moisés, Rony
+19 | ocorrência 24h: Rony, Valquiria | laudo 12h: Andrea, Fábio, Renato
+20 | ocorrência 24h: Renato, Vinicius | laudo 12h: Fernando Tomaim, Rony, Valquiria
+21 | ocorrência 24h: Renato, Vinicius
+22 | ocorrência 24h: Fábio, Rony
+23 | ocorrência 24h: Fábio, Fernando Tomaim | laudo 12h: Moisés, Renato
+24 | ocorrência 24h: Andrea, Vinicius | laudo 12h: Denise
+25 | ocorrência 24h: Moisés, Solon | laudo 12h: Fábio
+26 | ocorrência 24h: Denise, Valquiria | laudo 12h: Rafaello
+27 | ocorrência 24h: Denise, Rafaello | laudo 12h: Fernando Tomaim, Valquiria, Vinicius, Moisés
+28 | ocorrência 24h: Andrea, Rafaello | laudo 12h: Vinicius
+29 | ocorrência 24h: Solon, Vinicius
+30 | ocorrência 24h: Fernando Tomaim, Moisés | laudo 12h: Rafaello, Solon
 `,
       tra: `
-01 | 24h: Jerfferson | 12h: Eduardo
-02 | 24h: Lívia | 12h: Jerfferson, Gyzele Xavier
-03 | 24h: Lívia | 12h: Mariana Rosa, Thatiany
-04 | 24h: Eduardo
-05 | 24h: Eduardo | 12h: Lívia, Mariana Rosa
-06 | 24h: Jerfferson
-07 | 24h: Mariana Rosa | 12h: Alysson, Jerfferson
-08 | 24h: Gyzele Xavier | 12h: Eduardo
-09 | 24h: Gyzele Xavier
-10 | 24h: Mariana Rosa | 12h: Thatiany
-11 | 24h: Eduardo
-12 | 24h: Thatiany | 12h: Mariana Rosa
-13 | 24h: Jerfferson
-14 | 24h: Alysson | 12h: Eduardo, Jerfferson
-15 | 24h: Jerfferson | 12h: Alysson, Eduardo
-16 | 24h: Gyzele Xavier
-17 | 24h: Mariana Rosa | 12h: Thatiany, Gyzele Xavier
-18 | 24h: Thatiany
-19 | 24h: Eduardo
-20 | 24h: Mariana Rosa
-21 | 24h: Alysson
-22 | 24h: Eduardo | 12h: Alysson, Gyzele Xavier
-23 | 24h: Alysson | 12h: Lívia
-24 | 24h: Mariana Rosa | 12h: Alysson, Lívia, Thatiany
-25 | 24h: Thatiany
-26 | 24h: Thatiany | 12h: Mariana Rosa
-27 | 24h: Jerfferson
-28 | 24h: Alysson | 12h: Jerfferson
-29 | 24h: Alysson | 12h: Gyzele Xavier
-30 | 24h: Thatiany
+01 | ocorrência 24h: Jerfferson | laudo 12h: Eduardo
+02 | ocorrência 24h: Lívia | laudo 12h: Jerfferson, Gyzele Xavier
+03 | ocorrência 24h: Lívia | laudo 12h: Mariana Rosa, Thatiany
+04 | ocorrência 24h: Eduardo
+05 | ocorrência 24h: Eduardo | laudo 12h: Lívia, Mariana Rosa
+06 | ocorrência 24h: Jerfferson
+07 | ocorrência 24h: Mariana Rosa | laudo 12h: Alysson, Jerfferson
+08 | ocorrência 24h: Gyzele Xavier | laudo 12h: Eduardo
+09 | ocorrência 24h: Gyzele Xavier
+10 | ocorrência 24h: Mariana Rosa | laudo 12h: Thatiany
+11 | ocorrência 24h: Eduardo
+12 | ocorrência 24h: Thatiany | laudo 12h: Mariana Rosa
+13 | ocorrência 24h: Jerfferson
+14 | ocorrência 24h: Alysson | laudo 12h: Eduardo, Jerfferson
+15 | ocorrência 24h: Jerfferson | laudo 12h: Alysson, Eduardo
+16 | ocorrência 24h: Gyzele Xavier
+17 | ocorrência 24h: Mariana Rosa | laudo 12h: Thatiany, Gyzele Xavier
+18 | ocorrência 24h: Thatiany
+19 | ocorrência 24h: Eduardo
+20 | ocorrência 24h: Mariana Rosa
+21 | ocorrência 24h: Alysson
+22 | ocorrência 24h: Eduardo | laudo 12h: Alysson, Gyzele Xavier
+23 | ocorrência 24h: Alysson | laudo 12h: Lívia
+24 | ocorrência 24h: Mariana Rosa | laudo 12h: Alysson, Lívia, Thatiany
+25 | ocorrência 24h: Thatiany
+26 | ocorrência 24h: Thatiany | laudo 12h: Mariana Rosa
+27 | ocorrência 24h: Jerfferson
+28 | ocorrência 24h: Alysson | laudo 12h: Jerfferson
+29 | ocorrência 24h: Alysson | laudo 12h: Gyzele Xavier
+30 | ocorrência 24h: Thatiany
 `,
       fot: `
 01 | 24h: David, Wellington

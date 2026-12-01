@@ -57,11 +57,25 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .card{border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:14px 16px 16px;background:var(--bg)}
 .card h3{margin:0;font-size:19px;font-stretch:112%;font-weight:800;line-height:1.15}
 .card .sub{font-size:14px;color:var(--mut);margin:2px 0 10px}
-.turno{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}
+.turno{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}
 .turno .t{font-weight:800;font-stretch:112%;font-size:15px;white-space:nowrap;color:var(--c)}
 .names{display:flex;flex-wrap:wrap;gap:6px}
 .nm{font-weight:600;font-size:16px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,transparent);text-decoration:none;color:var(--ink)}
 .nm:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.turno .t small{display:block;font-size:13px;font-weight:700;color:var(--mut);font-stretch:100%;line-height:1.2}
+.turno.oc .t small{color:var(--c)}
+.turno.oc .nm{background:var(--c);color:#fff;border:1.5px solid var(--c)}
+.turno.oc .nm:hover{filter:brightness(1.12)}
+.turno.laudo{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--c) 7%,transparent) 7px 9px)}
+.turno.laudo .nm{background:var(--bg);border:1.5px dashed var(--c);color:var(--ink);font-weight:500}
+.turno.laudo .t{color:var(--mut)}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-weight:600;font-size:13px;margin-right:4px}
+.chip.oc{background:var(--ink);color:var(--bg);border:1.5px solid var(--ink)}
+.chip.laudo{border:1.5px dashed var(--ink)}
+.strip .stk i.l{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 4px)!important;box-shadow:inset 0 0 0 1px var(--c)}
+td .x.laudo{color:var(--mut)}
+td .x small.oc{color:var(--ink)}
+td .x small.laudo{font-style:italic}
 .vazio{color:var(--mut);font-size:15px;font-style:italic;border-top:1px solid var(--line);padding-top:8px}
 .card.pend{border-style:dashed;border-top-style:solid;background:var(--soft)}
 .scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;margin-block:16px 40px}
@@ -95,6 +109,7 @@ td.pp{color:var(--mut)}
 .cal .d.on{text-decoration:none;background:var(--c);border-color:var(--c);color:#fff;cursor:pointer}
 .cal .d.on b{display:block;font-size:17px;font-stretch:112%;margin-top:4px}
 .cal .d.on:hover{filter:brightness(1.1)}
+.cal .d.on.laudo{background:repeating-linear-gradient(135deg,var(--bg) 0 7px,color-mix(in srgb,var(--c) 16%,var(--bg)) 7px 9px);border:2px dashed var(--c);color:var(--ink)}
 .fonte{font-size:13px;color:var(--mut);padding-block:0 30px;border-top:1px solid var(--line);margin-top:0;padding-top:12px}
 @media(max-width:760px){.hero{grid-template-columns:auto minmax(0,1fr)}.ctrl{grid-column:1/-1;justify-content:flex-start}.pessoa{grid-template-columns:minmax(0,1fr)}.lista{max-height:260px}}
 @media(max-width:600px){.days span:nth-child(even){visibility:hidden}.strip{height:90px;gap:1px}.days{gap:1px}table{font-size:13px}th,td{padding:6px 6px}.cal .d{min-height:52px}.cal .d.on b{font-size:14px}}
@@ -134,7 +149,7 @@ td.pp{color:var(--mut)}
 
   <section id="v-mes" hidden>
     <div class="hero" style="grid-template-columns:minmax(0,1fr) auto">
-      <div class="when"><b id="mTit">Novembro de 2026</b><span>Todas as divisões, dia a dia. Toque no dia para abrir.</span></div>
+      <div class="when"><b id="mTit">Novembro de 2026</b><span>Todas as divisões, dia a dia. Toque no dia para abrir. Peritos: <strong style="color:var(--ink)">Oc</strong> = ocorrência, <i>Laudo</i> = plantão de laudo (em cinza).</span></div>
       <div class="ctrl"><select id="mSel" aria-label="Mês"></select></div>
     </div>
     <div class="scroll"><table id="tab"></table></div>
@@ -179,7 +194,9 @@ for (const [k, mes] of Object.entries(E.meses)) {
       if (!m) continue;
       dias[+m[1]] = m[2].split("|").map(s => s.trim()).filter(Boolean).map(seg => {
         const p = seg.match(/^([^:]+):\s*(.*)$/);
-        return p ? {t: p[1].trim(), nomes: p[2].split(",").map(s => s.trim()).filter(Boolean)} : null;
+        if (!p) return null;
+        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : null;
+        return {t: tipo ? r.replace(/^\S+\s*/, "") : r, tipo, nomes: p[2].split(",").map(s => s.trim()).filter(Boolean)};
       }).filter(x => x && x.nomes.length);
     }
     M[k][d.id] = dias;
@@ -188,7 +205,10 @@ for (const [k, mes] of Object.entries(E.meses)) {
 const meses = Object.keys(M).sort();
 const diasNoMes = k => { const [y, m] = k.split("-").map(Number); return new Date(y, m, 0).getDate(); };
 const turnos = (k, div, dia) => (M[k] && M[k][div] && M[k][div][dia]) || [];
-const contaDia = (k, div, dia) => turnos(k, div, dia).reduce((a, t) => a + t.nomes.length, 0);
+const contaDia = (k, div, dia, f) => turnos(k, div, dia).filter(t => !f || f(t)).reduce((a, t) => a + t.nomes.length, 0);
+const TIPO = {oc: "Ocorrência", laudo: "Laudo"};
+const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : "") + t.t;
+const ORD = t => (t.tipo === "laudo" ? 100 : 0) - HORAS(t.t);
 
 /* ---- estado ---- */
 const hojeD = new Date();
@@ -227,12 +247,12 @@ function renderDia() {
   let sh = "", dh = "";
   for (let i = 1; i <= n; i++) {
     const w = dow(k, i), we = w === 0 || w === 6, tot = ativos.reduce((a, x) => a + contaDia(k, x.id, i), 0);
-    const seg = ativos.map(x => { const c = contaDia(k, x.id, i); return c ? `<i style="height:${c / max * 92}px;background:${x.cor}"></i>` : ""; }).join("");
+    const seg = ativos.map(x => { const o = contaDia(k, x.id, i, t => t.tipo !== "laudo"), l = contaDia(k, x.id, i, t => t.tipo === "laudo"); return (o ? `<i style="height:${o / max * 92}px;background:${x.cor}"></i>` : "") + (l ? `<i class="l" style="height:${l / max * 92}px;--c:${x.cor}"></i>` : ""); }).join("");
     sh += `<button data-d="${i}" class="${i === d ? "sel" : ""}${we ? " we" : ""}" aria-label="Dia ${i}, ${tot} servidores" title="${pad(i)}/${k.slice(5)} · ${SEM[w]} · ${tot} servidores"><span class="stk">${seg}</span></button>`;
     dh += `<span class="${we ? "we" : ""}">${i}</span>`;
   }
   strip.innerHTML = sh; days.innerHTML = dh;
-  $("legend").innerHTML = ativos.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join("");
+  $("legend").innerHTML = ativos.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join("") + `<span style="flex-basis:100%;height:0"></span><span>Peritos: <b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</span>`;
 
   let tot = 0;
   $("cards").innerHTML = DIV.map(x => {
@@ -240,7 +260,7 @@ function renderDia() {
     tot += ts.reduce((a, t) => a + t.nomes.length, 0);
     const corpo = !ok ? `<div class="vazio">Escala de ${esc(nomeMes(k))} não cadastrada</div>`
       : !ts.length ? `<div class="vazio">Ninguém escalado neste dia</div>`
-      : ts.map(t => `<div class="turno"><div class="t">${esc(t.t)}</div><div class="names">${t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}</div></div>`).join("");
+      : ts.slice().sort((a, b) => ORD(a) - ORD(b)).map(t => `<div class="turno ${t.tipo || ""}"><div class="t">${t.tipo ? `<small>${TIPO[t.tipo]}</small>` : ""}${esc(t.t)}</div><div class="names">${t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}</div></div>`).join("");
     return `<article class="card${ok ? "" : " pend"}" style="--c:${x.cor}"><h3><i style="background:${x.cor}"></i>${esc(x.nome)}</h3><div class="sub">${esc(x.grupo)} · ${esc(x.sigla)}</div>${corpo}</article>`;
   }).join("");
   $("total").innerHTML = `<b>${tot}</b> servidores escalados em ${pad(d)}/${k.slice(5)}/${k.slice(0, 4)}`;
@@ -284,7 +304,7 @@ function renderMes() {
     const w = dow(k, i);
     const hoje = k === hojeK && i === hojeD.getDate();
     h += `<tr class="${w === 0 || w === 6 ? "we" : ""}${hoje ? " hoje" : ""}"><th><a href="#dia" data-d="${i}" style="color:inherit">${pad(i)} ${SEM[w].slice(0, 3)}</a></th>`;
-    h += ativos.map(x => `<td>${turnos(k, x.id, i).map(t => t.nomes.map(nm => `<span class="x"><small>${esc(t.t)}</small>${esc(nm)}</span>`).join("")).join("") || `<span style="color:var(--mut)">–</span>`}</td>`).join("");
+    h += ativos.map(x => `<td>${turnos(k, x.id, i).slice().sort((a, b) => ORD(a) - ORD(b)).map(t => t.nomes.map(nm => `<span class="x ${t.tipo || ""}"><small class="${t.tipo || ""}">${esc(curto(t))}</small>${esc(nm)}</span>`).join("")).join("") || `<span style="color:var(--mut)">–</span>`}</td>`).join("");
     if (pend.length) h += `<td class="pp">${i === 1 ? "não cadastrada" : ""}</td>`;
     h += "</tr>";
   }
@@ -299,7 +319,7 @@ function pessoas() {
     for (const t of ts) for (const nm of t.nomes) {
       const id = x.id + "|" + nm;
       if (!map.has(id)) map.set(id, {id, nm, div: x, dias: []});
-      map.get(id).dias.push({k, d: +dia, t: t.t});
+      map.get(id).dias.push({k, d: +dia, t: t.t, tipo: t.tipo});
     }
   return [...map.values()].sort((a, b) => a.nm.localeCompare(b.nm, "pt") || a.div.nome.localeCompare(b.div.nome, "pt"));
 }
@@ -317,19 +337,19 @@ function renderPessoa() {
   const k = sel.k, n = diasNoMes(k);
   const meus = p.dias.filter(x => x.k === k);
   const horas = meus.reduce((a, x) => a + HORAS(x.t), 0);
-  const c = {}; meus.slice().sort((a, b) => HORAS(b.t) - HORAS(a.t)).forEach(x => c[x.t] = (c[x.t] || 0) + 1);
+  const c = {}; meus.slice().sort((a, b) => ORD(a) - ORD(b)).forEach(x => { const r = (x.tipo ? TIPO[x.tipo].toLowerCase() + " " : "") + x.t; c[r] = (c[r] || 0) + 1; });
   let cal = SEMc.map(s => `<div class="h">${s}</div>`).join("");
   for (let i = 0; i < dow(k, 1); i++) cal += "<div></div>";
   for (let i = 1; i <= n; i++) {
     const m = meus.filter(x => x.d === i);
-    cal += m.length ? `<a class="d on" href="#dia" data-d="${i}" style="--c:${p.div.cor}" title="${SEM[dow(k, i)]}">${pad(i)}<b>${m.map(x => esc(x.t)).join("+")}</b></a>` : `<div class="d">${pad(i)}</div>`;
+    cal += m.length ? `<a class="d on${m.every(x => x.tipo === "laudo") ? " laudo" : ""}" href="#dia" data-d="${i}" style="--c:${p.div.cor}" title="${SEM[dow(k, i)]}">${pad(i)}<b>${m.map(x => esc(x.t)).join("+")}</b></a>` : `<div class="d">${pad(i)}</div>`;
   }
   const parceiros = {};
   meus.forEach(x => turnos(k, p.div.id, x.d).forEach(t => t.nomes.forEach(nm => { if (nm !== p.nm) parceiros[nm] = (parceiros[nm] || 0) + 1; })));
   const top = Object.entries(parceiros).sort((a, b) => b[1] - a[1]).slice(0, 4);
   $("who").innerHTML = `<small><i style="background:${p.div.cor}"></i>${esc(p.div.grupo)} · ${esc(p.div.nome)}</small><h2>${esc(p.nm)}</h2>
     <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}</div>
-    <div class="cal">${cal}</div>
+    ${p.dias.some(x => x.tipo) ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}<div class="cal">${cal}</div>
     ${top.length ? `<p style="color:var(--mut);font-size:15px;margin-top:14px">Mais vezes no mesmo dia, na mesma divisão: ${top.map(([nm, v]) => `<b style="color:var(--ink)">${esc(nm)}</b> (${v})`).join(", ")}</p>` : ""}`;
 }
 $("busca").oninput = renderLista;
