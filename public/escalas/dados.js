@@ -20,6 +20,44 @@ window.ESCALAS = {
     { id: "ate", nome: "Atendimento", grupo: "Atendente do plantão", sigla: "DPLC/DPCE", cor: "#b8327a" }
   ],
   meses: {
+    "2026-12": {
+      fontes: {
+        hom: "Escala do DPCV dez/2026 - Hugo Cesar Pereira Santos, 22/11/2026"
+      },
+      hom: `
+01 | ocorrência 24h: Paulo, Tarcizio | laudo 12h: Hugo Cesar
+02 | ocorrência 24h: Hesther, Tarcizio | laudo 12h: Hugo Cesar, Rogério
+03 | ocorrência 24h: Paulo, Percilia | laudo 12h: Hugo Cesar, Rogério
+04 | ocorrência 24h: Lidiane, Olegário
+05 | ocorrência 24h: Diogo, Paulo | laudo 12h: Olegário, Wagner
+06 | ocorrência 24h: Daniel, Percilia | laudo 12h: Diogo, Paulo, Wagner
+07 | ocorrência 24h: Hugo Lincoln, Wagner | laudo 12h: Daniel, Hesther, Hugo Cesar, Lidiane, Lívia, Tarcizio
+08 | ocorrência 24h: Daniel, Rogério | laudo 12h: Camila, Hugo Cesar, Percilia, Tarcizio
+09 | ocorrência 24h: Hesther, Lidiane | laudo 12h: Daniel, Hugo Cesar, Hugo Lincoln, Rogério, Tarcizio
+10 | ocorrência 24h: Paulo, Percilia, Camila | laudo 12h: Daniel, Hugo Cesar, Olegário, Rogério, Tarcizio
+11 | ocorrência 24h: Hugo Lincoln, Olegário | laudo 12h: Lívia, Tarcizio
+12 | ocorrência 24h: Lívia, Paulo | laudo 12h: Diogo, Olegário, Wagner
+13 | ocorrência 24h: Diogo, Lívia | laudo 12h: Paulo, Wagner
+14 | ocorrência 24h: Hesther, Wagner | laudo 12h: Henrique, Hugo Cesar, Hugo Lincoln, Lidiane, Paulo, Tarcizio
+15 | ocorrência 24h: Daniel, Hugo Lincoln | laudo 12h: Hugo Cesar, Paulo, Percilia
+16 | ocorrência 24h: Henrique, Lidiane | laudo 12h: Daniel, Hesther, Hugo Cesar, Percilia, Rogério
+17 | ocorrência 24h: Diogo, Percilia, Camila | laudo 12h: Daniel, Henrique, Hugo Cesar, Rogério
+18 | ocorrência 24h: Henrique, Rogério | laudo 12h: Hugo Lincoln, Lívia, Wagner
+19 | ocorrência 24h: Diogo, Lívia | laudo 12h: Olegário, Wagner
+20 | ocorrência 24h: Henrique, Lívia, Camila | laudo 12h: Diogo
+21 | ocorrência 24h: Daniel, Wagner | laudo 12h: Hesther, Hugo Cesar, Lidiane, Percilia
+22 | ocorrência 24h: Percilia, Rogério | laudo 12h: Daniel, Hugo Cesar
+23 | ocorrência 24h: Hesther, Hugo Lincoln, Camila | laudo 12h: Hugo Cesar
+24 | ocorrência 24h: Olegário, Tarcizio
+25 | ocorrência 24h: Lidiane, Rogério | laudo 12h: Hesther
+26 | ocorrência 24h: Lívia, Olegário | laudo 12h: Diogo
+27 | ocorrência 24h: Diogo, Olegário, Camila | laudo 12h: Henrique, Lívia
+28 | ocorrência 24h: Hesther, Hugo Lincoln | laudo 12h: Henrique, Lidiane
+29 | ocorrência 24h: Henrique, Wagner
+30 | ocorrência 24h: Henrique, Lidiane | laudo 12h: Hugo Lincoln
+31 | ocorrência 24h: Camila, Tarcizio
+`
+    },
     "2026-11": {
       fontes: {
         hom: "Escala do DPCV nov/2026 - Hugo Cesar Pereira Santos, 21/10/2026",

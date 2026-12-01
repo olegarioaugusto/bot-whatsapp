@@ -275,7 +275,8 @@ function renderAgora() {
   const porDiv = DIV.map(x => ({x, ls: linhas.filter(l => l.x === x).sort((a, b) => ORD(a.t) - ORD(b.t))})).filter(o => o.ls.length);
   $("agora").innerHTML = `<h2><span class="pulse"></span>De plantão agora <small>${hora} de ${dataTxt} · horário de Goiás</small></h2>` +
     (porDiv.length ? `<div class="rows">${porDiv.map(o => `<div class="row" style="--c:${o.x.cor}"><b><i style="background:${o.x.cor}"></i>${esc(o.x.nome)}</b><div>${o.ls.map(l => `<div class="names ${l.t.tipo || ""}">${l.t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(o.x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}<span class="ate">${l.t.tipo ? TIPO[l.t.tipo] + " · " : ""}${esc(l.t.t)} ${l.ate}</span></div>`).join("")}</div></div>`).join("")}</div>`
-      : `<p>Nenhuma escala cadastrada cobre este horário.</p>`);
+      : `<p>Nenhuma escala cadastrada cobre este horário.</p>`) +
+    (() => { const kk = g.year + "-" + pad(g.month), f = DIV.filter(x => !(M[kk] || {})[x.id]); return f.length && f.length < DIV.length ? `<p>Escala de ${esc(nomeMes(kk))} ainda não cadastrada: ${f.map(x => esc(x.nome)).join(", ")}.</p>` : ""; })();
 }
 $("agora").onclick = e => { const a = e.target.closest("a.nm"); if (a) { pessoaSel = a.dataset.p; guardar(); } };
 setInterval(() => { if (vista === "dia") renderAgora(); }, 60000);
