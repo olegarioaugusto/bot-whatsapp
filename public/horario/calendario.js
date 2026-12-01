@@ -8,27 +8,27 @@
        MM-DD..MM-DD | categoria
    - Dia letivo = segunda a sexta, entre inicio e fim, que não seja feriado, recesso,
      férias nem esteja em "semAula". Sábados letivos vão em "sabadosLetivos".
-   - Categorias disponíveis: veja CAT_CALENDARIO, abaixo. */
+   - Categorias disponíveis: veja CAT_CALENDARIO, abaixo ("curto" é o rótulo usado no celular; pode ter hífen invisível U+00AD marcando onde a palavra pode quebrar). */
 window.CAT_CALENDARIO = {
-  feriado:     { nome: "Feriado",                                   cor: "#e93323", letivo: false },
-  recesso:     { nome: "Recesso escolar",                           cor: "#9fce62", letivo: false },
-  ferias:      { nome: "Férias",                                    cor: "#9fcbda", letivo: false },
-  inicio:      { nome: "Início do ano letivo e trabalho coletivo",  cor: "#a3a3a3" },
-  acolhimento: { nome: "Início / retorno das aulas",                cor: "#5c4a78" },
-  trabalho:    { nome: "Trabalho coletivo",                         cor: "#bfbfbf" },
-  avaliacao:   { nome: "Avaliação",                                 cor: "#f6ce46", nota: "na legenda oficial, a mesma cor amarela serve para avaliação diagnóstica, formativa, externa/institucional, fluência leitora e MEC/CAEd" },
-  blocos:      { nome: "Blocos de avaliações",                      cor: "#f6ce9f" },
-  conselho:    { nome: "Conselho de classe / encerramento do bimestre", cor: "#b86560" },
-  culminancia: { nome: "Culminância eletiva",                       cor: "#f09e38" },
-  paz:         { nome: "Dia Estadual da Paz na Escola",             cor: "#d6fdfe" },
-  mariapenha:  { nome: "Dia e Semana Estadual da Lei Maria da Penha", cor: "#9168c6" },
-  estudante:   { nome: "Dia do Estudante",                          cor: "#0000f4" },
-  transito:    { nome: "Dia e Semana Nacional de Trânsito nas Escolas", cor: "#b1fc7b" },
-  seguranca:   { nome: "Dia Nacional de Segurança e de Saúde nas Escolas", cor: "#9999c8" },
-  professor:   { nome: "Comemoração do Dia do Professor",           cor: "#bb27f5" },
-  familia:     { nome: "Dia Estadual da Família na Escola",         cor: "#ec702d" },
-  termino:     { nome: "Término das aulas / conselho de classe",    cor: "#194270" },
-  atitude:     { nome: "Dia do Estudante de Atitude",               cor: "#06cbf8" }
+  feriado:     { nome: "Feriado",                                   curto: "Feriado", cor: "#e93323", letivo: false },
+  recesso:     { nome: "Recesso escolar",                           curto: "Recesso", cor: "#9fce62", letivo: false },
+  ferias:      { nome: "Férias",                                    curto: "Férias", cor: "#9fcbda", letivo: false },
+  inicio:      { nome: "Início do ano letivo e trabalho coletivo",  curto: "Início ano letivo", cor: "#a3a3a3" },
+  acolhimento: { nome: "Início / retorno das aulas",                curto: "Início aulas", cor: "#5c4a78" },
+  trabalho:    { nome: "Trabalho coletivo",                         curto: "Trab. cole­tivo", cor: "#bfbfbf" },
+  avaliacao:   { nome: "Avaliação",                                 curto: "Avalia­ção", cor: "#f6ce46", nota: "na legenda oficial, a mesma cor amarela serve para avaliação diagnóstica, formativa, externa/institucional, fluência leitora e MEC/CAEd" },
+  blocos:      { nome: "Blocos de avaliações",                      curto: "Avalia­ções", cor: "#f6ce9f" },
+  conselho:    { nome: "Conselho de classe / encerramento do bimestre", curto: "Conse­lho", cor: "#b86560" },
+  culminancia: { nome: "Culminância eletiva",                       curto: "Culmi­nância", cor: "#f09e38" },
+  paz:         { nome: "Dia Estadual da Paz na Escola",             curto: "Paz na Escola", cor: "#d6fdfe" },
+  mariapenha:  { nome: "Dia e Semana Estadual da Lei Maria da Penha", curto: "Maria da Penha", cor: "#9168c6" },
+  estudante:   { nome: "Dia do Estudante",                          curto: "Dia do Estu­dante", cor: "#0000f4" },
+  transito:    { nome: "Dia e Semana Nacional de Trânsito nas Escolas", curto: "Trân­sito", cor: "#b1fc7b" },
+  seguranca:   { nome: "Dia Nacional de Segurança e de Saúde nas Escolas", curto: "Segu­rança", cor: "#9999c8" },
+  professor:   { nome: "Comemoração do Dia do Professor",           curto: "Dia do Profes­sor", cor: "#bb27f5" },
+  familia:     { nome: "Dia Estadual da Família na Escola",         curto: "Família", cor: "#ec702d" },
+  termino:     { nome: "Término das aulas / conselho de classe",    curto: "Término aulas", cor: "#194270" },
+  atitude:     { nome: "Dia do Estudante de Atitude",               curto: "Estud. Atitude", cor: "#06cbf8" }
 };
 
 window.CALENDARIOS = {

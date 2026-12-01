@@ -91,7 +91,7 @@ Página estática em `public/horario/` (servida em `/horario/` pelo servidor Exp
 - **Por turma:** grade semanal da turma e aulas por professor.
 - **Por professor:** soma todos os turnos: aulas, horas, turmas, dias na escola e janelas, com uma grade por turno; tocar numa turma destaca as aulas dela (demais em hachura).
 
-- **Calendário:** calendário escolar do ano (cores por tipo de evento, dias letivos sublinhados, totais conferidos com os oficiais, feriados e próximos eventos), com troca de ano.
+- **Calendário:** calendário escolar, um mês por vez (setas, botão "Hoje" e troca de ano), com o nome do evento dentro do dia, número em círculo nos dias com atividade na escola, totais conferidos com os oficiais, próximos eventos e feriados.
 - **Avisos:** aba reservada (em construção).
 
 O painel do topo usa o calendário: em feriado, recesso ou férias não mostra "Aula agora" e aponta o próximo dia letivo.

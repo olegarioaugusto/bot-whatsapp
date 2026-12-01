@@ -137,27 +137,39 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
 .calinfo ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 18px}
 .calinfo li{font-size:14px;color:var(--mut)}
 .calinfo li b{color:var(--ink);font-variant-numeric:tabular-nums;font-stretch:100%}
-.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.mes{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
-.mes h3{margin:0 0 6px;font-size:18px;font-weight:800;font-stretch:112%}
-.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.mgrid .h{font-size:11px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:2px}
-.dd{all:unset;box-sizing:border-box;text-align:center;font-size:14px;line-height:1;padding:7px 0;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:4px 0 10px}
+.mtit b{display:block;font-size:clamp(22px,3vw,30px);font-stretch:112%;font-weight:800;line-height:1.05}
+.mtit span{font-size:14px;color:var(--mut)}
+.mes{border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mgrid .h{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.dd{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-height:76px;padding:6px;border-radius:8px;cursor:pointer;background:var(--soft);color:var(--mut);font-variant-numeric:tabular-nums}
 .dd:focus-visible{outline:3px solid var(--red);outline-offset:1px}
-.dd.let{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}
-.dd.fds{color:var(--mut)}
-.dd.ev{background:var(--c);color:var(--t)}
-.dd.hoje{box-shadow:inset 0 0 0 2px var(--red)}
-.dd.sel{box-shadow:0 0 0 2px var(--ink);position:relative;z-index:1}
-.dd.hoje.sel{box-shadow:inset 0 0 0 2px var(--red),0 0 0 2px var(--ink)}
-.mlet{font-size:12px;color:var(--mut);margin:6px 0 0}
+.dd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:600;line-height:1}
+.dd .lb{font-size:12px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dd .lb.curto{display:none}
+.dd.fds{background:transparent;border:1px dashed var(--line)}
+/* atividade na escola (aula, trabalho coletivo, avaliação...): número em círculo cheio */
+.dd.at{background:var(--bg);border:1.5px solid var(--line);color:var(--ink)}
+.dd.at .n{background:var(--ink);color:var(--bg);font-weight:800}
+/* dia com evento: célula na cor do evento */
+.dd.ev{background:var(--c);color:var(--t);border-color:transparent}
+.dd.ev.at .n{background:var(--t);color:var(--c)}
+.dd.ev:not(.at) .n{border:1.5px solid var(--t);opacity:.9}
+.dd.hoje{box-shadow:inset 0 0 0 3px var(--red)}
+.dd.hoje .n::after{content:"hoje";font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-left:4px;color:var(--red)}
+.dd.hoje .n{width:auto;padding:0 8px 0 6px;border-radius:14px}
+.dd.sel{outline:3px solid var(--ink);outline-offset:1px}
+.mlet{font-size:13px;color:var(--mut);margin:8px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+.mlet b{color:var(--ink)}
+@media(max-width:600px){.dd .lb.full{display:none}.dd .lb.curto{display:-webkit-box;overflow-wrap:normal;hyphens:manual;font-size:9.5px;letter-spacing:-.01em}.dd{min-height:64px;padding:4px;gap:3px}.dd .n{width:24px;height:24px;font-size:13px}.dd .lb{font-size:10px}.dd.hoje .n::after{content:"";margin:0}.dd.hoje .n{width:24px;padding:0;border-radius:50%}.mgrid{gap:3px}.mnav{grid-template-columns:auto minmax(0,1fr) auto}.mnav #calHoje{grid-column:1/-1}}
 .calbaixo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:18px}
 .calbaixo h3{font-size:17px;font-weight:800;font-stretch:112%;margin:0 0 6px}
 .leg,.feri{list-style:none;margin:0;padding:0;font-size:14px}
 .leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px}
 .leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-2px;border:1px solid var(--line)}
 .leg small,.feri small{color:var(--mut)}
-.leg .u{text-decoration:underline;text-underline-offset:3px;font-weight:700;margin-right:6px}
+.leg .u{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;margin-right:7px;vertical-align:-5px}
 .feri li{padding:3px 0;border-bottom:1px solid var(--line)}
 .feri b{font-variant-numeric:tabular-nums;margin-right:6px}
 @media(max-width:760px){.calbaixo{grid-template-columns:minmax(0,1fr)}}
@@ -220,7 +232,13 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
     </div>
     <div class="stats" id="calStats"></div>
     <div class="calinfo" id="calInfo"></div>
-    <div class="meses" id="calMeses"></div>
+    <div class="mnav">
+      <button class="icon" id="calPrev" aria-label="Mês anterior">&#8249;</button>
+      <div class="mtit"><b id="calMesTit"></b><span id="calMesSub"></span></div>
+      <button class="icon" id="calNext" aria-label="Próximo mês">&#8250;</button>
+      <button id="calHoje">Hoje</button>
+    </div>
+    <div class="mes" id="calMes"></div>
     <div class="calbaixo">
       <div><h3>Legenda</h3><ul class="leg" id="calLeg"></ul></div>
       <div><h3>Feriados</h3><ul class="feri" id="calFer"></ul></div>
@@ -408,19 +426,31 @@ const series = tk => { const s = {}; T[tk].turmas.forEach((t, i) => { const k = 
 const vazio = tk => `<div class="vazio">A grade do turno <b>${esc(T[tk].nome.toLowerCase())}</b> ainda não foi cadastrada.${T[tk].temHora ? ` Horários já cadastrados: ${T[tk].aulas[0].ini} às ${T[tk].aulas[T[tk].aulas.length - 1].fim}.` : ""}</div>`;
 
 /* ---------- visão Calendário ---------- */
-let calAno = null, calSel = null;
+let calAno = null, calMes = null, calSel = null;
 const corTxt = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff"; };
+/* atividade na escola: dia útil dentro do ano letivo que não é feriado, recesso nem férias (inclui trabalho coletivo, avaliações etc.) */
+function atividade(s) {
+  const c = CALS[s.slice(0, 4)], wd = dataD(s).getDay();
+  if (!c || s < c.inicio || s > c.fim) return false;
+  if (c.sab.has(s)) return true;
+  if (wd === 0 || wd === 6) return false;
+  const e = c.ev[s];
+  return !(e && CATS[e.cat].letivo === false);
+}
+const rotulo = e => e.nome && e.cat === "feriado" ? e.nome : CATS[e.cat].nome;
+const rotuloCurto = e => CATS[e.cat].curto || CATS[e.cat].nome;
 function renderCalendario() {
   const anos = Object.keys(CALS).sort();
-  if (!anos.length) { $("calMeses").innerHTML = `<div class="vazio">Nenhum calendário cadastrado.</div>`; return; }
+  if (!anos.length) { $("calMes").innerHTML = `<div class="vazio">Nenhum calendário cadastrado.</div>`; return; }
   const hoje = agoraBR().iso;
-  if (!CALS[calAno]) calAno = CALS[hoje.slice(0, 4)] ? hoje.slice(0, 4) : anos[anos.length - 1];
-  const c = CALS[calAno], y = +calAno;
+  if (!CALS[calAno]) { calAno = CALS[hoje.slice(0, 4)] ? hoje.slice(0, 4) : anos[anos.length - 1]; calMes = null; }
+  if (calMes === null) calMes = hoje.startsWith(calAno) ? +hoje.slice(5, 7) - 1 : 0;
+  const c = CALS[calAno], y = +calAno, m = calMes;
   $("calTit").textContent = `Calendário escolar ${calAno}`;
   $("calFonte").textContent = c.fonte ? `Fonte: ${c.fonte}.` : "";
   $("calAnos").innerHTML = anos.map(a => `<button data-ano="${a}" aria-pressed="${a === calAno}">${a}</button>`).join("");
-  /* dias letivos por mês */
-  const porMes = MESES.map((_, m) => { let n = 0; const nd = new Date(y, m + 1, 0).getDate(); for (let d = 1; d <= nd; d++) if (letivo(`${calAno}-${p2(m + 1)}-${p2(d)}`)) n++; return n; });
+  /* dias letivos por mês e totais */
+  const porMes = MESES.map((_, k) => { let n = 0; const nd = new Date(y, k + 1, 0).getDate(); for (let d = 1; d <= nd; d++) if (letivo(`${calAno}-${p2(k + 1)}-${p2(d)}`)) n++; return n; });
   const s1 = porMes.slice(0, 6).reduce((a, b) => a + b, 0), s2 = porMes.slice(6).reduce((a, b) => a + b, 0);
   const of = c.oficial || {};
   const confere = of.total ? s1 === of.semestre1 && s2 === of.semestre2 && s1 + s2 === of.total && (!of.meses || of.meses.every((v, i) => v === porMes[i])) : null;
@@ -430,9 +460,9 @@ function renderCalendario() {
   const sel = calSel && calSel.startsWith(calAno) ? calSel : (hoje.startsWith(calAno) ? hoje : null);
   let info = "";
   if (sel) {
-    const e = evento(sel), wd = dataD(sel).getDay();
-    const L = letivo(sel);
-    info += `<div>${e ? `<span class="sw" style="background:${CATS[e.cat].cor}"></span>` : ""}<b>${SEMd[wd][0].toUpperCase() + SEMd[wd].slice(1)}, ${ddmm(sel)}/${calAno}${sel === hoje ? " (hoje)" : ""}</b> · ${e ? esc(nomeEv(e)) + " · " : ""}${L ? "dia letivo" : "não é dia letivo"}</div>`;
+    const e = evento(sel), wd = dataD(sel).getDay(), L = letivo(sel), A = atividade(sel);
+    const st2 = L ? "dia letivo" : A ? "atividade na escola, sem aula" : "sem atividade na escola";
+    info += `<div>${e ? `<span class="sw" style="background:${CATS[e.cat].cor}"></span>` : ""}<b>${SEMd[wd][0].toUpperCase() + SEMd[wd].slice(1)}, ${ddmm(sel)}/${calAno}${sel === hoje ? " (hoje)" : ""}</b> · ${e ? esc(nomeEv(e)) + " · " : ""}${st2}</div>`;
   }
   const desde = hoje.startsWith(calAno) ? hoje : `${calAno}-01-01`;
   const prox = [];
@@ -444,28 +474,43 @@ function renderCalendario() {
     prox.push({ini: s, fim: s, cat: e.cat, nome: e.nome});
   }
   if (prox.length) info += `<ul>${prox.map(x => `<li><span class="sw" style="background:${CATS[x.cat].cor}"></span><b>${ddmm(x.ini)}${x.fim !== x.ini ? `–${ddmm(x.fim)}` : ""}</b> ${esc(nomeEv(x))}</li>`).join("")}</ul>`;
-  $("calInfo").innerHTML = (hoje.startsWith(calAno) ? `<div style="color:var(--mut);font-size:13px;margin-bottom:2px">Toque num dia para ver o que acontece. Próximos eventos:</div>` : `<div style="color:var(--mut);font-size:13px;margin-bottom:2px">Toque num dia para ver o que acontece. Eventos do início do ano:</div>`) + info;
-  /* meses */
+  $("calInfo").innerHTML = `<div style="color:var(--mut);font-size:13px;margin-bottom:2px">Toque num dia para ver o que acontece. ${hoje.startsWith(calAno) ? "Próximos eventos:" : "Eventos do início do ano:"}</div>` + info;
+  /* mês em exibição */
+  $("calMesTit").textContent = `${MESES[m][0].toUpperCase() + MESES[m].slice(1)} de ${calAno}`;
+  $("calMesSub").textContent = `${porMes[m]} dia${porMes[m] === 1 ? "" : "s"} letivo${porMes[m] === 1 ? "" : "s"}`;
+  $("calPrev").disabled = m === 0 && !CALS[String(y - 1)];
+  $("calNext").disabled = m === 11 && !CALS[String(y + 1)];
+  const nd = new Date(y, m + 1, 0).getDate(), w0 = new Date(y, m, 1).getDay();
+  let g = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(x => `<span class="h">${x}</span>`).join("") + "<span></span>".repeat(w0);
   const usados = {};
-  $("calMeses").innerHTML = MESES.map((mn, m) => {
-    const nd = new Date(y, m + 1, 0).getDate(), w0 = new Date(y, m, 1).getDay();
-    let g = ["D", "S", "T", "Q", "Q", "S", "S"].map(x => `<span class="h">${x}</span>`).join("") + "<span></span>".repeat(w0);
-    for (let d = 1; d <= nd; d++) {
-      const s = `${calAno}-${p2(m + 1)}-${p2(d)}`, e = c.ev[s], wd = (w0 + d - 1) % 7, L = letivo(s);
-      if (e) usados[e.cat] = (usados[e.cat] || 0) + 1;
-      const cls = ["dd", L ? "let" : "", wd === 0 || wd === 6 ? "fds" : "", e ? "ev" : "", s === hoje ? "hoje" : "", s === sel ? "sel" : ""].filter(Boolean).join(" ");
-      const tip = `${d}/${m + 1}: ${e ? nomeEv(e) + "; " : ""}${L ? "dia letivo" : "não letivo"}`;
-      g += `<button class="${cls}" data-iso="${s}"${e ? ` style="--c:${CATS[e.cat].cor};--t:${corTxt(CATS[e.cat].cor)}"` : ""} title="${esc(tip)}" aria-label="${esc(tip)}">${d}</button>`;
-    }
-    return `<div class="mes"><h3>${mn[0].toUpperCase() + mn.slice(1)}</h3><div class="mgrid">${g}</div><p class="mlet">${porMes[m]} dia${porMes[m] === 1 ? "" : "s"} letivo${porMes[m] === 1 ? "" : "s"}</p></div>`;
-  }).join("");
-  $("calLeg").innerHTML = `<li><span class="u">12</span>Dia letivo (sublinhado)</li>` + Object.keys(CATS).filter(k => usados[k])
-    .map(k => `<li><i style="background:${CATS[k].cor}"></i>${esc(CATS[k].nome)} <small>(${usados[k]} dia${usados[k] > 1 ? "s" : ""})</small>${CATS[k].nota ? `<br><small>${esc(CATS[k].nota)}</small>` : ""}</li>`).join("");
+  let nAt = 0;
+  for (let d = 1; d <= nd; d++) {
+    const s = `${calAno}-${p2(m + 1)}-${p2(d)}`, e = c.ev[s], wd = (w0 + d - 1) % 7, L = letivo(s), A = atividade(s);
+    if (e) usados[e.cat] = (usados[e.cat] || 0) + 1;
+    if (A) nAt++;
+    const cls = ["dd", A ? "at" : "", wd === 0 || wd === 6 ? "fds" : "", e ? "ev" : "", s === hoje ? "hoje" : "", s === sel ? "sel" : ""].filter(Boolean).join(" ");
+    const tip = `${d}/${m + 1}: ${e ? nomeEv(e) + "; " : ""}${L ? "dia letivo" : A ? "atividade na escola" : "sem atividade"}`;
+    g += `<button class="${cls}" data-iso="${s}"${e ? ` style="--c:${CATS[e.cat].cor};--t:${corTxt(CATS[e.cat].cor)}"` : ""} title="${esc(tip)}" aria-label="${esc(tip)}"><span class="n">${d}</span>${e ? `<span class="lb full">${esc(rotulo(e))}</span><span class="lb curto">${esc(rotuloCurto(e))}</span>` : ""}</button>`;
+  }
+  $("calMes").innerHTML = `<div class="mgrid">${g}</div><p class="mlet"><span><b>${porMes[m]}</b> dias letivos</span><span><b>${nAt}</b> dias com atividade na escola</span></p>`;
+  /* legenda do mês e feriados do ano */
+  $("calLeg").innerHTML = `<li><span class="u">12</span>Dia com atividade na escola (aula, trabalho coletivo, avaliação...)</li>` + Object.keys(CATS).filter(k => usados[k])
+    .map(k => `<li><i style="background:${CATS[k].cor}"></i>${esc(CATS[k].nome)} <small>(${usados[k]} dia${usados[k] > 1 ? "s" : ""} neste mês)</small>${CATS[k].nota ? `<br><small>${esc(CATS[k].nota)}</small>` : ""}</li>`).join("");
   $("calFer").innerHTML = Object.keys(c.ev).sort().filter(s => c.ev[s].cat === "feriado")
     .map(s => `<li><b>${ddmm(s)}</b>${esc(c.ev[s].nome || "Feriado")} <small>${SEMd[dataD(s).getDay()]}</small></li>`).join("");
 }
-$("calAnos").addEventListener("click", e => { const b = e.target.closest("button[data-ano]"); if (b) { calAno = b.dataset.ano; calSel = null; renderCalendario(); } });
-$("calMeses").addEventListener("click", e => { const b = e.target.closest("button[data-iso]"); if (b) { calSel = calSel === b.dataset.iso ? null : b.dataset.iso; renderCalendario(); } });
+function mudaMes(k) {
+  let y = +calAno, m = calMes + k;
+  if (m < 0) { if (!CALS[String(y - 1)]) return; y--; m = 11; }
+  if (m > 11) { if (!CALS[String(y + 1)]) return; y++; m = 0; }
+  calAno = String(y); calMes = m; renderCalendario();
+}
+$("calPrev").addEventListener("click", () => mudaMes(-1));
+$("calNext").addEventListener("click", () => mudaMes(1));
+$("calHoje").addEventListener("click", () => { const h = agoraBR().iso; if (CALS[h.slice(0, 4)]) { calAno = h.slice(0, 4); calMes = +h.slice(5, 7) - 1; calSel = null; renderCalendario(); } });
+$("calAnos").addEventListener("click", e => { const b = e.target.closest("button[data-ano]"); if (b) { calAno = b.dataset.ano; calMes = null; calSel = null; renderCalendario(); } });
+$("calMes").addEventListener("click", e => { const b = e.target.closest("button[data-iso]"); if (b) { calSel = calSel === b.dataset.iso ? null : b.dataset.iso; renderCalendario(); } });
+addEventListener("keydown", e => { if ($("v-calendario").hidden || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowLeft") mudaMes(-1); if (e.key === "ArrowRight") mudaMes(1); });
 
 /* ---------- estado ---------- */
 const st = {v: "dia", tk: null, dia: null, turma: {}, prof: null};
