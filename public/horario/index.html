@@ -88,7 +88,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .sem .c.on{flex-direction:column;line-height:1.15}
 .sem .c.on small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:.03em;font-stretch:100%}
 #cards.foco .aula.sel .disc,table.foco td.sel .disc{color:#fff;opacity:.85}
-.def{color:var(--red);font-weight:800}
+.def{color:var(--mut);font-weight:600;font-style:italic}
 .p.hl{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 5px}
 .vazio{border:1.5px dashed var(--line);border-radius:10px;padding:18px;color:var(--mut);margin-top:16px;background:var(--soft)}
 .scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;margin-block:12px 10px}
@@ -441,7 +441,7 @@ function situacao() {
 }
 
 const pLink = (p, hl) => p === VAGO
-  ? `<span class="def" title="Aula sem professor">Déficit</span>`
+  ? `<span class="def" title="Professor a definir">A definir</span>`
   : `<a class="p${hl ? " hl" : ""}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}</a>`;
 const ds = (tk, d, a, i) => ((T[tk].DS[d] || [])[a] || [])[i] || "";
 const dTag = s => s ? ` <small class="disc">${esc(s)}</small>` : "";
@@ -649,7 +649,7 @@ function renderDia() {
   if (dHl && !cont[dHl]) cont[dHl] = 0;
   $("dTags").innerHTML = Object.keys(cont).filter(p => p !== VAGO).sort((x, y) => x.localeCompare(y, "pt-BR"))
     .map(p => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${p === dHl}">${esc(nome(p))} <b>${cont[p]}</b></button>`).join("") +
-    (cont[VAGO] !== undefined ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${dHl === VAGO}"><span class="def">Déficit</span> <b>${cont[VAGO]}</b></button>` : "");
+    (cont[VAGO] !== undefined ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${dHl === VAGO}"><span class="def">A definir</span> <b>${cont[VAGO]}</b></button>` : "");
   $("cards").classList.toggle("foco", !!dHl);
   let h = "";
   for (const [se, idx] of Object.entries(series(tk))) {
@@ -684,7 +684,7 @@ function renderGrade() {
   if (!ps.includes(gHl) && gHl !== VAGO) gHl = "";
   const nDef = deficits.filter(x => x.tk === tk).length;
   $("gTags").innerHTML = ps.map(p => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${p === gHl}">${esc(nome(p))} <b>${P[p].filter(x => x.tk === tk).length}</b></button>`).join("") +
-    (nDef ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${gHl === VAGO}"><span class="def">Déficit</span> <b>${nDef}</b></button>` : "");
+    (nDef ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${gHl === VAGO}"><span class="def">A definir</span> <b>${nDef}</b></button>` : "");
   if (!t.temGrade) { $("gBox").innerHTML = vazio(tk); return; }
   const nc = t.turmas.length + 1;
   let h = `<div class="scroll"><table><thead><tr><th>Aula</th>${t.turmas.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>`;
@@ -727,14 +727,14 @@ function renderTurma() {
   const grid = semGrid(tk, (d, a) => {
     const p = ((t.G[d] || [])[a] || [])[i] || "";
     if (p) cont[p] = (cont[p] || 0) + 1;
-    if (p === VAGO) return `<div class="c def${hl === p ? " sel" : ""}" title="Aula sem professor">Déficit</div>`;
+    if (p === VAGO) return `<div class="c def${hl === p ? " sel" : ""}" title="Professor a definir">A definir</div>`;
     if (p) return `<a class="c on lk${hl === p ? " sel" : ""}" style="--c:${cor(d)}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}${ds(tk, d, a, i) ? `<small>${esc(ds(tk, d, a, i))}</small>` : ""}</a>`;
     return `<div class="c">—</div>`;
   });
   $("tBox").innerHTML = (hl && cont[hl] ? grid.replace('<div class="sem">', '<div class="sem foco">') : grid) +
     `<p class="mini">Aulas por professor nesta turma, na semana. Toque num nome para destacar as aulas dele na grade:</p><div class="tags">` +
     Object.entries(cont).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"))
-      .map(([p, n]) => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${hl === p}">${p === VAGO ? '<span class="def">Déficit</span>' : esc(nome(p))} <b>${n}</b></button>`).join("") + `</div>`;
+      .map(([p, n]) => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${hl === p}">${p === VAGO ? '<span class="def">A definir</span>' : esc(nome(p))} <b>${n}</b></button>`).join("") + `</div>`;
 }
 $("tBox").addEventListener("click", e => {
   const b = e.target.closest("button[data-hl]"); if (!b) return;
@@ -832,7 +832,7 @@ $("tit").textContent = H.titulo || "Horário escolar";
 $("org").textContent = H.escola || "";
 document.title = H.titulo || "Horário escolar";
 const av = [];
-/* aviso de déficit desativado a pedido do professor Olegário; as aulas sem professor continuam marcadas como "Déficit" dentro das grades */
+/* aviso de déficit desativado a pedido do professor Olegário; as aulas sem professor continuam marcadas como "A definir" dentro das grades */
 // if (deficits.length) av.push(`<b>${deficits.length} aula${deficits.length > 1 ? "s" : ""} sem professor (déficit):</b> ` + deficits.map(x => `${T[x.tk].turmas[x.t]} (${T[x.tk].nome.toLowerCase()}), ${DN[x.d].toLowerCase()}, ${x.a + 1}ª aula`).join("; ") + ".");
 av.push(...erros.map(esc));
 if (av.length) { $("aviso").innerHTML = av.join("<br>"); $("aviso").hidden = false; }
