@@ -27,6 +27,13 @@ nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
 nav.tabs a:hover:not([aria-current]){background:var(--soft)}
 .aviso{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--red);background:var(--soft);font-size:15px}
 .aviso.neutro{border-left-color:var(--mut)}
+.faixa{margin-top:14px;border:2px solid var(--red);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+.faixa .num{font-size:clamp(44px,7vw,72px);line-height:.85;color:var(--red);font-stretch:125%;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;text-align:center}
+.faixa .num small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;font-stretch:100%;color:var(--mut);margin-top:6px}
+.faixa h2{margin:0;font-size:clamp(18px,2.4vw,24px);font-stretch:112%;font-weight:800;line-height:1.15}
+.faixa p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.faixa p b{color:var(--ink)}
+@media(max-width:600px){.faixa{grid-template-columns:minmax(0,1fr);text-align:center;padding:12px 14px}}
 button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:0 14px}
 button{cursor:pointer;font-weight:600}
 button:hover{background:var(--soft)}
@@ -202,6 +209,7 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
       <a href="#avisos" data-v="avisos">Avisos</a>
     </nav>
     <p class="aviso" id="aviso" hidden></p>
+    <div class="faixa" id="faixa" hidden></div>
   </header>
 
   <div class="agora" id="agora"></div>
@@ -838,8 +846,41 @@ $("fonte").innerHTML = `${profs.length} professores, ${turmasTot} turmas, ${totA
     <li>O mesmo professor é reconhecido em turnos diferentes pela grafia do nome.</li>
   </ul>`;
 rota();
-setInterval(() => { renderAgora(); }, 60000);
+/* ---------- faixa do topo: contagem regressiva para o fim das aulas e para o retorno ---------- */
+const diasEntre = (a, b) => Math.round((dataD(b) - dataD(a)) / 864e5);
+const dLonga = s => { const d = dataD(s); return `${SEMd[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+function renderFaixa() {
+  const box = $("faixa"), hoje = agoraBR().iso, ano = hoje.slice(0, 4), c = CALS[ano], prox = CALS[String(+ano + 1)];
+  box.hidden = true;
+  if (!c) return;
+  /* fim das aulas deste ano e retorno no próximo */
+  const fim = c.fim;
+  const volta = prox ? (Object.keys(prox.ev).sort().find(s => prox.ev[s].cat === "acolhimento") || prox.inicio) : null;
+  const profs = prox ? prox.inicio : null;
+  let html = "";
+  /* início do ano: ainda antes da volta às aulas deste ano */
+  const voltaAno = Object.keys(c.ev).sort().find(s => c.ev[s].cat === "acolhimento") || c.inicio;
+  if (hoje < voltaAno) {
+    const dias = diasEntre(hoje, voltaAno), emTrab = hoje >= c.inicio, ant = CALS[String(+ano - 1)];
+    box.innerHTML = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>${emTrab ? "Bem-vindos de volta, professores!" : "Boas férias, professores!"}</h2><p>${emTrab ? "Semana de planejamento e trabalho coletivo. " : `${ant ? `O ano letivo de ${+ano - 1} terminou em ${ddmm(ant.fim)}. ` : ""}Descansem, vocês merecem. `}As aulas voltam em <b>${dLonga(voltaAno)}</b> (${ddmm(voltaAno)})${c.inicio !== voltaAno && !emTrab ? `; retorno dos professores em <b>${ddmm(c.inicio)}</b>, para o trabalho coletivo` : ""}.</p></div>`;
+    box.hidden = false; return;
+  }
+  if (hoje <= fim) {
+    const dias = diasEntre(hoje, fim);
+    if (dias > 30) return;
+    let let_ = 0; for (let s = hoje; s <= fim; s = somaDias(s, 1)) if (letivo(s)) let_++;
+    if (dias === 0) html = `<div class="num">0<small>dias</small></div><div><h2>Hoje é o último dia de aulas do ano!</h2><p>Parabéns pelo ano letivo, professores. ${volta ? `As aulas voltam em <b>${dLonga(volta)}</b>${profs && profs !== volta ? ` (professores no dia ${ddmm(profs)}, trabalho coletivo)` : ""}.` : ""}</p></div>`;
+    else html = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>Contagem regressiva para o fim das aulas</h2><p>Último dia de aulas: <b>${dLonga(fim)}</b> (${ddmm(fim)}). Faltam <b>${let_} ${let_ === 1 ? "dia letivo" : "dias letivos"}</b>${volta ? `, e depois recesso até o retorno em <b>${ddmm(volta)}</b>` : ""}. Força, professores: a reta final chegou!</p></div>`;
+  } else if (volta && hoje < volta) {
+    const dias = diasEntre(hoje, volta);
+    const emTrab = profs && hoje >= profs;
+    html = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>${emTrab ? "Bem-vindos de volta, professores!" : "Boas férias, professores!"}</h2><p>${emTrab ? `Semana de planejamento e trabalho coletivo. ` : `O ano letivo de ${ano} terminou em ${ddmm(fim)}. Descansem, vocês merecem. `}As aulas voltam em <b>${dLonga(volta)}</b> (${ddmm(volta)})${profs && profs !== volta && !emTrab ? `; retorno dos professores em <b>${ddmm(profs)}</b>, para o trabalho coletivo` : ""}.</p></div>`;
+  } else return;
+  box.innerHTML = html; box.hidden = false;
+}
+setInterval(() => { renderAgora(); renderFaixa(); }, 60000);
 renderAgora();
+renderFaixa();
 }
 </script>
 </body>
