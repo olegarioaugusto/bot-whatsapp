@@ -107,6 +107,12 @@ td.vz{color:var(--mut)}
 .mini b{color:var(--ink)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+button.tag{min-height:36px;padding:2px 12px;font-weight:500;background:var(--bg);color:var(--ink);border-color:var(--line)}
+button.tag:hover{border-color:var(--ink);background:var(--bg)}
+button.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* destaque de professor: demais aulas em hachura, professor escolhido em cor sólida */
+.sem.foco .c.on:not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--bg)) 0 6px,var(--bg) 6px 11px);color:var(--mut);border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--bg));font-weight:600}
+.sem.foco .c.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
 .tag b{font-variant-numeric:tabular-nums}
 .fonte{font-size:13px;color:var(--mut);padding-block:12px 30px;border-top:1px solid var(--line);margin-top:24px}
 .fonte ul{margin:4px 0 0;padding-left:18px}
@@ -391,17 +397,24 @@ function renderTurma() {
   $("tBig").textContent = tu;
   $("tSub").innerHTML = `<b style="font-size:18px">Turno ${esc(t.nome.toLowerCase())}</b>`;
   const cont = {};
+  const hl = st.hlT;
   const grid = semGrid(tk, (d, a) => {
     const p = ((t.G[d] || [])[a] || [])[i] || "";
     if (p) cont[p] = (cont[p] || 0) + 1;
-    if (p === VAGO) return `<div class="c def" title="Aula sem professor">Déficit</div>`;
-    if (p) return `<a class="c on lk" style="--c:${cor(d)}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}</a>`;
+    if (p === VAGO) return `<div class="c def${hl === p ? " sel" : ""}" title="Aula sem professor">Déficit</div>`;
+    if (p) return `<a class="c on lk${hl === p ? " sel" : ""}" style="--c:${cor(d)}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}</a>`;
     return `<div class="c">—</div>`;
   });
-  $("tBox").innerHTML = grid + `<p class="mini">Aulas por professor nesta turma, na semana:</p><div class="tags">` +
+  $("tBox").innerHTML = (hl && cont[hl] ? grid.replace('<div class="sem">', '<div class="sem foco">') : grid) +
+    `<p class="mini">Aulas por professor nesta turma, na semana. Toque num nome para destacar as aulas dele na grade:</p><div class="tags">` +
     Object.entries(cont).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"))
-      .map(([p, n]) => `<span class="tag">${p === VAGO ? '<span class="def">Déficit</span>' : esc(nome(p))} <b>${n}</b></span>`).join("") + `</div>`;
+      .map(([p, n]) => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${hl === p}">${p === VAGO ? '<span class="def">Déficit</span>' : esc(nome(p))} <b>${n}</b></button>`).join("") + `</div>`;
 }
+$("tBox").addEventListener("click", e => {
+  const b = e.target.closest("button[data-hl]"); if (!b) return;
+  st.hlT = st.hlT === b.dataset.hl ? null : b.dataset.hl;
+  renderTurma();
+});
 $("tSel").addEventListener("change", () => { location.hash = `turma/${st.tk}/${encodeURIComponent($("tSel").value)}`; });
 
 /* ---------- visão Professor ---------- */
@@ -457,6 +470,7 @@ function rota() {
   } else {
     if (parts[1] && T[parts[1]]) st.tk = parts[1];
     if (v === "turma" && parts[2]) st.turma[st.tk] = parts[2];
+    st.hlT = null;
   }
   if (!st.tk) st.tk = turnoPadrao();
   document.querySelectorAll("nav.tabs a").forEach(x => {
