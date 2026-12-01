@@ -110,6 +110,11 @@ td.vz{color:var(--mut)}
 button.tag{min-height:36px;padding:2px 12px;font-weight:500;background:var(--bg);color:var(--ink);border-color:var(--line)}
 button.tag:hover{border-color:var(--ink);background:var(--bg)}
 button.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* destaque na grade geral: mesma lógica (demais em hachura, escolhido em cor sólida) */
+table.foco td.on:not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--bg)) 0 6px,var(--bg) 6px 11px)}
+table.foco td.on:not(.sel) a,table.foco td.on:not(.sel) .def{color:var(--mut);font-weight:500}
+table.foco td.sel{background:var(--c);box-shadow:inset 0 0 0 2px var(--bg)}
+table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
 /* destaque de professor: demais aulas em hachura, professor escolhido em cor sólida */
 .sem.foco .c.on:not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--bg)) 0 6px,var(--bg) 6px 11px);color:var(--mut);border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--bg));font-weight:600}
 .sem.foco .c.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
@@ -147,8 +152,10 @@ button.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color
   <section id="v-grade" hidden>
     <div class="hero" style="padding-top:20px">
       <div class="when"><b id="gTit">Semana completa</b>Mesma disposição da planilha: aulas nas linhas, turmas nas colunas.</div>
-      <div class="ctl"><label for="gBusca">Destacar professor</label><select id="gBusca"></select></div>
+
     </div>
+    <p class="mini">Toque num nome para destacar as aulas dele na grade. Toque de novo para desmarcar.</p>
+    <div class="tags" id="gTags"></div>
     <div id="gBox"></div>
   </section>
 
@@ -358,8 +365,10 @@ function renderGrade() {
   const tk = st.tk, t = T[tk];
   $("gTit").textContent = `Semana completa · ${t.nome.toLowerCase()}`;
   const ps = profs.filter(p => P[p].some(x => x.tk === tk));
-  if (!ps.includes(gHl)) gHl = "";
-  $("gBusca").innerHTML = `<option value="">nenhum</option>` + ps.map(p => `<option value="${esc(p)}"${p === gHl ? " selected" : ""}>${esc(nome(p))} (${P[p].filter(x => x.tk === tk).length})</option>`).join("");
+  if (!ps.includes(gHl) && gHl !== VAGO) gHl = "";
+  const nDef = deficits.filter(x => x.tk === tk).length;
+  $("gTags").innerHTML = ps.map(p => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${p === gHl}">${esc(nome(p))} <b>${P[p].filter(x => x.tk === tk).length}</b></button>`).join("") +
+    (nDef ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${gHl === VAGO}"><span class="def">Déficit</span> <b>${nDef}</b></button>` : "");
   if (!t.temGrade) { $("gBox").innerHTML = vazio(tk); return; }
   const nc = t.turmas.length + 1;
   let h = `<div class="scroll"><table><thead><tr><th>Aula</th>${t.turmas.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>`;
@@ -367,13 +376,14 @@ function renderGrade() {
     h += `<tr class="dia" style="--c:${cor(d)}"><th colspan="${nc}">${DN[d]}</th></tr>`;
     for (let a = 0; a < t.NA; a++) {
       const row = (t.G[d] || [])[a] || [];
-      h += `<tr><th>${a + 1}ª${t.temHora ? ` <small class="when">${t.aulas[a].ini}</small>` : ""}</th>${t.turmas.map((x, i) => row[i] ? `<td>${pLink(row[i], row[i] === gHl)}</td>` : `<td class="vz">—</td>`).join("")}</tr>`;
+      h += `<tr style="--c:${cor(d)}"><th>${a + 1}ª${t.temHora ? ` <small class="when">${t.aulas[a].ini}</small>` : ""}</th>${t.turmas.map((x, i) => row[i] ? `<td class="on${row[i] === gHl ? " sel" : ""}">${pLink(row[i])}</td>` : `<td class="vz">—</td>`).join("")}</tr>`;
       for (const iv of t.ivs) if (iv.apos === a + 1) h += `<tr class="iv"><th>Int.</th><td colspan="${nc - 1}">Intervalo ${iv.ini}–${iv.fim}</td></tr>`;
     }
   }
+  if (gHl) h = h.replace("<table>", '<table class="foco">');
   $("gBox").innerHTML = h + "</tbody></table></div>";
 }
-$("gBusca").addEventListener("change", () => { gHl = $("gBusca").value; renderGrade(); });
+$("gTags").addEventListener("click", e => { const b = e.target.closest("button[data-hl]"); if (!b) return; gHl = gHl === b.dataset.hl ? "" : b.dataset.hl; renderGrade(); });
 
 /* grade semanal (dias nas colunas, aulas nas linhas), usada em Turma e Professor */
 function semGrid(tk, cel) {
