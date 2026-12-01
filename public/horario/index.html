@@ -40,6 +40,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .dias button{border-color:var(--c);border-width:2px;min-width:64px}
 .dias button[aria-pressed=true]{background:var(--c);color:#fff}
 .dias button .hj{display:block;font-size:11px;font-weight:700;line-height:1;margin-top:-2px;text-transform:uppercase;letter-spacing:.04em}
+.dias button .dt{display:block;font-size:11px;font-weight:500;line-height:1.1;opacity:.8;font-variant-numeric:tabular-nums}
+.dias button.off{opacity:.55;border-style:dashed}
+.dias button.off[aria-pressed=true]{opacity:1;background:var(--soft);color:var(--ink)}
+.semnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.semnav .dias{margin-top:0}
+.semaula{margin-top:14px;border-left-color:var(--red);font-size:16px}
+.semaula b{font-stretch:112%}
+.semaula button{margin-left:10px;min-height:36px;padding:0 12px;font-size:14px}
+#cards.off{opacity:.45;filter:grayscale(.6)}
 .hero{display:flex;gap:8px 24px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding-block:18px 6px}
 .big{font-stretch:125%;font-weight:800;font-size:clamp(46px,8vw,92px);line-height:.9;letter-spacing:-.03em;color:var(--c)}
 .when{color:var(--mut)}
@@ -200,7 +209,13 @@ table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
   <p class="aviso neutro" id="parc" hidden></p>
 
   <section id="v-dia" hidden>
-    <div class="dias" id="dDias" role="group" aria-label="Dia da semana"></div>
+    <div class="semnav">
+      <button class="icon" id="dPrev" aria-label="Semana anterior">&#8249;</button>
+      <div class="dias" id="dDias" role="group" aria-label="Dia da semana"></div>
+      <button class="icon" id="dNext" aria-label="Próxima semana">&#8250;</button>
+      <button id="dHoje">Hoje</button>
+    </div>
+    <div class="aviso neutro semaula" id="dSemAula" hidden></div>
     <div class="hero"><div><div class="big" id="dBig"></div></div><div class="when" id="dWhen"></div></div>
     <p class="mini">Toque num nome para destacar as aulas dele no dia. Toque de novo para desmarcar.</p>
     <div class="tags" id="dTags"></div>
@@ -513,7 +528,7 @@ $("calMes").addEventListener("click", e => { const b = e.target.closest("button[
 addEventListener("keydown", e => { if ($("v-calendario").hidden || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowLeft") mudaMes(-1); if (e.key === "ArrowRight") mudaMes(1); });
 
 /* ---------- estado ---------- */
-const st = {v: "dia", tk: null, dia: null, turma: {}, prof: null};
+const st = {v: "dia", tk: null, dia: null, sem: null, turma: {}, prof: null};
 try { st.prof = localStorage.getItem("horario.prof"); } catch (e) {}
 if (!P[st.prof]) st.prof = null;
 function turnoPadrao() {
@@ -589,15 +604,34 @@ $("turnos").addEventListener("click", e => {
 
 /* ---------- visão Dia ---------- */
 let dHl = "";
+/* segunda-feira da semana que contém a data s */
+const segunda = s => { const wd = dataD(s).getDay(); return somaDias(s, wd === 0 ? 1 : 1 - wd); };
+let dVerMesmo = false;
 function renderDia() {
-  const tk = st.tk, t = T[tk], hoje = agoraBR().d;
+  const tk = st.tk, t = T[tk], ag = agoraBR(), hoje = ag.d, hojeIso = ag.iso;
+  if (!st.sem) st.sem = segunda(hojeIso);
   if (!st.dia) st.dia = hoje || "seg";
-  const d = st.dia;
-  $("dDias").innerHTML = DK.map(x => `<button style="--c:${cor(x)}" aria-pressed="${x === d}" data-d="${x}">${DC[x]}${x === hoje ? '<span class="hj">hoje</span>' : ""}</button>`).join("");
+  const d = st.dia, iso = somaDias(st.sem, DK.indexOf(d));
+  const temCal = !!CALS[iso.slice(0, 4)];
+  $("dDias").innerHTML = DK.map((x, i) => {
+    const s = somaDias(st.sem, i), off = temCal && !letivo(s);
+    return `<button style="--c:${cor(x)}" class="${off ? "off" : ""}" aria-pressed="${x === d}" data-d="${x}" title="${off ? "Sem aula" : ""}">${DC[x]}${s === hojeIso ? '<span class="hj">hoje</span>' : `<span class="dt">${ddmm(s)}</span>`}</button>`;
+  }).join("");
   $("v-dia").style.setProperty("--c", cor(d));
   $("dBig").textContent = DN[d].split("-")[0];
-  $("dWhen").innerHTML = `<b>Turno ${esc(t.nome.toLowerCase())}</b>${t.temGrade ? `${t.NA} aulas · ${t.turmas.length} turmas` : "grade a cadastrar"}`;
+  $("dWhen").innerHTML = `<b>${iso === hojeIso ? "Hoje, " : ""}${ddmm(iso)}/${iso.slice(0, 4)}</b>Turno ${esc(t.nome.toLowerCase())}${t.temGrade ? ` · ${t.NA} aulas · ${t.turmas.length} turmas` : " · grade a cadastrar"}`;
+  /* dia sem aula pelo calendário escolar */
+  const semAula = temCal && !letivo(iso);
+  const box = $("dSemAula");
+  if (semAula) {
+    const e = evento(iso);
+    const motivo = e ? esc(nomeEv(e)) : (iso < CALS[iso.slice(0, 4)].inicio || iso > CALS[iso.slice(0, 4)].fim ? "fora do ano letivo" : "dia não letivo");
+    box.innerHTML = `<b>Sem aula ${iso === hojeIso ? "hoje" : `em ${ddmm(iso)}`}:</b> ${motivo}. ${dVerMesmo ? "" : `<button id="dVer">Ver a grade de ${DN[d].split("-")[0].toLowerCase()} mesmo assim</button>`}`;
+    box.hidden = false;
+  } else { box.hidden = true; dVerMesmo = false; }
+  $("cards").classList.toggle("off", semAula);
   if (!t.temGrade) { $("dTags").innerHTML = ""; $("cards").innerHTML = vazio(tk); $("cards").classList.remove("foco"); return; }
+  if (semAula && !dVerMesmo) { $("dTags").innerHTML = ""; $("cards").innerHTML = ""; $("cards").classList.remove("foco"); return; }
   const s = situacao();
   const rows = t.G[d] || [];
   /* lista de professores do dia, com aulas no dia */
@@ -616,7 +650,7 @@ function renderDia() {
       h += `<div class="card" style="--c:${cor(d)}"><h3><a href="#turma/${tk}/${encodeURIComponent(t.turmas[i])}">${esc(t.turmas[i])}</a></h3>`;
       for (let a = 0; a < t.NA; a++) {
         const p = (rows[a] || [])[i] || "";
-        const now = s.tipo === "aula" && s.tk === tk && s.n.d === d && s.a === a;
+        const now = s.tipo === "aula" && s.tk === tk && iso === hojeIso && s.a === a;
         h += `<div class="aula${now ? " now" : ""}${dHl && p === dHl ? " sel" : ""}"><span class="n">${a + 1}ª${t.temHora ? `<small>${t.aulas[a].ini}</small>` : ""}</span><span>${p ? pLink(p) + dTag(ds(tk, d, a, i)) : '<span class="when">—</span>'}</span></div>`;
         for (const iv of t.ivs) if (iv.apos === a + 1) h += `<div class="aula iv">Intervalo ${iv.ini}–${iv.fim}</div>`;
       }
@@ -627,7 +661,11 @@ function renderDia() {
   $("cards").innerHTML = h;
 }
 $("dTags").addEventListener("click", e => { const b = e.target.closest("button[data-hl]"); if (!b) return; dHl = dHl === b.dataset.hl ? "" : b.dataset.hl; renderDia(); });
-$("dDias").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (b) { st.dia = b.dataset.d; renderDia(); } });
+$("dDias").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (b) { st.dia = b.dataset.d; dVerMesmo = false; renderDia(); } });
+$("dPrev").addEventListener("click", () => { st.sem = somaDias(st.sem, -7); dVerMesmo = false; renderDia(); });
+$("dNext").addEventListener("click", () => { st.sem = somaDias(st.sem, 7); dVerMesmo = false; renderDia(); });
+$("dHoje").addEventListener("click", () => { const a = agoraBR(); st.sem = segunda(a.iso); st.dia = a.d || "seg"; dVerMesmo = false; renderDia(); });
+$("dSemAula").addEventListener("click", e => { if (e.target.closest("#dVer")) { dVerMesmo = true; renderDia(); } });
 
 /* ---------- visão Grade ---------- */
 let gHl = "";
