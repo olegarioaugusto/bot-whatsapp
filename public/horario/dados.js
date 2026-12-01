@@ -78,10 +78,11 @@ JH/BIO, WANDENYLMA/PORT, SILMA/INGLÊS, NATÁLIA/MAT, RÚBIO/SOCI, DANIEL/QUÍ, 
       // Fonte: "Horário resumido das turmas" e "Horário total dos professores"
       // (dom pedro I, aSc TimeTables, criado em 19/10/2026; anotado "Outubro / Novembro"), cruzados.
       // Nomes completos informados pelo professor Olegário (MAURO, MELL e JH como na planilha, confirmados).
-      // Horários das aulas ainda não informados.
-      horarios: "",
+      // Horários PROVISÓRIOS (aprovados pelo professor Olegário): aulas de 50 min a partir das 13h,
+      // intervalo de 15 min após a 3ª aula. Substituir quando a escola confirmar.
+      horarios: "13:00-13:50, 13:50-14:40, 14:40-15:30, [15:30-15:45], 15:45-16:35, 16:35-17:25, 17:25-18:15",
       turmas: ["1ºA", "1ºB", "1ºC", "1ºD", "1ºE", "1ºF", "1ºH", "2ºF", "2ºG", "2ºH", "1ºDES SIST", "2ºDES SIST", "2ºELETR", "2ºAUT IND", "2ºAQ"],
-      nota: "Vespertino: grade montada cruzando o horário das turmas com o horário dos professores (aSc TimeTables, 19/10/2026, anotado \"Outubro / Novembro\"); as 390 aulas conferem uma a uma. Nomes completos informados pelo professor Olegário; JR é João Reis e MW é Maria Vilma.",
+      nota: "Vespertino: grade montada cruzando o horário das turmas com o horário dos professores (aSc TimeTables, 19/10/2026, anotado \"Outubro / Novembro\"); as 390 aulas conferem uma a uma. Nomes completos informados pelo professor Olegário; JR é João Reis e MW é Maria Vilma. Horários das aulas provisórios (13h00 às 18h15, aulas de 50 min, intervalo 15h30–15h45), até confirmação da escola.",
       dias: {
         seg: `
 SIDMAR/QUIM, GLAUCIENE/GEO, MARIA VILMA/BIO, AMILTON/ING, KARINNE/PORT, JOÃO REIS/MAT, VERUSKA/IFA PORT, JH/BIO, CARLA/FIS, VANILDA/PORT, CRISTIANO/MAT, -, CÉSAR/HIST, -, -
