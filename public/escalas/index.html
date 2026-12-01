@@ -77,6 +77,7 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .turno{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}
 .turno .t{font-weight:800;font-stretch:112%;font-size:15px;white-space:nowrap;color:var(--c)}
 .names{display:flex;flex-wrap:wrap;gap:6px}
+.names{align-items:flex-start}
 .nm{font-weight:600;font-size:16px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,transparent);text-decoration:none;color:var(--ink)}
 .nm:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
 .turno .t small{display:block;font-size:13px;font-weight:700;color:var(--mut);font-stretch:100%;line-height:1.2}
@@ -195,7 +196,7 @@ const DIV = E.divisoes;
 const SEM = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const SEMc = ["D","S","T","Q","Q","S","S"];
 const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const HORAS = t => parseInt(t, 10) || 0;
+const HORAS = t => +((String(t).match(/(\d+)\s*h/) || [0, 0])[1]);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
@@ -213,7 +214,7 @@ for (const [k, mes] of Object.entries(E.meses)) {
       dias[+m[1]] = m[2].split("|").map(s => s.trim()).filter(Boolean).map(seg => {
         const p = seg.match(/^([^:]+):\s*(.*)$/);
         if (!p) return null;
-        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : null;
+        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : /^necro/i.test(r) ? "necro" : null;
         return {t: tipo ? r.replace(/^\S+\s*/, "") : r, tipo, nomes: p[2].split(",").map(s => s.trim()).filter(Boolean)};
       }).filter(x => x && x.nomes.length);
     }
@@ -224,8 +225,8 @@ const meses = Object.keys(M).sort();
 const diasNoMes = k => { const [y, m] = k.split("-").map(Number); return new Date(y, m, 0).getDate(); };
 const turnos = (k, div, dia) => (M[k] && M[k][div] && M[k][div][dia]) || [];
 const contaDia = (k, div, dia, f) => turnos(k, div, dia).filter(t => !f || f(t)).reduce((a, t) => a + t.nomes.length, 0);
-const TIPO = {oc: "Ocorrência", laudo: "Laudo"};
-const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : "") + t.t;
+const TIPO = {oc: "Ocorrência", laudo: "Laudo", necro: "Necropsia"};
+const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : t.tipo === "necro" ? "Necro " : "") + t.t;
 const ORD = t => (t.tipo === "laudo" ? 100 : 0) - HORAS(t.t);
 
 /* ---- estado ---- */

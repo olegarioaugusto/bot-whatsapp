@@ -2,7 +2,7 @@
   Escalas de plantão - Divisão de Perícias em Locais de Crime (DPLC)
   Como atualizar: acrescente um novo mês em ESCALAS.meses com a chave "AAAA-MM".
   Cada linha: DIA | turno: nome, nome | turno: nome
-  Turnos aceitos: 24h, 12h, 12h diurno, 6h. Dia sem ninguém: deixe só o número.
+  Turnos aceitos: 24h, 12h, 12h diurno, 6h, necropsia 24h (a carga horária é o número antes do h). Dia sem ninguém: deixe só o número.
   Peritos: escreva o tipo antes da carga horária, conforme o bloco da planilha:
     "ocorrência 24h: ..." / "ocorrência 12h: ..." / "laudo 12h: ..." / "laudo 24h: ..."
   Sem tipo (fotógrafos, condutores, atendimento): só a carga horária.
@@ -22,7 +22,12 @@ window.ESCALAS = {
   meses: {
     "2026-12": {
       fontes: {
-        hom: "Escala do DPCV dez/2026 - Hugo Cesar Pereira Santos, 22/11/2026"
+        hom: "Escala do DPCV dez/2026 - Hugo Cesar Pereira Santos, 22/11/2026",
+        pat: "Escala dos peritos do DPVL dez/2026 - Thiago Sirqueira Gomes de Abreu, 19/11/2026 (foto do mural)",
+        tra: "Escala dos peritos do DPCT dez/2026 - Márcio Resende e Silva, 18/11/2026 (foto do mural)",
+        iml: "Escala IML-Vet dez/2026 (foto do mural)",
+        fot: "Fotógrafos plantão dez/2026 - Aline Corado Gomes, 23/11/2026 (foto do mural)",
+        con: "Escala dos condutores dez/2026 - Aline Corado Gomes, 23/11/2026 (foto do mural)"
       },
       hom: `
 01 | ocorrência 24h: Paulo, Tarcizio | laudo 12h: Hugo Cesar
@@ -56,6 +61,171 @@ window.ESCALAS = {
 29 | ocorrência 24h: Henrique, Wagner
 30 | ocorrência 24h: Henrique, Lidiane | laudo 12h: Hugo Lincoln
 31 | ocorrência 24h: Camila, Tarcizio
+`,
+      pat: `
+01 | ocorrência 24h: Rafaello, Renato | laudo 12h: Andrea, Marcos José
+02 | ocorrência 24h: Rafaello, Solon | laudo 12h: Denise, Fernando Tomaim, Renato
+03 | ocorrência 24h: Renato, Valquiria | laudo 12h: Solon
+04 | ocorrência 24h: Moisés, Rafaello | laudo 12h: Fernando Tomaim, Valquiria, Vinicius
+05 | ocorrência 24h: Tiago Leal | ocorrência 12h: Renato | laudo 12h: Rafaello, Vinicius
+06 | ocorrência 24h: Tiago Leal | laudo 12h: Rafaello, Renato
+07 | ocorrência 24h: Moisés, Solon | laudo 12h: Andrea, Marcos José
+08 | ocorrência 24h: Andrea, Vinicius | laudo 12h: Marcos José
+09 | ocorrência 24h: Marcos José, Solon | laudo 12h: Denise
+10 | ocorrência 24h: Denise, Valquiria | laudo 12h: Solon
+11 | ocorrência 24h: Andrea, Denise | laudo 12h: Moisés, Valquiria
+12 | ocorrência 24h: Tiago Leal | laudo 12h: Vinicius
+13 | ocorrência 24h: Tiago Leal, Vinicius
+14 | ocorrência 24h: Marcos José, Moisés
+15 | ocorrência 24h: Denise, Valquiria | laudo 12h: Solon
+16 | ocorrência 24h: Fernando Tomaim, Marcos José | laudo 12h: Denise, Moisés
+17 | ocorrência 24h: Andrea, Valquiria
+18 | ocorrência 24h: Denise, Moisés | laudo 12h: Fernando Tomaim, Valquiria
+19 | ocorrência 24h: Andrea | laudo 12h: Tiago Leal
+20 | ocorrência 24h: Valquiria, Vinicius | laudo 12h: Tiago Leal
+21 | ocorrência 24h: Fernando Tomaim, Moisés | laudo 12h: Andrea, Denise, Valquiria
+22 | ocorrência 24h: Fernando Tomaim, Marcos José | laudo 12h: Fábio
+23 | ocorrência 24h: Denise, Solon | laudo 12h: Fábio, Fernando Tomaim, Marcos José, Moisés
+24 | ocorrência 24h: Marcos José
+25 | ocorrência 24h: Solon | laudo 12h: Tiago Leal
+26 | ocorrência 24h: Tiago Leal | ocorrência 12h: Fábio | laudo 12h: Rafaello, Vinicius
+27 | ocorrência 24h: Rafaello, Vinicius | laudo 12h: Tiago Leal
+28 | ocorrência 24h: Fernando Tomaim, Rafaello | laudo 12h: Andrea
+29 | ocorrência 24h: Andrea, Fábio | laudo 12h: Solon
+30 | ocorrência 24h: Fábio, Fernando Tomaim | laudo 12h: Moisés, Rafaello
+31 | ocorrência 24h: Vinicius
+`,
+      tra: `
+01 | ocorrência 24h: Mariana Rosa | laudo 12h: Thatiany, Lívia
+02 | ocorrência 24h: Lívia | laudo 12h: Thatiany
+03 | ocorrência 24h: Eduardo | laudo 12h: Lívia, Mariana Rosa
+04 | ocorrência 24h: Alysson | laudo 12h: Eduardo, Jerfferson, Mariana Rosa
+05 | ocorrência 24h: Alysson | laudo 12h: Eduardo
+06 | ocorrência 24h: Eduardo
+07 | ocorrência 24h: Thatiany
+08 | ocorrência 24h: Mariana Rosa
+09 | ocorrência 24h: Eduardo | laudo 12h: Gyzele Xavier
+10 | ocorrência 24h: Mariana Rosa | laudo 12h: Thatiany
+11 | ocorrência 24h: Lívia | laudo 12h: Thatiany
+12 | ocorrência 24h: Thatiany | laudo 12h: Eduardo, Alysson
+13 | ocorrência 24h: Eduardo | laudo 12h: Gyzele Xavier
+14 | ocorrência 24h: Jerfferson | laudo 12h: Eduardo
+15 | ocorrência 24h: Eduardo | laudo 12h: Jerfferson, Mariana Rosa
+16 | ocorrência 24h: Alysson | laudo 12h: Gyzele Xavier, Mariana Rosa
+17 | ocorrência 24h: Mariana Rosa | laudo 12h: Alysson
+18 | ocorrência 24h: Thatiany
+19 | ocorrência 24h: Alysson
+20 | ocorrência 24h: Gyzele Xavier | laudo 12h: Alysson
+21 | ocorrência 24h: Gyzele Xavier
+22 | ocorrência 24h: Thatiany
+23 | ocorrência 24h: Alysson
+24 | laudo 12h: Alysson, Jerfferson
+25 | ocorrência 24h: Thatiany
+26 | ocorrência 24h: Lívia
+27 | ocorrência 24h: Lívia
+28 | ocorrência 24h: Gyzele Xavier
+29 | ocorrência 24h: Mariana Rosa | laudo 12h: Gyzele Xavier, Lívia
+30 | ocorrência 24h: Jerfferson
+31
+`,
+      iml: `
+01 | 24h: Stephanie | 12h: Daniel
+02 | 24h: Cíntia | 12h: Daniel, Renato
+03 | 24h: Marcos | 12h: Daniel
+04 | necropsia 24h: Stephanie | 24h: Fernanda | 12h: Daniel, Renato
+05 | 24h: Stephanie
+06 | 24h: Bruna
+07 | 24h: Cíntia, Fernanda | 12h: Daniel, Renato
+08 | 24h: Marcos | 12h: Daniel
+09 | 24h: Stephanie | 12h: Renato
+10 | 24h: Cíntia
+11 | necropsia 24h: Marcos | 12h: Renato
+12 | 24h: Marcos | 12h: Renato
+13 | 24h: Cíntia
+14 | 24h: Marcos | 12h: Renato
+15 | 24h: Marcos | 12h: Daniel
+16 | 24h: Fernanda, Stephanie | 12h: Renato
+17 | 24h: Bruna | 12h: Daniel
+18 | necropsia 24h: Fernanda | 12h: Daniel, Renato
+19 | 24h: Fernanda | 12h: Daniel
+20 | 24h: Marcos
+21 | 24h: Bruna | 12h: Renato
+22 | 24h: Bruna, Fernanda | 12h: Daniel
+23 | 24h: Fernanda | 12h: Renato
+24 | 24h: Stephanie | 12h: Daniel
+25 | 24h: Stephanie
+26 | necropsia 24h: Bruna | 12h: Renato
+27 | 24h: Cíntia
+28 | 24h: Bruna | 12h: Renato
+29 | 24h: Cíntia | 12h: Daniel
+30 | 24h: Bruna | 12h: Daniel, Renato
+31 | 24h: Cíntia
+`,
+      fot: `
+01
+02 | 24h: Leandro
+03 | 24h: Wellington
+04
+05 | 6h: Josafá
+06 | 24h: Wellington
+07 | 24h: Leandro
+08 | 24h: Josafá
+09 | 24h: Leandro
+10 | 24h: Wellington
+11 | 24h: Josafá
+12
+13 | 24h: Wellington
+14 | 24h: Leandro
+15 | 24h: Josafá
+16 | 24h: Leandro
+17 | 24h: Wellington
+18 | 24h: Josafá
+19
+20 | 24h: Wellington
+21 | 24h: Leandro
+22 | 24h: Josafá
+23
+24
+25
+26 | 24h: Wellington
+27
+28 | 24h: Leandro
+29
+30
+31
+`,
+      con: `
+01 | 24h: Sebastião, José Cláudio
+02 | 24h: Valter
+03 | 24h: José Cláudio, Sebastião
+04 | 24h: Valter
+05 | 24h: Deisyenne
+06 | 24h: Aline, Deisyenne
+07 | 24h: Sebastião, Valter
+08 | 24h: Aline, Sebastião
+09 | 24h: Valter, José Cláudio
+10 | 24h: Sebastião | 12h: Aline
+11 | 24h: Valter
+12 | 24h: Sebastião, Deisyenne
+13 | 24h: Deisyenne, Sebastião
+14
+15 | 24h: José Cláudio, Aline
+16 | 24h: Valter
+17 | 24h: José Cláudio
+18 | 24h: José Cláudio, Valter
+19
+20 | 24h: Oliveira
+21
+22
+23 | 24h: Oliveira
+24 | 24h: Oliveira
+25
+26 | 24h: Oliveira, José Cláudio
+27 | 24h: Oliveira
+28
+29 | 24h: Oliveira
+30 | 24h: Oliveira
+31
 `
     },
     "2026-11": {
