@@ -23,11 +23,12 @@ window.ESCALAS = {
     "2026-12": {
       fontes: {
         hom: "Escala do DPCV dez/2026 - Hugo Cesar Pereira Santos, 22/11/2026",
-        pat: "Escala dos peritos do DPVL dez/2026 - Thiago Sirqueira Gomes de Abreu, 19/11/2026 (foto do mural)",
-        tra: "Escala dos peritos do DPCT dez/2026 - Márcio Resende e Silva, 18/11/2026 (foto do mural)",
+        pat: "Escala dos peritos do DPVL dez/2026 - Thiago Sirqueira Gomes de Abreu, 19/11/2026",
+        tra: "Escala dos peritos do DPCT dez/2026 - Márcio Resende e Silva, 18/11/2026",
         iml: "Escala IML-Vet dez/2026 (foto do mural)",
-        fot: "Fotógrafos plantão dez/2026 - Aline Corado Gomes, 23/11/2026 (foto do mural)",
-        con: "Escala dos condutores dez/2026 - Aline Corado Gomes, 23/11/2026 (foto do mural)"
+        fot: "Fotógrafos plantão dez/2026 - Aline Corado Gomes, 23/11/2026",
+        con: "Escala dos condutores dez/2026 - Aline Corado Gomes, 23/11/2026",
+        ate: "Atendimento plantão DPLC/DPCE dez/2026 - Aline Corado Gomes, 23/11/2026"
       },
       hom: `
 01 | ocorrência 24h: Paulo, Tarcizio | laudo 12h: Hugo Cesar
@@ -226,6 +227,39 @@ window.ESCALAS = {
 29 | 24h: Oliveira
 30 | 24h: Oliveira
 31
+`,
+      ate: `
+01 | 24h: Nivaldo
+02 | 24h: Jadilnei
+03 | 24h: Normand
+04 | 24h: Nivaldo
+05 | 24h: Hudson
+06 | 24h: Jadilnei
+07 | 24h: Normand
+08 | 24h: Hudson
+09 | 24h: Nivaldo
+10 | 24h: Jadilnei
+11 | 24h: Normand
+12 | 24h: Hudson
+13 | 24h: Nivaldo
+14 | 24h: Jadilnei
+15 | 24h: Hudson | 6h: Jadilnei
+16 | 24h: Normand
+17
+18 | 24h: Nivaldo
+19 | 24h: Hudson
+20 | 24h: Normand
+21
+22
+23
+24 | 24h: Nivaldo
+25 | 24h: Jadilnei
+26 | 24h: Normand
+27 | 24h: Hudson
+28
+29 | 24h: Normand
+30
+31 | 24h: Hudson
 `
     },
     "2026-11": {
