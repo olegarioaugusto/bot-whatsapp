@@ -66,6 +66,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .aula.iv{background:var(--int);font-size:13px;color:var(--mut);padding-block:2px;margin-inline:-14px;padding-inline:14px;display:block}
 .p{color:var(--ink);text-decoration:none;font-weight:600}
 .p:hover{text-decoration:underline}
+.disc{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.03em;margin-left:4px;white-space:nowrap}
+.sem .c.on{flex-direction:column;line-height:1.15}
+.sem .c.on small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:.03em;font-stretch:100%}
+#cards.foco .aula.sel .disc,table.foco td.sel .disc{color:#fff;opacity:.85}
 .def{color:var(--red);font-weight:800}
 .p.hl{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 5px}
 .vazio{border:1.5px dashed var(--line);border-radius:10px;padding:18px;color:var(--mut);margin-top:16px;background:var(--soft)}
@@ -199,7 +203,7 @@ const DC = {seg:"SEG",ter:"TER",qua:"QUA",qui:"QUI",sex:"SEX"};
 const VAGO = "DÉFICIT", NADA = new Set(["", "-", "—", "–"]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const nome = s => s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const nome = s => s.length <= 2 ? s : s.toLowerCase().replace(/(^|[\s\-…])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 const semAc = s => s.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 const cor = d => `var(--${d})`;
 const pad = s => s.replace(/^(\d):/, "0$1:");
@@ -218,20 +222,22 @@ for (const [tk, t] of Object.entries(H.turnos || {})) {
     if (/^\[/.test(x)) { o.apos = aulas.length; ivs.push(o); } else aulas.push(o);
   }
   const turmas = t.turmas || [];
-  const G = {};
+  const G = {}, DS = {};
   let maxL = 0;
   for (const d of DK) {
     const linhas = (t.dias?.[d] || "").trim().split("\n").map(l => l.trim()).filter(Boolean);
     maxL = Math.max(maxL, linhas.length);
+    DS[d] = [];
     G[d] = linhas.map((l, i) => {
-      const v = l.split(",").map(s => s.trim().toUpperCase());
+      const v = l.split(",").map(s => s.trim());
       if (v.length !== turmas.length) erros.push(`${t.nome}, ${DN[d].toLowerCase()}, ${i + 1}ª aula: ${v.length} nomes para ${turmas.length} turmas.`);
-      return v.map(p => NADA.has(p) ? "" : p);
+      DS[d][i] = v.map(c => (c.split("/")[1] || "").trim());
+      return v.map(c => { const p = c.split("/")[0].trim().toUpperCase(); return NADA.has(p) ? "" : p; });
     });
     if (linhas.length && aulas.length && linhas.length !== aulas.length) erros.push(`${t.nome}, ${DN[d].toLowerCase()}: ${linhas.length} aulas cadastradas para ${aulas.length} horários.`);
   }
   const NA = aulas.length || maxL;
-  T[tk] = {tk, nome: t.nome || tk, aulas, ivs, turmas, G, NA, nota: t.nota || "", parcial: t.parcial || "",
+  T[tk] = {tk, nome: t.nome || tk, aulas, ivs, turmas, G, DS, NA, nota: t.nota || "", parcial: t.parcial || "",
     temGrade: turmas.length > 0 && maxL > 0, temHora: aulas.length > 0 && (maxL === 0 || aulas.length >= maxL)};
 }
 const ORD = {matutino: 1, vespertino: 2, noturno: 3};
@@ -245,7 +251,8 @@ const P = {};
 for (const tk of TKg) for (const d of DK) (T[tk].G[d] || []).forEach((row, a) => row.forEach((p, t) => {
   if (p && p !== VAGO) (P[p] ||= []).push({tk, d, a, t});
 }));
-const profs = Object.keys(P).sort((a, b) => a.localeCompare(b, "pt-BR"));
+const semRet = s => s.replace(/…/g, "");
+const profs = Object.keys(P).sort((a, b) => semRet(a).localeCompare(semRet(b), "pt-BR"));
 /* conflitos: o mesmo professor em dois lugares ao mesmo tempo (inclusive entre turnos) */
 for (const p of profs) for (const d of DK) {
   const L = P[p].filter(x => x.d === d);
@@ -287,6 +294,8 @@ function situacao() {
 const pLink = (p, hl) => p === VAGO
   ? `<span class="def" title="Aula sem professor">Déficit</span>`
   : `<a class="p${hl ? " hl" : ""}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}</a>`;
+const ds = (tk, d, a, i) => ((T[tk].DS[d] || [])[a] || [])[i] || "";
+const dTag = s => s ? ` <small class="disc">${esc(s)}</small>` : "";
 const series = tk => { const s = {}; T[tk].turmas.forEach((t, i) => { const k = (t.match(/^\d+/) || ["?"])[0]; (s[k] ||= []).push(i); }); return s; };
 const vazio = tk => `<div class="vazio">A grade do turno <b>${esc(T[tk].nome.toLowerCase())}</b> ainda não foi cadastrada.${T[tk].temHora ? ` Horários já cadastrados: ${T[tk].aulas[0].ini} às ${T[tk].aulas[T[tk].aulas.length - 1].fim}.` : ""}</div>`;
 
@@ -319,7 +328,7 @@ function renderAgora() {
   if (!t.temGrade) { box.innerHTML = hdr(`${s.a + 1}ª aula do ${t.nome.toLowerCase()}`, `${DN[n.d]}, ${ah.ini}–${ah.fim} · agora ${n.hhmm}`) + `<p>A grade deste turno ainda não foi cadastrada.</p>`; return; }
   const row = t.G[n.d][s.a] || [];
   box.innerHTML = `<h2><span class="pulse"></span>${s.a + 1}ª aula do ${t.nome.toLowerCase()} <small>${DN[n.d]}, ${ah.ini}–${ah.fim} · agora ${n.hhmm}</small></h2>
-    <div class="rows">${t.turmas.map((tu, i) => `<div class="row"><b>${esc(tu)}</b>${row[i] ? pLink(row[i]) : '<span class="when">—</span>'}</div>`).join("")}</div>`;
+    <div class="rows">${t.turmas.map((tu, i) => `<div class="row"><b>${esc(tu)}</b><span>${row[i] ? pLink(row[i]) + dTag(ds(s.tk, n.d, s.a, i)) : '<span class="when">—</span>'}</span></div>`).join("")}</div>`;
 }
 
 /* ---------- seletor de turno ---------- */
@@ -366,7 +375,7 @@ function renderDia() {
       for (let a = 0; a < t.NA; a++) {
         const p = (rows[a] || [])[i] || "";
         const now = s.tipo === "aula" && s.tk === tk && s.n.d === d && s.a === a;
-        h += `<div class="aula${now ? " now" : ""}${dHl && p === dHl ? " sel" : ""}"><span class="n">${a + 1}ª${t.temHora ? `<small>${t.aulas[a].ini}</small>` : ""}</span><span>${p ? pLink(p) : '<span class="when">—</span>'}</span></div>`;
+        h += `<div class="aula${now ? " now" : ""}${dHl && p === dHl ? " sel" : ""}"><span class="n">${a + 1}ª${t.temHora ? `<small>${t.aulas[a].ini}</small>` : ""}</span><span>${p ? pLink(p) + dTag(ds(tk, d, a, i)) : '<span class="when">—</span>'}</span></div>`;
         for (const iv of t.ivs) if (iv.apos === a + 1) h += `<div class="aula iv">Intervalo ${iv.ini}–${iv.fim}</div>`;
       }
       h += `</div>`;
@@ -395,7 +404,7 @@ function renderGrade() {
     h += `<tr class="dia" style="--c:${cor(d)}"><th colspan="${nc}">${DN[d]}</th></tr>`;
     for (let a = 0; a < t.NA; a++) {
       const row = (t.G[d] || [])[a] || [];
-      h += `<tr style="--c:${cor(d)}"><th>${a + 1}ª${t.temHora ? ` <small class="when">${t.aulas[a].ini}</small>` : ""}</th>${t.turmas.map((x, i) => row[i] ? `<td class="on${row[i] === gHl ? " sel" : ""}">${pLink(row[i])}</td>` : `<td class="vz">—</td>`).join("")}</tr>`;
+      h += `<tr style="--c:${cor(d)}"><th>${a + 1}ª${t.temHora ? ` <small class="when">${t.aulas[a].ini}</small>` : ""}</th>${t.turmas.map((x, i) => row[i] ? `<td class="on${row[i] === gHl ? " sel" : ""}">${pLink(row[i])}${dTag(ds(tk, d, a, i))}</td>` : `<td class="vz">—</td>`).join("")}</tr>`;
       for (const iv of t.ivs) if (iv.apos === a + 1) h += `<tr class="iv"><th>Int.</th><td colspan="${nc - 1}">Intervalo ${iv.ini}–${iv.fim}</td></tr>`;
     }
   }
@@ -431,7 +440,7 @@ function renderTurma() {
     const p = ((t.G[d] || [])[a] || [])[i] || "";
     if (p) cont[p] = (cont[p] || 0) + 1;
     if (p === VAGO) return `<div class="c def${hl === p ? " sel" : ""}" title="Aula sem professor">Déficit</div>`;
-    if (p) return `<a class="c on lk${hl === p ? " sel" : ""}" style="--c:${cor(d)}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}</a>`;
+    if (p) return `<a class="c on lk${hl === p ? " sel" : ""}" style="--c:${cor(d)}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}${ds(tk, d, a, i) ? `<small>${esc(ds(tk, d, a, i))}</small>` : ""}</a>`;
     return `<div class="c">—</div>`;
   });
   $("tBox").innerHTML = (hl && cont[hl] ? grid.replace('<div class="sem">', '<div class="sem foco">') : grid) +
@@ -468,7 +477,10 @@ function renderProf() {
   const horasOk = tks.every(k => T[k].temHora);
   const jan = (tk, d) => { const as = L.filter(x => x.tk === tk && x.d === d).map(x => x.a); return as.length ? (Math.max(...as) - Math.min(...as) + 1) - as.length : 0; };
   const janT = tks.reduce((s, k) => s + DK.reduce((s2, d) => s2 + jan(k, d), 0), 0);
-  let h = `<h2>${esc(nome(p))}</h2>
+  const dc = {};
+  L.forEach(x => { const s = ds(x.tk, x.d, x.a, x.t); if (s) dc[s] = (dc[s] || 0) + 1; });
+  const dcTxt = Object.entries(dc).sort((x, y) => y[1] - x[1]).map(([s, n]) => `<b>${esc(s)}</b> (${n})`).join(" · ");
+  let h = `<h2>${esc(nome(p))}</h2>${dcTxt ? `<p class="mini" style="margin-top:4px">Disciplinas: ${dcTxt}</p>` : ""}
     <div class="stats"><div><b>${L.length}</b>aulas na semana</div>${horasOk ? `<div><b>${fmtH(minT)}</b>de aula</div>` : ""}<div><b>${turmasU.size}</b>turmas</div><div><b>${dias.length}</b>dias na escola</div><div><b>${janT}</b>janelas</div></div>`;
   for (const tk of tks) {
     const t = T[tk], Lt = L.filter(x => x.tk === tk);
@@ -477,7 +489,7 @@ function renderProf() {
     const hlT = pHl && pHl.tk === tk ? pHl.turma : null;
     let g = semGrid(tk, (d, a) => {
       const x = Lt.find(y => y.d === d && y.a === a);
-      if (x) return `<a class="c on lk${hlT === t.turmas[x.t] ? " sel" : ""}" style="--c:${cor(d)}" href="#turma/${tk}/${encodeURIComponent(t.turmas[x.t])}" title="${DN[d]}, ${a + 1}ª aula">${esc(t.turmas[x.t])}</a>`;
+      if (x) return `<a class="c on lk${hlT === t.turmas[x.t] ? " sel" : ""}" style="--c:${cor(d)}" href="#turma/${tk}/${encodeURIComponent(t.turmas[x.t])}" title="${DN[d]}, ${a + 1}ª aula">${esc(t.turmas[x.t])}${ds(tk, d, a, x.t) ? `<small>${esc(ds(tk, d, a, x.t))}</small>` : ""}</a>`;
       const as = Lt.filter(y => y.d === d).map(y => y.a);
       const isJan = as.length && a > Math.min(...as) && a < Math.max(...as);
       return `<div class="c${isJan ? " janela" : ""}">${isJan ? "janela" : ""}</div>`;
