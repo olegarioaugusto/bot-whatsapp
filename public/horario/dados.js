@@ -23,8 +23,28 @@ window.HORARIO = {
       nome: "Matutino",
       // Horários conforme o "Horário semanal 2026" do professor Olegário Augusto.
       horarios: "07:00-07:50, 07:50-08:40, 08:40-09:30, [09:30-09:45], 09:45-10:35, 10:35-11:25, 11:25-12:15",
-      turmas: [],
-      dias: {},
+      // GRADE PARCIAL: por enquanto só as aulas do professor Olegário
+      // (horário individual do matutino 2026). Substituir pela grade completa.
+      parcial: "Grade parcial: por enquanto, só as aulas do professor Olegário estão cadastradas neste turno.",
+      turmas: ["1ºAQ", "2ºA", "2ºB", "2ºC", "2ºD", "3ºAQ"],
+      dias: {
+        ter: `
+-, OLEGÁRIO, -, -, -, -
+OLEGÁRIO, -, -, -, -, -
+-, -, -, -, -, OLEGÁRIO
+-, -, -, -, OLEGÁRIO, -
+-, -, -, OLEGÁRIO, -, -
+-, -, OLEGÁRIO, -, -, -
+`,
+        qua: `
+-, -, OLEGÁRIO, -, -, -
+-, -, -, -, OLEGÁRIO, -
+-, -, -, -, -, OLEGÁRIO
+-, -, -, OLEGÁRIO, -, -
+-, OLEGÁRIO, -, -, -, -
+OLEGÁRIO, -, -, -, -, -
+`
+      },
       nota: ""
     },
 

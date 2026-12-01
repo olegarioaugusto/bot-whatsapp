@@ -130,6 +130,7 @@ td.vz{color:var(--mut)}
 
   <div class="agora" id="agora"></div>
   <div class="turnos" id="turnos" role="group" aria-label="Turno"></div>
+  <p class="aviso neutro" id="parc" hidden></p>
 
   <section id="v-dia" hidden>
     <div class="dias" id="dDias" role="group" aria-label="Dia da semana"></div>
@@ -209,7 +210,7 @@ for (const [tk, t] of Object.entries(H.turnos || {})) {
     if (linhas.length && aulas.length && linhas.length !== aulas.length) erros.push(`${t.nome}, ${DN[d].toLowerCase()}: ${linhas.length} aulas cadastradas para ${aulas.length} horários.`);
   }
   const NA = aulas.length || maxL;
-  T[tk] = {tk, nome: t.nome || tk, aulas, ivs, turmas, G, NA, nota: t.nota || "",
+  T[tk] = {tk, nome: t.nome || tk, aulas, ivs, turmas, G, NA, nota: t.nota || "", parcial: t.parcial || "",
     temGrade: turmas.length > 0 && maxL > 0, temHora: aulas.length > 0 && (maxL === 0 || aulas.length >= maxL)};
 }
 const ORD = {matutino: 1, vespertino: 2, noturno: 3};
@@ -464,6 +465,8 @@ function rota() {
   });
   for (const s of ["dia", "grade", "turma", "professor"]) $("v-" + s).hidden = s !== v;
   renderTurnos();
+  $("parc").textContent = T[st.tk].parcial;
+  $("parc").hidden = v === "professor" || !T[st.tk].parcial;
   ({dia: renderDia, grade: renderGrade, turma: renderTurma, professor: renderProf})[v]();
 }
 addEventListener("hashchange", () => { rota(); window.scrollTo({top: 0}); });
@@ -482,6 +485,7 @@ const pend = TK.filter(k => !T[k].temGrade).map(k => T[k].nome.toLowerCase());
 $("fonte").innerHTML = `${profs.length} professores, ${turmasTot} turmas, ${totA} aulas por semana com professor${TKg.length ? ` (${TKg.map(k => T[k].nome.toLowerCase()).join(", ")})` : ""}.
   <ul>
     ${pend.length ? `<li>Turnos ainda sem grade: ${pend.join(", ")}.</li>` : ""}
+    ${TK.filter(k => T[k].parcial).map(k => `<li>${esc(T[k].nome)}: ${esc(T[k].parcial)}</li>`).join("")}
     ${TK.filter(k => T[k].nota).map(k => `<li>${esc(T[k].nota)}</li>`).join("")}
     <li>O mesmo professor é reconhecido em turnos diferentes pela grafia do nome.</li>
   </ul>`;
