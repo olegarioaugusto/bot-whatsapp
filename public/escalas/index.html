@@ -51,6 +51,23 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .days .we{color:var(--ink);font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);padding-block:10px 4px}
 .legend i,.card h3 i,.who i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.agora{border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin-top:18px}
+.agora h2{margin:0;font-size:20px;font-stretch:112%;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.agora h2 .pulse{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 var(--red)}
+.agora h2 small{font-size:15px;font-weight:500;color:var(--mut);font-stretch:100%}
+.agora .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 24px;margin-top:10px}
+.agora .row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding-block:6px;border-top:1px solid var(--line);align-items:start}
+.agora .row>b{font-size:15px;line-height:1.3}
+.agora .row>b i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.agora .row .names{gap:5px}
+.agora .ate{font-size:13px;color:var(--mut);display:block;width:100%}
+.agora .nm{font-size:15px;padding:2px 9px}
+.agora .oc .nm{background:var(--c);color:#fff;border:1.5px solid var(--c)}
+.agora .laudo .nm{background:var(--bg);border:1.5px dashed var(--c);font-weight:500}
+.agora p{margin:8px 0 0;color:var(--mut);font-size:15px}
+.turno .t .hr{display:block;font-size:13px;font-weight:500;color:var(--mut);font-stretch:100%}
+@media(prefers-reduced-motion:no-preference){.agora h2 .pulse{animation:pl 2s infinite}@keyframes pl{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}}
+@media(max-width:600px){.agora .row{grid-template-columns:minmax(0,1fr)}}
 .total{font-size:15px;color:var(--mut);margin:16px 0 0}
 .total b{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding-block:14px 40px}
@@ -130,6 +147,7 @@ td.pp{color:var(--mut)}
   </header>
 
   <section id="v-dia" hidden>
+    <div class="agora" id="agora"></div>
     <div class="hero">
       <div class="num" id="dNum">01</div>
       <div class="when"><b id="dSem">domingo</b><span id="dMes">novembro de 2026</span></div>
@@ -211,8 +229,19 @@ const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : ""
 const ORD = t => (t.tipo === "laudo" ? 100 : 0) - HORAS(t.t);
 
 /* ---- estado ---- */
-const hojeD = new Date();
-const hojeK = hojeD.getFullYear() + "-" + pad(hojeD.getMonth() + 1);
+/* horário de Goiás (UTC-3, sem horário de verão) */
+const INICIO = 7; /* plantões de 24h e 12h começam às 7h */
+function agoraGO() {
+  const p = {};
+  new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date()).forEach(x => p[x.type] = +x.value);
+  return p;
+}
+const G = agoraGO();
+const hojeD = {getFullYear: () => G.year, getMonth: () => G.month - 1, getDate: () => G.day};
+const hojeK = G.year + "-" + pad(G.month);
+/* janela do turno: [início, fim) em horas a partir da 0h do dia; null = horário não informado */
+const janela = t => { const h = HORAS(t.t); return h === 24 || h === 12 ? [INICIO, INICIO + h] : null; };
+const faixa = t => { const j = janela(t); return j ? `${j[0]}h às ${j[1] % 24}h` : ""; };
 let sel = {k: meses[meses.length - 1], d: 1};
 if (M[hojeK]) sel = {k: hojeK, d: hojeD.getDate()};
 else if (meses.length) {
@@ -229,7 +258,29 @@ const nomeMes = k => { const [y, m] = k.split("-").map(Number); return MES[m - 1
 const dow = (k, d) => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
 
 /* ---- visão Dia ---- */
+function renderAgora() {
+  const g = agoraGO(), agoraMs = Date.UTC(g.year, g.month - 1, g.day, g.hour, g.minute);
+  const linhas = [];
+  for (const back of [1, 0]) {
+    const dt = new Date(Date.UTC(g.year, g.month - 1, g.day - back));
+    const k = dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1), d = dt.getUTCDate();
+    if (!M[k]) continue;
+    for (const x of DIV) for (const t of turnos(k, x.id, d)) {
+      const j = janela(t); if (!j) continue;
+      const ini = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), d, j[0]), fim = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), d, j[1]);
+      if (agoraMs >= ini && agoraMs < fim) { const f = new Date(fim); linhas.push({x, t, ate: `até ${f.getUTCHours()}h de ${pad(f.getUTCDate())}/${pad(f.getUTCMonth() + 1)}`}); }
+    }
+  }
+  const hora = `${pad(g.hour)}:${pad(g.minute)}`, dataTxt = `${SEM[new Date(Date.UTC(g.year, g.month - 1, g.day)).getUTCDay()]}, ${pad(g.day)}/${pad(g.month)}`;
+  const porDiv = DIV.map(x => ({x, ls: linhas.filter(l => l.x === x).sort((a, b) => ORD(a.t) - ORD(b.t))})).filter(o => o.ls.length);
+  $("agora").innerHTML = `<h2><span class="pulse"></span>De plantão agora <small>${hora} de ${dataTxt} · horário de Goiás</small></h2>` +
+    (porDiv.length ? `<div class="rows">${porDiv.map(o => `<div class="row" style="--c:${o.x.cor}"><b><i style="background:${o.x.cor}"></i>${esc(o.x.nome)}</b><div>${o.ls.map(l => `<div class="names ${l.t.tipo || ""}">${l.t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(o.x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}<span class="ate">${l.t.tipo ? TIPO[l.t.tipo] + " · " : ""}${esc(l.t.t)} ${l.ate}</span></div>`).join("")}</div></div>`).join("")}</div>`
+      : `<p>Nenhuma escala cadastrada cobre este horário.</p>`);
+}
+$("agora").onclick = e => { const a = e.target.closest("a.nm"); if (a) { pessoaSel = a.dataset.p; guardar(); } };
+setInterval(() => { if (vista === "dia") renderAgora(); }, 60000);
 function renderDia() {
+  renderAgora();
   const {k, d} = sel, n = diasNoMes(k);
   $("dNum").textContent = pad(d);
   $("dSem").textContent = SEM[dow(k, d)];
@@ -260,7 +311,7 @@ function renderDia() {
     tot += ts.reduce((a, t) => a + t.nomes.length, 0);
     const corpo = !ok ? `<div class="vazio">Escala de ${esc(nomeMes(k))} não cadastrada</div>`
       : !ts.length ? `<div class="vazio">Ninguém escalado neste dia</div>`
-      : ts.slice().sort((a, b) => ORD(a) - ORD(b)).map(t => `<div class="turno ${t.tipo || ""}"><div class="t">${t.tipo ? `<small>${TIPO[t.tipo]}</small>` : ""}${esc(t.t)}</div><div class="names">${t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}</div></div>`).join("");
+      : ts.slice().sort((a, b) => ORD(a) - ORD(b)).map(t => `<div class="turno ${t.tipo || ""}"><div class="t">${t.tipo ? `<small>${TIPO[t.tipo]}</small>` : ""}${esc(t.t)}${faixa(t) ? `<span class="hr">${faixa(t)}</span>` : ""}</div><div class="names">${t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}</div></div>`).join("");
     return `<article class="card${ok ? "" : " pend"}" style="--c:${x.cor}"><h3><i style="background:${x.cor}"></i>${esc(x.nome)}</h3><div class="sub">${esc(x.grupo)} · ${esc(x.sigla)}</div>${corpo}</article>`;
   }).join("");
   $("total").innerHTML = `<b>${tot}</b> servidores escalados em ${pad(d)}/${k.slice(5)}/${k.slice(0, 4)}`;
