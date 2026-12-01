@@ -832,7 +832,8 @@ $("tit").textContent = H.titulo || "Horário escolar";
 $("org").textContent = H.escola || "";
 document.title = H.titulo || "Horário escolar";
 const av = [];
-if (deficits.length) av.push(`<b>${deficits.length} aula${deficits.length > 1 ? "s" : ""} sem professor (déficit):</b> ` + deficits.map(x => `${T[x.tk].turmas[x.t]} (${T[x.tk].nome.toLowerCase()}), ${DN[x.d].toLowerCase()}, ${x.a + 1}ª aula`).join("; ") + ".");
+/* aviso de déficit desativado a pedido do professor Olegário; as aulas sem professor continuam marcadas como "Déficit" dentro das grades */
+// if (deficits.length) av.push(`<b>${deficits.length} aula${deficits.length > 1 ? "s" : ""} sem professor (déficit):</b> ` + deficits.map(x => `${T[x.tk].turmas[x.t]} (${T[x.tk].nome.toLowerCase()}), ${DN[x.d].toLowerCase()}, ${x.a + 1}ª aula`).join("; ") + ".");
 av.push(...erros.map(esc));
 if (av.length) { $("aviso").innerHTML = av.join("<br>"); $("aviso").hidden = false; }
 const totA = Object.values(P).reduce((s, l) => s + l.length, 0);
