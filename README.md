@@ -68,3 +68,15 @@ No `@BotFather`:
 2. Cole a URL pública do seu servidor (ex: `https://meubot.up.railway.app`).
 
 Pronto! Agora o botão do WebApp aparecerá nativamente no Telegram e o sistema rodará 24/7!
+
+---
+
+## Escalas de plantão (DPLC)
+
+Página estática em `public/escalas/` (servida em `/escalas/` pelo servidor Express, ou aberta direto no navegador).
+
+- **Dia:** quem está de plantão em cada divisão, com faixa do mês clicável.
+- **Mês inteiro:** tabela com todas as divisões, dia a dia.
+- **Por servidor:** calendário individual, total de plantões e horas.
+
+Para cadastrar um novo mês, edite `public/escalas/dados.js` e acrescente a chave `"AAAA-MM"` seguindo o formato do mês existente.
