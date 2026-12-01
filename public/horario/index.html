@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horário Noturno 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#111111;--mut:#5f6368;--line:#d9d9d9;--soft:#f3f3f3;--red:#d4002a;
+--seg:#d93a2b;--ter:#e58a00;--qua:#1592cc;--qui:#23884a;--sex:#1f3a93}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0e;--ink:#f2f2f2;--mut:#a3a7ad;--line:#2d2d2d;--soft:#1a1a1a;--red:#ff4d63;
+--seg:#f0604f;--ter:#f5a623;--qua:#3fb4ea;--qui:#3db26a;--sex:#6f8cf0}}
+:root[data-theme="dark"]{--bg:#0e0e0e;--ink:#f2f2f2;--mut:#a3a7ad;--line:#2d2d2d;--soft:#1a1a1a;--red:#ff4d63;
+--seg:#f0604f;--ter:#f5a623;--qua:#3fb4ea;--qui:#3db26a;--sex:#6f8cf0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{border-top:10px solid var(--ink);padding-block:18px 8px}
+.org{font-size:14px;color:var(--mut);margin:0}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:2px 0 0}
+nav.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;color:var(--ink);text-decoration:none;font-weight:600;border-radius:6px 6px 0 0}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.tabs a:hover:not([aria-current]){background:var(--soft)}
+.aviso{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--red);background:var(--soft);font-size:15px}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:0 14px}
+button{cursor:pointer;font-weight:600}
+button:hover{background:var(--soft)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.dias{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.dias button{border-color:var(--c);border-width:2px;min-width:64px}
+.dias button[aria-pressed=true]{background:var(--c);color:#fff}
+.dias button .hj{display:block;font-size:11px;font-weight:700;line-height:1;margin-top:-2px;text-transform:uppercase;letter-spacing:.04em}
+.hero{display:flex;gap:8px 24px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding-block:18px 6px}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(46px,8vw,92px);line-height:.9;letter-spacing:-.03em;color:var(--c)}
+.when{color:var(--mut)}
+.when b{display:block;font-size:clamp(20px,2.4vw,26px);font-stretch:112%;font-weight:800;line-height:1.1;color:var(--ink)}
+.agora{border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin-top:18px}
+.agora h2{margin:0;font-size:20px;font-stretch:112%;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.agora h2 .pulse{width:12px;height:12px;border-radius:50%;background:var(--red)}
+.agora h2 small{font-size:15px;font-weight:500;color:var(--mut);font-stretch:100%}
+.agora p{margin:8px 0 0;color:var(--mut);font-size:15px}
+.agora .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 18px;margin-top:10px}
+.agora .row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+.agora .row b{font-stretch:112%}
+@media(prefers-reduced-motion:no-preference){.agora h2 .pulse{animation:pl 2s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 var(--red)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}}
+.serie{margin:22px 0 0;font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding-block:8px 6px}
+.card{border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:12px 14px 10px}
+.card h3{margin:0 0 6px;font-size:22px;font-stretch:112%;font-weight:800;line-height:1.1}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.aula{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding-block:5px;border-top:1px solid var(--line);align-items:center}
+.aula .n{font-weight:800;font-stretch:112%;color:var(--c);font-size:15px}
+.aula .n small{display:block;font-size:11px;color:var(--mut);font-weight:500;font-stretch:100%;line-height:1.1}
+.aula.now{background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 4px 0 0 var(--c)}
+.p{color:var(--ink);text-decoration:none;font-weight:600}
+.p:hover{text-decoration:underline}
+.p.def,.def{color:var(--red);font-weight:800}
+.p.hl{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 5px}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;margin-block:12px 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{background:var(--bg);border-bottom:3px solid var(--ink)}
+tbody th{position:sticky;left:0;background:var(--bg);z-index:1;font-stretch:112%}
+tr.dia th{background:var(--c);color:#fff;text-align:left;font-size:15px;letter-spacing:.03em;position:static}
+td.vz{color:var(--mut)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl label{font-weight:700}
+.pessoa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding-block:18px 10px;align-items:start}
+.pick label{display:block;font-weight:700;margin-bottom:6px}
+.pick input{width:100%}
+.lista{list-style:none;margin:10px 0 0;padding:0;max-height:520px;overflow:auto;border:1.5px solid var(--line);border-radius:10px}
+.lista button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lista button:hover,.lista button.sel{background:var(--soft)}
+.lista button.sel{box-shadow:inset 4px 0 0 var(--red)}
+.lista small{color:var(--mut)}
+.who h2{margin:0;font-size:clamp(28px,3.5vw,40px);font-stretch:112%;font-weight:800;line-height:1.05}
+.stats{display:flex;gap:28px;margin:14px 0;flex-wrap:wrap}
+.stats div{font-size:14px;color:var(--mut)}
+.stats b{display:block;font-size:34px;font-stretch:125%;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.sem{display:grid;grid-template-columns:40px repeat(5,minmax(0,1fr));gap:4px}
+.sem .h{font-size:13px;font-weight:800;text-align:center;color:var(--c);border-bottom:3px solid var(--c);padding-bottom:2px}
+.sem .r{font-weight:800;font-stretch:112%;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.sem .c{min-height:48px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut)}
+.sem .c.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:800;font-stretch:112%;font-size:16px}
+.sem .c.on.lk{cursor:pointer;text-decoration:none}
+.sem .c.on.lk:hover{filter:brightness(1.1)}
+.sem .c.janela{border-style:dashed;font-size:12px}
+.mini{font-size:15px;color:var(--mut);margin:10px 0 0}
+.mini b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+.tag b{font-variant-numeric:tabular-nums}
+.fonte{font-size:13px;color:var(--mut);padding-block:12px 30px;border-top:1px solid var(--line);margin-top:24px}
+.fonte ul{margin:4px 0 0;padding-left:18px}
+@media(max-width:760px){.pessoa{grid-template-columns:minmax(0,1fr)}.lista{max-height:240px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px}.sem{grid-template-columns:26px repeat(5,minmax(0,1fr));gap:3px}.sem .c{font-size:12px;padding:2px;min-height:42px}.sem .c.on{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="org" id="org">Horário escolar</p>
+    <h1 id="tit">Horário noturno 2026</h1>
+    <nav class="tabs" aria-label="Visões">
+      <a href="#dia" data-v="dia">Dia</a>
+      <a href="#grade" data-v="grade">Grade geral</a>
+      <a href="#turma" data-v="turma">Por turma</a>
+      <a href="#professor" data-v="professor">Por professor</a>
+    </nav>
+    <p class="aviso" id="aviso" hidden></p>
+  </header>
+
+  <section id="v-dia" hidden>
+    <div class="agora" id="agora"></div>
+    <div class="dias" id="dDias" role="group" aria-label="Dia da semana"></div>
+    <div class="hero"><div><div class="big" id="dBig"></div></div><div class="when" id="dWhen"></div></div>
+    <div id="cards"></div>
+  </section>
+
+  <section id="v-grade" hidden>
+    <div class="hero" style="padding-top:20px">
+      <div class="when"><b>Semana completa</b>Mesma disposição da planilha: aulas nas linhas, turmas nas colunas.</div>
+      <div class="ctl"><label for="gBusca">Destacar professor</label><select id="gBusca"><option value="">nenhum</option></select></div>
+    </div>
+    <div class="scroll"><table id="gTab"></table></div>
+  </section>
+
+  <section id="v-turma" hidden>
+    <div class="hero" style="padding-top:20px">
+      <div><div class="big" id="tBig" style="--c:var(--ink)"></div></div>
+      <div class="ctl"><label for="tSel">Turma</label><select id="tSel"></select></div>
+    </div>
+    <div class="sem" id="tSem"></div>
+    <p class="mini">Aulas por professor nesta turma, na semana:</p>
+    <div class="tags" id="tTags"></div>
+  </section>
+
+  <section id="v-professor" hidden>
+    <div class="pessoa">
+      <div class="pick">
+        <label for="busca">Buscar professor</label>
+        <input id="busca" type="search" placeholder="Digite um nome" autocomplete="off">
+        <ul class="lista" id="lista"></ul>
+      </div>
+      <div class="who" id="who"></div>
+    </div>
+  </section>
+
+  <div class="fonte" id="fonte"></div>
+</div>
+
+<script src="dados.js"></script>
+<script>
+{
+const H = window.HORARIO || {aulas: [], turmas: [], dias: {}};
+const DK = ["seg","ter","qua","qui","sex"];
+const DN = {seg:"Segunda-feira",ter:"Terça-feira",qua:"Quarta-feira",qui:"Quinta-feira",sex:"Sexta-feira"};
+const DC = {seg:"SEG",ter:"TER",qua:"QUA",qui:"QUI",sex:"SEX"};
+const VAGO = "DÉFICIT";
+const NA = H.aulas.length || 5;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nome = s => s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const cor = d => `var(--${d})`;
+
+/* G[dia][aula][turmaIdx] = NOME */
+const G = {}, erros = [];
+for (const d of DK) {
+  const linhas = (H.dias[d] || "").trim().split("\n").map(l => l.trim()).filter(Boolean);
+  G[d] = linhas.map((l, i) => {
+    const v = l.split(",").map(s => s.trim().toUpperCase());
+    if (v.length !== H.turmas.length) erros.push(`${DN[d]}, ${i + 1}ª aula: ${v.length} nomes para ${H.turmas.length} turmas.`);
+    return v;
+  });
+  if (linhas.length && linhas.length !== NA) erros.push(`${DN[d]}: ${linhas.length} aulas cadastradas (esperado ${NA}).`);
+}
+/* índice por professor */
+const P = {};
+for (const d of DK) (G[d] || []).forEach((row, a) => row.forEach((p, t) => {
+  if (!p || p === VAGO) return;
+  (P[p] ||= []).push({d, a, t});
+}));
+/* conflitos: mesmo professor em duas turmas na mesma aula */
+for (const d of DK) (G[d] || []).forEach((row, a) => {
+  const vis = {};
+  row.forEach((p, t) => { if (!p || p === VAGO) return; if (p in vis) erros.push(`Conflito: ${nome(p)} em ${H.turmas[vis[p]]} e ${H.turmas[t]} (${DN[d]}, ${a + 1}ª aula).`); vis[p] = t; });
+});
+const deficits = [];
+for (const d of DK) (G[d] || []).forEach((row, a) => row.forEach((p, t) => { if (p === VAGO) deficits.push({d, a, t}); }));
+const profs = Object.keys(P).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+const temHora = H.aulas.length > 0 && H.aulas.every(x => /^\d{1,2}:\d{2}$/.test(x.inicio || "") && /^\d{1,2}:\d{2}$/.test(x.fim || ""));
+const min = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+const hora = a => temHora ? `${H.aulas[a].inicio}–${H.aulas[a].fim}` : "";
+
+function agoraBR() {
+  const f = new Intl.DateTimeFormat("en-US", {timeZone: H.fuso || "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date());
+  const g = k => f.find(x => x.type === k).value;
+  const map = {Mon:"seg",Tue:"ter",Wed:"qua",Thu:"qui",Fri:"sex"};
+  return {d: map[g("weekday")] || null, m: Number(g("hour")) * 60 + Number(g("minute")), hhmm: `${g("hour")}:${g("minute")}`};
+}
+function aulaAgora() {
+  const n = agoraBR();
+  if (!n.d || !temHora) return {n, a: -1, prox: -1};
+  let a = -1, prox = -1;
+  H.aulas.forEach((x, i) => {
+    if (n.m >= min(x.inicio) && n.m < min(x.fim)) a = i;
+    if (prox < 0 && n.m < min(x.inicio)) prox = i;
+  });
+  return {n, a, prox};
+}
+
+const pLink = p => p === VAGO
+  ? `<span class="def" title="Aula sem professor">Déficit</span>`
+  : `<a class="p" href="#professor/${encodeURIComponent(p)}" data-p="${esc(p)}">${esc(nome(p))}</a>`;
+
+/* séries */
+const series = {};
+H.turmas.forEach((t, i) => { const s = (t.match(/^\d+/) || ["?"])[0]; (series[s] ||= []).push(i); });
+
+/* ---------- visão Dia ---------- */
+let diaSel = null;
+function renderAgora() {
+  const {n, a, prox} = aulaAgora();
+  const box = $("agora");
+  if (!temHora) {
+    box.innerHTML = `<h2>Aula agora</h2><p>Os horários de início e fim de cada aula ainda não foram cadastrados em <code>dados.js</code>. Assim que forem preenchidos, este painel mostra a aula em andamento e a próxima.</p>`;
+    return;
+  }
+  if (!n.d) { box.innerHTML = `<h2>Aula agora <small>${n.hhmm}</small></h2><p>Fim de semana: não há aula. A próxima é na segunda-feira, ${hora(0).split("–")[0]}.</p>`; return; }
+  const ult = H.aulas[NA - 1];
+  if (a < 0) {
+    const txt = prox >= 0 ? `Próxima: ${prox + 1}ª aula às ${H.aulas[prox].inicio}.` : (n.m >= min(ult.fim) ? "As aulas de hoje já terminaram." : "Intervalo.");
+    box.innerHTML = `<h2>Aula agora <small>${DN[n.d]}, ${n.hhmm}</small></h2><p>Nenhuma aula em andamento. ${txt}</p>`;
+    return;
+  }
+  const row = G[n.d][a] || [];
+  box.innerHTML = `<h2><span class="pulse"></span>${a + 1}ª aula em andamento <small>${DN[n.d]}, ${hora(a)} · agora ${n.hhmm}</small></h2>
+    <div class="rows">${H.turmas.map((t, i) => `<div class="row"><b>${esc(t)}</b>${pLink(row[i] || "")}</div>`).join("")}</div>`;
+}
+function renderDia() {
+  const hoje = agoraBR().d;
+  if (!diaSel) diaSel = hoje || "seg";
+  $("dDias").innerHTML = DK.map(d => `<button style="--c:${cor(d)}" aria-pressed="${d === diaSel}" data-d="${d}">${DC[d]}${d === hoje ? '<span class="hj">hoje</span>' : ""}</button>`).join("");
+  const sec = $("v-dia"); sec.style.setProperty("--c", cor(diaSel));
+  $("dBig").textContent = DN[diaSel].split("-")[0];
+  $("dWhen").innerHTML = `<b>${diaSel === hoje ? "Hoje" : "Dia da semana"}</b>${NA} aulas · ${H.turmas.length} turmas`;
+  const {a: aNow, n} = aulaAgora();
+  const rows = G[diaSel] || [];
+  let h = "";
+  for (const [s, idx] of Object.entries(series)) {
+    h += `<p class="serie">${s}ª série</p><div class="grid">`;
+    for (const i of idx) {
+      h += `<div class="card" style="--c:${cor(diaSel)}"><h3><a href="#turma/${encodeURIComponent(H.turmas[i])}">${esc(H.turmas[i])}</a></h3>`;
+      for (let a = 0; a < NA; a++) {
+        const p = (rows[a] || [])[i] || "";
+        const now = n.d === diaSel && a === aNow;
+        h += `<div class="aula${now ? " now" : ""}"><span class="n">${a + 1}ª${temHora ? `<small>${H.aulas[a].inicio}</small>` : ""}</span><span>${p ? pLink(p) : '<span class="when">—</span>'}</span></div>`;
+      }
+      h += `</div>`;
+    }
+    h += `</div>`;
+  }
+  $("cards").innerHTML = h;
+  renderAgora();
+}
+$("dDias").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (b) { diaSel = b.dataset.d; renderDia(); } });
+
+/* ---------- visão Grade ---------- */
+function renderGrade() {
+  const hl = $("gBusca").value;
+  let h = `<thead><tr><th>Aula</th>${H.turmas.map(t => `<th>${esc(t)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const d of DK) {
+    h += `<tr class="dia" style="--c:${cor(d)}"><th colspan="${H.turmas.length + 1}">${DN[d]}</th></tr>`;
+    for (let a = 0; a < NA; a++) {
+      const row = (G[d] || [])[a] || [];
+      h += `<tr><th>${a + 1}ª${temHora ? ` <small class="when">${H.aulas[a].inicio}</small>` : ""}</th>${H.turmas.map((t, i) => {
+        const p = row[i] || "";
+        if (!p) return `<td class="vz">—</td>`;
+        return `<td>${pLink(p).replace('class="p"', `class="p${p === hl ? " hl" : ""}"`)}</td>`;
+      }).join("")}</tr>`;
+    }
+  }
+  $("gTab").innerHTML = h + "</tbody>";
+}
+$("gBusca").innerHTML += profs.map(p => `<option value="${esc(p)}">${esc(nome(p))} (${P[p].length})</option>`).join("");
+$("gBusca").addEventListener("change", renderGrade);
+
+/* ---------- visão Turma ---------- */
+let turmaSel = H.turmas[0];
+$("tSel").innerHTML = H.turmas.map(t => `<option>${esc(t)}</option>`).join("");
+$("tSel").addEventListener("change", () => { location.hash = "turma/" + encodeURIComponent($("tSel").value); });
+function renderTurma() {
+  const i = H.turmas.indexOf(turmaSel);
+  $("tSel").value = turmaSel;
+  $("tBig").textContent = turmaSel;
+  let h = `<div></div>${DK.map(d => `<div class="h" style="--c:${cor(d)}">${DC[d]}</div>`).join("")}`;
+  const cont = {};
+  for (let a = 0; a < NA; a++) {
+    h += `<div class="r">${a + 1}ª</div>`;
+    for (const d of DK) {
+      const p = ((G[d] || [])[a] || [])[i] || "";
+      if (p) cont[p] = (cont[p] || 0) + 1;
+      if (p === VAGO) h += `<div class="c def" title="Aula sem professor">Déficit</div>`;
+      else if (p) h += `<a class="c on lk" style="--c:${cor(d)}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}</a>`;
+      else h += `<div class="c">—</div>`;
+    }
+  }
+  $("tSem").innerHTML = h;
+  $("tTags").innerHTML = Object.entries(cont).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"))
+    .map(([p, n]) => `<span class="tag">${p === VAGO ? '<span class="def">Déficit</span>' : esc(nome(p))} <b>${n}</b></span>`).join("");
+}
+
+/* ---------- visão Professor ---------- */
+let profSel = null;
+try { profSel = localStorage.getItem("horario.prof"); } catch (e) {}
+if (!P[profSel]) profSel = null;
+function renderLista() {
+  const q = $("busca").value.trim().normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+  $("lista").innerHTML = profs.filter(p => !q || p.normalize("NFD").replace(/\p{M}/gu, "").includes(q))
+    .map(p => `<li><button class="${p === profSel ? "sel" : ""}" data-p="${esc(p)}"><span>${esc(nome(p))}</span><small>${P[p].length} aulas</small></button></li>`).join("")
+    || `<li style="padding:10px 14px;color:var(--mut)">Nenhum nome encontrado.</li>`;
+}
+function renderProf() {
+  renderLista();
+  const box = $("who");
+  if (!profSel) { box.innerHTML = `<p class="mini">Escolha um professor na lista para ver o horário semanal.</p>`; return; }
+  const L = P[profSel];
+  const turmas = [...new Set(L.map(x => H.turmas[x.t]))];
+  const dias = DK.filter(d => L.some(x => x.d === d));
+  let jan = 0;
+  for (const d of dias) {
+    const as = L.filter(x => x.d === d).map(x => x.a);
+    jan += (Math.max(...as) - Math.min(...as) + 1) - as.length;
+  }
+  let h = `<h2>${esc(nome(profSel))}</h2>
+    <div class="stats"><div><b>${L.length}</b>aulas na semana</div><div><b>${turmas.length}</b>turmas</div><div><b>${dias.length}</b>dias na escola</div><div><b>${jan}</b>janelas</div></div>
+    <div class="sem"><div></div>${DK.map(d => `<div class="h" style="--c:${cor(d)}">${DC[d]}</div>`).join("")}`;
+  for (let a = 0; a < NA; a++) {
+    h += `<div class="r">${a + 1}ª</div>`;
+    for (const d of DK) {
+      const x = L.find(y => y.d === d && y.a === a);
+      if (x) { h += `<a class="c on lk" style="--c:${cor(d)}" href="#turma/${encodeURIComponent(H.turmas[x.t])}" title="${DN[d]}, ${a + 1}ª aula">${esc(H.turmas[x.t])}</a>`; continue; }
+      const as = L.filter(y => y.d === d).map(y => y.a);
+      const isJan = as.length && a > Math.min(...as) && a < Math.max(...as);
+      h += `<div class="c${isJan ? " janela" : ""}">${isJan ? "janela" : ""}</div>`;
+    }
+  }
+  h += `</div><p class="mini">Turmas: ${turmas.map(t => `<b>${esc(t)}</b> (${L.filter(x => H.turmas[x.t] === t).length})`).join(" · ")}</p>`;
+  box.innerHTML = h;
+}
+$("busca").addEventListener("input", renderLista);
+$("lista").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) location.hash = "professor/" + encodeURIComponent(b.dataset.p); });
+
+/* ---------- roteamento ---------- */
+function rota() {
+  const [v, arg] = (location.hash.slice(1) || "dia").split("/");
+  const vis = ["dia", "grade", "turma", "professor"].includes(v) ? v : "dia";
+  const a = arg ? decodeURIComponent(arg) : null;
+  if (vis === "turma" && a && H.turmas.includes(a)) turmaSel = a;
+  if (vis === "professor" && a && P[a]) { profSel = a; try { localStorage.setItem("horario.prof", a); } catch (e) {} }
+  document.querySelectorAll("nav.tabs a").forEach(x => { if (x.dataset.v === vis) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
+  for (const s of ["dia", "grade", "turma", "professor"]) $("v-" + s).hidden = s !== vis;
+  ({dia: renderDia, grade: renderGrade, turma: renderTurma, professor: renderProf})[vis]();
+  if (arg) window.scrollTo({top: 0});
+}
+addEventListener("hashchange", rota);
+
+/* cabeçalho, avisos e notas */
+$("tit").textContent = H.titulo || "Horário";
+$("org").textContent = H.escola || "Horário escolar · turno noturno";
+const av = [];
+if (deficits.length) av.push(`<b>${deficits.length} aula${deficits.length > 1 ? "s" : ""} sem professor (déficit):</b> ` + deficits.map(x => `${H.turmas[x.t]}, ${DN[x.d].toLowerCase()}, ${x.a + 1}ª aula`).join("; ") + ".");
+if (erros.length) av.push(...erros.map(esc));
+if (av.length) { $("aviso").innerHTML = av.join("<br>"); $("aviso").hidden = false; }
+$("fonte").innerHTML = `Fonte: planilha "Horário noturno 2026". ${profs.length} professores, ${H.turmas.length} turmas, ${Object.values(P).reduce((s, l) => s + l.length, 0)} aulas por semana com professor.
+  <ul>
+    <li>Ordem dos dias lida dos blocos coloridos da planilha: vermelho = segunda, laranja = terça, azul-claro = quarta, verde = quinta, azul-escuro = sexta.</li>
+    <li>"Thiago" (com H) e "Tiago" aparecem como pessoas diferentes: os dois dão aula no mesmo horário na segunda-feira (1ª e 2ª aulas).</li>
+    ${temHora ? "" : "<li>Horários das aulas ainda não cadastrados.</li>"}
+  </ul>`;
+rota();
+setInterval(() => { if (!$("v-dia").hidden) renderAgora(); }, 60000);
+}
+</script>
+</body>
+</html>

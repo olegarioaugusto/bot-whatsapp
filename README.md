@@ -80,3 +80,14 @@ Página estática em `public/escalas/` (servida em `/escalas/` pelo servidor Exp
 - **Por servidor:** calendário individual, total de plantões e horas.
 
 Para cadastrar um novo mês, edite `public/escalas/dados.js` e acrescente a chave `"AAAA-MM"` seguindo o formato do mês existente.
+
+## Horário escolar (noturno 2026)
+
+Página estática em `public/horario/` (servida em `/horario/` pelo servidor Express, ou aberta direto no navegador).
+
+- **Dia:** painel "Aula agora" e um cartão por turma com as 5 aulas do dia.
+- **Grade geral:** a semana inteira na mesma disposição da planilha, com destaque por professor.
+- **Por turma:** grade semanal da turma e aulas por professor.
+- **Por professor:** grade semanal, total de aulas, turmas, dias na escola e janelas.
+
+Para alterar, edite `public/horario/dados.js` (uma linha por aula, nomes na ordem das turmas). Os horários de início e fim de cada aula ativam o painel "Aula agora".
