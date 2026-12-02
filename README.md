@@ -73,10 +73,29 @@ Pronto! Agora o botão do WebApp aparecerá nativamente no Telegram e o sistema 
 
 ## Escalas de plantão (DPLC)
 
-Página estática em `public/escalas/` (servida em `/escalas/` pelo servidor Express, ou aberta direto no navegador).
+Página estática em `public/escalas/` (servida em `/escalas/` pelo servidor Express, ou aberta direto no navegador). No GitHub Pages fica em `/escalas/`.
 
 - **Dia:** quem está de plantão em cada divisão, com faixa do mês clicável.
 - **Mês inteiro:** tabela com todas as divisões, dia a dia.
 - **Por servidor:** calendário individual, total de plantões e horas.
 
 Para cadastrar um novo mês, edite `public/escalas/dados.js` e acrescente a chave `"AAAA-MM"` seguindo o formato do mês existente.
+
+## Horário escolar 2026 (todos os turnos)
+
+Página estática em `public/horario/` (servida em `/horario/` pelo servidor Express, ou aberta direto no navegador). No GitHub Pages é a página inicial do site e pode ser instalada como app (manifesto e ícones em `icones/`).
+
+- **Turnos:** matutino, vespertino e noturno, com seletor de turno; o painel "Aula agora" acha sozinho o turno em andamento (inclusive intervalo).
+- **Dia:** semana atual com as datas (setas trocam a semana); em feriado, recesso ou férias a grade some e aparece o motivo, com opção de ver mesmo assim; um cartão por turma; tocar num nome destaca as aulas do professor (demais em hachura).
+- **Grade geral:** a semana inteira na mesma disposição da planilha; tocar num nome destaca as aulas do professor (demais em hachura).
+- **Por turma:** grade semanal da turma e aulas por professor.
+- **Por professor:** soma todos os turnos: aulas, horas, turmas, dias na escola e janelas, com uma grade por turno; tocar numa turma destaca as aulas dela (demais em hachura).
+
+- **Calendário:** calendário escolar, um mês por vez (setas, botão "Hoje" e troca de ano), com o nome do evento dentro do dia, número em círculo nos dias com atividade na escola, totais conferidos com os oficiais, próximos eventos e feriados.
+- **Avisos:** aba reservada (em construção).
+
+Uma faixa no topo faz a contagem regressiva para o fim das aulas (a partir de 30 dias antes) e some depois do último dia. Dias de trabalho coletivo contam como letivos, mas aparecem como "sem aula". O painel "Aula agora" usa o calendário: em feriado, recesso ou férias não mostra "Aula agora" e aponta o próximo dia letivo.
+
+Para alterar o calendário, edite `public/horario/calendario.js` (um bloco por ano).
+
+Para alterar, edite `public/horario/dados.js`: cada turno tem `horarios` (intervalo entre colchetes), `turmas` e `dias` (uma linha por aula, nomes na ordem das turmas; opcionalmente `PROFESSOR/DISCIPLINA`).

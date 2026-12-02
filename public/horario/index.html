@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Horário Escolar 2026</title>
+<link rel="icon" href="icones/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="icones/icone.svg">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Horário">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#111111;--mut:#5f6368;--line:#d9d9d9;--soft:#f3f3f3;--red:#d4002a;--int:#fff3c4;
+--seg:#d93a2b;--ter:#e58a00;--qua:#1592cc;--qui:#23884a;--sex:#1f3a93}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0e;--ink:#f2f2f2;--mut:#a3a7ad;--line:#2d2d2d;--soft:#1a1a1a;--red:#ff4d63;--int:#3a3110;
+--seg:#f0604f;--ter:#f5a623;--qua:#3fb4ea;--qui:#3db26a;--sex:#6f8cf0}}
+:root[data-theme="dark"]{--bg:#0e0e0e;--ink:#f2f2f2;--mut:#a3a7ad;--line:#2d2d2d;--soft:#1a1a1a;--red:#ff4d63;--int:#3a3110;
+--seg:#f0604f;--ter:#f5a623;--qua:#3fb4ea;--qui:#3db26a;--sex:#6f8cf0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{border-top:10px solid var(--ink);padding-block:18px 8px}
+.org{font-size:14px;color:var(--mut);margin:0}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:2px 0 0}
+nav.tabs{display:flex;gap:4px;margin-top:14px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;color:var(--ink);text-decoration:none;font-weight:600;border-radius:6px 6px 0 0}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.tabs a:hover:not([aria-current]){background:var(--soft)}
+.aviso{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--red);background:var(--soft);font-size:15px}
+.aviso.neutro{border-left-color:var(--mut)}
+.faixa{margin-top:14px;border:2px solid var(--red);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+.faixa .num{font-size:clamp(44px,7vw,72px);line-height:.85;color:var(--red);font-stretch:125%;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;text-align:center}
+.faixa .num small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;font-stretch:100%;color:var(--mut);margin-top:6px}
+.faixa h2{margin:0;font-size:clamp(18px,2.4vw,24px);font-stretch:112%;font-weight:800;line-height:1.15}
+.faixa p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.faixa p b{color:var(--ink)}
+@media(max-width:600px){.faixa{grid-template-columns:minmax(0,1fr);text-align:center;padding:12px 14px}}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:0 14px}
+button{cursor:pointer;font-weight:600}
+button:hover{background:var(--soft)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.turnos{display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;margin-top:18px;flex-wrap:wrap}
+.turnos button{border:0;border-radius:0;min-width:110px}
+.turnos button+button{border-left:1.5px solid var(--ink)}
+.turnos button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.turnos button small{display:block;font-size:11px;font-weight:500;line-height:1;margin-top:-3px;opacity:.75}
+.dias{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.dias button{border-color:var(--c);border-width:2px;min-width:64px}
+.dias button[aria-pressed=true]{background:var(--c);color:#fff}
+.dias button .hj{display:block;font-size:11px;font-weight:700;line-height:1;margin-top:-2px;text-transform:uppercase;letter-spacing:.04em}
+.dias button .dt{display:block;font-size:11px;font-weight:500;line-height:1.1;opacity:.8;font-variant-numeric:tabular-nums}
+.dias button.off{opacity:.55;border-style:dashed}
+.dias button.off[aria-pressed=true]{opacity:1;background:var(--soft);color:var(--ink)}
+.semnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.semnav .dias{margin-top:0}
+.semaula{margin-top:14px;border-left-color:var(--red);font-size:16px}
+.semaula b{font-stretch:112%}
+.semaula button{margin-left:10px;min-height:36px;padding:0 12px;font-size:14px}
+#cards.off{opacity:.45;filter:grayscale(.6)}
+.hero{display:flex;gap:8px 24px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding-block:18px 6px}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(46px,8vw,92px);line-height:.9;letter-spacing:-.03em;color:var(--c)}
+.when{color:var(--mut)}
+.when b{display:block;font-size:clamp(20px,2.4vw,26px);font-stretch:112%;font-weight:800;line-height:1.1;color:var(--ink)}
+.agora{border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin-top:18px}
+.agora h2{margin:0;font-size:20px;font-stretch:112%;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.agora h2 .pulse{width:12px;height:12px;border-radius:50%;background:var(--red)}
+.agora h2 .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.agora:not(.emcurso){border-style:dashed}
+.agora h2 small{font-size:15px;font-weight:500;color:var(--mut);font-stretch:100%}
+.agora p{margin:8px 0 0;color:var(--mut);font-size:15px}
+.agora .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 18px;margin-top:10px}
+.agora .row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+.agora .row b{font-stretch:112%}
+@media(prefers-reduced-motion:no-preference){.agora h2 .pulse{animation:pl 1.4s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 var(--red);opacity:1}50%{opacity:.35}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent;opacity:1}}}
+.serie{margin:22px 0 0;font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding-block:8px 6px}
+.card{border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:10px;padding:12px 14px 10px}
+.card h3{margin:0 0 6px;font-size:22px;font-stretch:112%;font-weight:800;line-height:1.1}
+.card h3 a{color:inherit;text-decoration:none}
+@media(hover:hover){.card h3 a:hover{text-decoration:underline}}
+.aula{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;padding-block:5px;border-top:1px solid var(--line);align-items:center}
+.aula .n{font-weight:800;font-stretch:112%;color:var(--c);font-size:15px}
+.aula .n small{display:block;font-size:11px;color:var(--mut);font-weight:500;font-stretch:100%;line-height:1.1}
+.aula.now{padding-left:9px;margin-left:-9px;background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 4px 0 0 var(--c)}
+.aula.iv{background:var(--int);font-size:13px;color:var(--mut);padding-block:2px;margin-inline:-14px;padding-inline:14px;display:block}
+.p{color:var(--ink);text-decoration:none;font-weight:600}
+@media(hover:hover){.p:hover{text-decoration:underline}}
+.disc{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.03em;margin-left:4px;white-space:nowrap}
+.sem .c.on{flex-direction:column;line-height:1.15}
+.sem .c.on small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:.03em;font-stretch:100%}
+#cards.foco .aula.sel .disc,table.foco td.sel .disc{color:#fff;opacity:.85}
+.def{color:var(--mut);font-weight:600;font-style:italic}
+.p.hl{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 5px}
+.vazio{border:1.5px dashed var(--line);border-radius:10px;padding:18px;color:var(--mut);margin-top:16px;background:var(--soft)}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;margin-block:12px 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{background:var(--bg);border-bottom:3px solid var(--ink)}
+tbody th{position:sticky;left:0;background:var(--bg);z-index:1;font-stretch:112%}
+tr.dia th{background:var(--c);color:#fff;text-align:left;font-size:15px;letter-spacing:.03em;position:static}
+tr.iv td,tr.iv th{background:var(--int);color:var(--mut);font-size:13px;padding-block:3px}
+td.vz{color:var(--mut)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl label{font-weight:700}
+.pessoa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding-block:18px 10px;align-items:start}
+.pick label{display:block;font-weight:700;margin-bottom:6px}
+.pick input{width:100%}
+.lista{list-style:none;margin:10px 0 0;padding:0;max-height:560px;overflow:auto;border:1.5px solid var(--line);border-radius:10px}
+.lista button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lista button:hover,.lista button.sel{background:var(--soft)}
+.lista button.sel{box-shadow:inset 4px 0 0 var(--red)}
+.lista small{color:var(--mut);text-align:right}
+.who h2{margin:0;font-size:clamp(28px,3.5vw,40px);font-stretch:112%;font-weight:800;line-height:1.05}
+.who h3{margin:22px 0 6px;font-size:19px;font-stretch:112%;font-weight:800}
+.who h3 small{font-weight:500;color:var(--mut);font-size:15px;font-stretch:100%}
+.stats{display:flex;gap:28px;margin:14px 0;flex-wrap:wrap}
+.stats div{font-size:14px;color:var(--mut)}
+.stats b{display:block;font-size:34px;font-stretch:125%;font-weight:800;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.sem{display:grid;grid-template-columns:76px repeat(5,minmax(0,1fr));gap:4px}
+.sem .h{font-size:13px;font-weight:800;text-align:center;color:var(--c);border-bottom:3px solid var(--c);padding-bottom:2px}
+.sem .r{font-weight:800;font-stretch:112%;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.sem .r small{font-size:11px;font-weight:500;font-stretch:100%}
+.sem .c{min-height:48px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:14px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut)}
+.sem .c.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:800;font-stretch:112%;font-size:16px}
+.sem .c.on.lk{cursor:pointer;text-decoration:none}
+.sem .c.on.lk:hover{filter:brightness(1.1)}
+.sem .c.janela{border-style:dashed;font-size:12px}
+.sem .iv{grid-column:1/-1;background:var(--int);border-radius:6px;text-align:center;font-size:13px;color:var(--mut);padding:2px}
+.mini{font-size:15px;color:var(--mut);margin:10px 0 0}
+.mini b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
+button.tag{min-height:36px;padding:2px 12px;font-weight:500;background:var(--bg);color:var(--ink);border-color:var(--line)}
+button.tag:hover{border-color:var(--ink);background:var(--bg)}
+button.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* destaque na visão Dia: mesma lógica (demais em hachura, escolhido em cor sólida) */
+#cards.foco .aula:not(.iv){margin-inline:-14px;padding-inline:14px;box-shadow:none}
+#cards.foco .aula:not(.iv):not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--bg)) 0 6px,var(--bg) 6px 11px)}
+#cards.foco .aula:not(.iv):not(.sel) .p,#cards.foco .aula:not(.iv):not(.sel) .def{color:var(--mut);font-weight:500}
+#cards.foco .aula.sel{background:var(--c)}
+#cards.foco .aula.sel .p,#cards.foco .aula.sel .def,#cards.foco .aula.sel .n,#cards.foco .aula.sel .n small{color:#fff;font-weight:800}
+/* destaque na grade geral: mesma lógica (demais em hachura, escolhido em cor sólida) */
+table.foco td.on:not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--bg)) 0 6px,var(--bg) 6px 11px)}
+table.foco td.on:not(.sel) a,table.foco td.on:not(.sel) .def{color:var(--mut);font-weight:500}
+table.foco td.sel{background:var(--c);box-shadow:inset 0 0 0 2px var(--bg)}
+table.foco td.sel a,table.foco td.sel .def{color:#fff;font-weight:800}
+/* destaque de professor: demais aulas em hachura, professor escolhido em cor sólida */
+.sem.foco .c.on:not(.sel){background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--bg)) 0 6px,var(--bg) 6px 11px);color:var(--mut);border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--bg));font-weight:600}
+.sem.foco .c.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c)}
+.tag b{font-variant-numeric:tabular-nums}
+.calinfo{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin:4px 0 16px;font-size:15px}
+.calinfo b{font-stretch:112%}
+.calinfo .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.calinfo ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 18px}
+.calinfo li{font-size:14px;color:var(--mut)}
+.calinfo li b{color:var(--ink);font-variant-numeric:tabular-nums;font-stretch:100%}
+.mnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:4px 0 10px}
+.mtit b{display:block;font-size:clamp(22px,3vw,30px);font-stretch:112%;font-weight:800;line-height:1.05}
+.mtit span{font-size:14px;color:var(--mut)}
+.mes{border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mgrid .h{font-size:12px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.dd{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-height:76px;padding:6px;border-radius:8px;cursor:pointer;background:var(--soft);color:var(--mut);font-variant-numeric:tabular-nums}
+.dd:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.dd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:600;line-height:1}
+.dd .lb{font-size:12px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dd .lb.curto{display:none}
+.dd.fds{background:transparent;border:1px dashed var(--line)}
+/* atividade na escola (aula, trabalho coletivo, avaliação...): número em círculo cheio */
+.dd.at{background:var(--bg);border:1.5px solid var(--line);color:var(--ink)}
+.dd.at .n{background:var(--ink);color:var(--bg);font-weight:800}
+/* dia com evento: célula na cor do evento */
+.dd.ev{background:var(--c);color:var(--t);border-color:transparent}
+.dd.ev.at .n{background:var(--t);color:var(--c)}
+.dd.ev:not(.at) .n{border:1.5px solid var(--t);opacity:.9}
+.dd.hoje{box-shadow:inset 0 0 0 3px var(--red)}
+.dd.hoje .n::after{content:"hoje";font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-left:4px;color:var(--red)}
+.dd.hoje .n{width:auto;padding:0 8px 0 6px;border-radius:14px}
+.dd.sel{outline:3px solid var(--ink);outline-offset:1px}
+.mlet{font-size:13px;color:var(--mut);margin:8px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+.mlet b{color:var(--ink)}
+@media(max-width:600px){.dd .lb.full{display:none}.dd .lb.curto{display:-webkit-box;overflow-wrap:normal;hyphens:manual;font-size:9.5px;letter-spacing:-.01em}.dd{min-height:64px;padding:4px;gap:3px}.dd .n{width:24px;height:24px;font-size:13px}.dd .lb{font-size:10px}.dd.hoje .n::after{content:"";margin:0}.dd.hoje .n{width:24px;padding:0;border-radius:50%}.mgrid{gap:3px}.mnav{grid-template-columns:auto minmax(0,1fr) auto}.mnav #calHoje{grid-column:1/-1}}
+.calbaixo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:18px}
+.calbaixo h3{font-size:17px;font-weight:800;font-stretch:112%;margin:0 0 6px}
+.leg,.feri{list-style:none;margin:0;padding:0;font-size:14px}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-2px;border:1px solid var(--line)}
+.leg small,.feri small{color:var(--mut)}
+.leg .u{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;margin-right:7px;vertical-align:-5px}
+.feri li{padding:3px 0;border-bottom:1px solid var(--line)}
+.feri b{font-variant-numeric:tabular-nums;margin-right:6px}
+@media(max-width:760px){.calbaixo{grid-template-columns:minmax(0,1fr)}}
+.fonte{font-size:13px;color:var(--mut);padding-block:12px 30px;border-top:1px solid var(--line);margin-top:24px}
+.fonte ul{margin:4px 0 0;padding-left:18px}
+@media(max-width:760px){.pessoa{grid-template-columns:minmax(0,1fr)}.lista{max-height:240px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px}.turnos button{min-width:0;flex:1;padding:0 10px}.sem{grid-template-columns:40px repeat(5,minmax(0,1fr));gap:3px}.sem .r small{display:none}.sem .c{font-size:12px;padding:2px;min-height:42px}.sem .c.on{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="org" id="org"></p>
+    <h1 id="tit">Horário escolar</h1>
+    <nav class="tabs" aria-label="Visões">
+      <a href="#dia" data-v="dia">Dia</a>
+      <a href="#grade" data-v="grade">Grade geral</a>
+      <a href="#turma" data-v="turma">Por turma</a>
+      <a href="#professor" data-v="professor">Por professor</a>
+      <a href="#calendario" data-v="calendario">Calendário</a>
+      <a href="#avisos" data-v="avisos">Avisos</a>
+    </nav>
+    <p class="aviso" id="aviso" hidden></p>
+    <div class="faixa" id="faixa" hidden></div>
+  </header>
+
+  <div class="agora" id="agora"></div>
+  <div class="turnos" id="turnos" role="group" aria-label="Turno"></div>
+  <p class="aviso neutro" id="parc" hidden></p>
+
+  <section id="v-dia" hidden>
+    <div class="semnav">
+      <button class="icon" id="dPrev" aria-label="Semana anterior">&#8249;</button>
+      <div class="dias" id="dDias" role="group" aria-label="Dia da semana"></div>
+      <button class="icon" id="dNext" aria-label="Próxima semana">&#8250;</button>
+      <button id="dHoje">Hoje</button>
+    </div>
+    <div class="aviso neutro semaula" id="dSemAula" hidden></div>
+    <div class="hero"><div><div class="big" id="dBig"></div></div><div class="when" id="dWhen"></div></div>
+    <p class="mini">Toque num nome para destacar as aulas dele no dia. Toque de novo para desmarcar.</p>
+    <div class="tags" id="dTags"></div>
+    <div id="cards"></div>
+  </section>
+
+  <section id="v-grade" hidden>
+    <div class="hero" style="padding-top:20px">
+      <div class="when"><b id="gTit">Semana completa</b>Mesma disposição da planilha: aulas nas linhas, turmas nas colunas.</div>
+
+    </div>
+    <p class="mini">Toque num nome para destacar as aulas dele na grade. Toque de novo para desmarcar.</p>
+    <div class="tags" id="gTags"></div>
+    <div id="gBox"></div>
+  </section>
+
+  <section id="v-turma" hidden>
+    <div class="hero" style="padding-top:20px">
+      <div><div class="big" id="tBig" style="--c:var(--ink)"></div><div class="when" id="tSub"></div></div>
+      <div class="ctl"><label for="tSel">Turma</label><select id="tSel"></select></div>
+    </div>
+    <div id="tBox"></div>
+  </section>
+
+  <section id="v-calendario" hidden>
+    <div class="hero" style="padding-top:20px">
+      <div class="when"><b id="calTit">Calendário escolar</b><span id="calFonte"></span></div>
+      <div class="turnos" id="calAnos" role="group" aria-label="Ano" style="margin-top:0"></div>
+    </div>
+    <div class="stats" id="calStats"></div>
+    <div class="calinfo" id="calInfo"></div>
+    <div class="mnav">
+      <button class="icon" id="calPrev" aria-label="Mês anterior">&#8249;</button>
+      <div class="mtit"><b id="calMesTit"></b><span id="calMesSub"></span></div>
+      <button class="icon" id="calNext" aria-label="Próximo mês">&#8250;</button>
+      <button id="calHoje">Hoje</button>
+    </div>
+    <div class="mes" id="calMes"></div>
+    <div class="calbaixo">
+      <div><h3>Legenda</h3><ul class="leg" id="calLeg"></ul></div>
+      <div><h3>Feriados</h3><ul class="feri" id="calFer"></ul></div>
+    </div>
+  </section>
+
+  <section id="v-avisos" hidden>
+    <div class="vazio" style="margin-top:24px"><b>Avisos</b><br>Em breve: comunicados e lembretes da escola aparecerão aqui.</div>
+  </section>
+
+  <section id="v-professor" hidden>
+    <div class="pessoa">
+      <div class="pick">
+        <label for="busca">Buscar professor (todos os turnos)</label>
+        <input id="busca" type="search" placeholder="Digite um nome" autocomplete="off">
+        <ul class="lista" id="lista"></ul>
+      </div>
+      <div class="who" id="who"></div>
+    </div>
+  </section>
+
+  <div class="fonte" id="fonte"></div>
+</div>
+
+<script src="dados.js"></script>
+<script src="calendario.js"></script>
+<script>
+{
+const H = window.HORARIO || {turnos: {}};
+const DK = ["seg","ter","qua","qui","sex"];
+const DN = {seg:"Segunda-feira",ter:"Terça-feira",qua:"Quarta-feira",qui:"Quinta-feira",sex:"Sexta-feira"};
+const DC = {seg:"SEG",ter:"TER",qua:"QUA",qui:"QUI",sex:"SEX"};
+const VAGO = "DÉFICIT", NADA = new Set(["", "-", "—", "–"]);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nome = s => s.length <= 2 ? s : s.toLowerCase().replace(/(^|[\s\-…])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const semAc = s => s.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+const cor = d => `var(--${d})`;
+const pad = s => s.replace(/^(\d):/, "0$1:");
+const toMin = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+const fmtH = m => { const h = Math.floor(m / 60), r = m % 60; return r ? `${h}h${String(r).padStart(2, "0")}` : `${h}h`; };
+const erros = [];
+
+/* ---------- leitura dos dados ---------- */
+const T = {};
+for (const [tk, t] of Object.entries(H.turnos || {})) {
+  const aulas = [], ivs = [];
+  for (const x of (t.horarios || "").split(",").map(s => s.trim()).filter(Boolean)) {
+    const m = x.replace(/[\[\]]/g, "").match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+    if (!m) { erros.push(`${t.nome || tk}: horário "${x}" não reconhecido.`); continue; }
+    const o = {ini: pad(m[1]), fim: pad(m[2]), i0: toMin(m[1]), i1: toMin(m[2])};
+    if (/^\[/.test(x)) { o.apos = aulas.length; ivs.push(o); } else aulas.push(o);
+  }
+  const turmas = t.turmas || [];
+  const G = {}, DS = {};
+  let maxL = 0;
+  for (const d of DK) {
+    const linhas = (t.dias?.[d] || "").trim().split("\n").map(l => l.trim()).filter(Boolean);
+    maxL = Math.max(maxL, linhas.length);
+    DS[d] = [];
+    G[d] = linhas.map((l, i) => {
+      const v = l.split(",").map(s => s.trim());
+      if (v.length !== turmas.length) erros.push(`${t.nome}, ${DN[d].toLowerCase()}, ${i + 1}ª aula: ${v.length} nomes para ${turmas.length} turmas.`);
+      DS[d][i] = v.map(c => (c.split("/")[1] || "").trim());
+      return v.map(c => { const p = c.split("/")[0].trim().toUpperCase(); return NADA.has(p) ? "" : p; });
+    });
+    if (linhas.length && aulas.length && linhas.length !== aulas.length) erros.push(`${t.nome}, ${DN[d].toLowerCase()}: ${linhas.length} aulas cadastradas para ${aulas.length} horários.`);
+  }
+  const NA = aulas.length || maxL;
+  T[tk] = {tk, nome: t.nome || tk, aulas, ivs, turmas, G, DS, NA, nota: t.nota || "", parcial: t.parcial || "",
+    temGrade: turmas.length > 0 && maxL > 0, temHora: aulas.length > 0 && (maxL === 0 || aulas.length >= maxL)};
+}
+const ORD = {matutino: 1, vespertino: 2, noturno: 3};
+const TK = Object.keys(T).sort((a, b) => (ORD[a] || 9) - (ORD[b] || 9) || (T[a].aulas[0]?.i0 ?? 9e9) - (T[b].aulas[0]?.i0 ?? 9e9));
+const TKg = TK.filter(k => T[k].temGrade);
+const hIni = (tk, a) => T[tk].temHora ? T[tk].aulas[a].ini : "";
+const durA = (tk, a) => T[tk].temHora ? T[tk].aulas[a].i1 - T[tk].aulas[a].i0 : 0;
+
+/* índice por professor, em todos os turnos */
+const P = {};
+for (const tk of TKg) for (const d of DK) (T[tk].G[d] || []).forEach((row, a) => row.forEach((p, t) => {
+  if (p && p !== VAGO) (P[p] ||= []).push({tk, d, a, t});
+}));
+const semRet = s => s.replace(/…/g, "");
+const profs = Object.keys(P).sort((a, b) => semRet(a).localeCompare(semRet(b), "pt-BR"));
+/* conflitos: o mesmo professor em dois lugares ao mesmo tempo (inclusive entre turnos) */
+for (const p of profs) for (const d of DK) {
+  const L = P[p].filter(x => x.d === d);
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const x = L[i], y = L[j];
+    const mesmo = x.tk === y.tk && x.a === y.a;
+    const sobre = T[x.tk].temHora && T[y.tk].temHora && x.tk !== y.tk &&
+      T[x.tk].aulas[x.a].i0 < T[y.tk].aulas[y.a].i1 && T[y.tk].aulas[y.a].i0 < T[x.tk].aulas[x.a].i1;
+    if (mesmo || sobre) erros.push(`Conflito: ${nome(p)} em ${T[x.tk].turmas[x.t]} (${T[x.tk].nome}) e ${T[y.tk].turmas[y.t]} (${T[y.tk].nome}), ${DN[d].toLowerCase()}, ${x.a + 1}ª aula.`);
+  }
+}
+const deficits = [];
+for (const tk of TKg) for (const d of DK) (T[tk].G[d] || []).forEach((row, a) => row.forEach((p, t) => { if (p === VAGO) deficits.push({tk, d, a, t}); }));
+
+/* ---------- relógio (horário de Brasília = Goiás) ---------- */
+function agoraBR() {
+  const f = new Intl.DateTimeFormat("en-US", {timeZone: H.fuso || "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date());
+  const g = k => f.find(x => x.type === k).value;
+  const map = {Mon:"seg",Tue:"ter",Wed:"qua",Thu:"qui",Fri:"sex"};
+  return {d: map[g("weekday")] || null, wd: {Sat: "Sábado", Sun: "Domingo"}[g("weekday")] || "", m: Number(g("hour")) * 60 + Number(g("minute")), hhmm: `${g("hour")}:${g("minute")}`, iso: `${g("year")}-${g("month")}-${g("day")}`};
+}
+/* ---------- calendário escolar: dados e regra de dia letivo ---------- */
+const CATS = window.CAT_CALENDARIO || {};
+const CALS = {};
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const SEMd = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const KEYd = [null, "seg", "ter", "qua", "qui", "sex", null];
+const p2 = n => String(n).padStart(2, "0");
+const isoD = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const dataD = s => new Date(s + "T12:00:00");
+const somaDias = (s, k) => { const d = dataD(s); d.setDate(d.getDate() + k); return isoD(d); };
+const ddmm = s => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+for (const [ano, c] of Object.entries(window.CALENDARIOS || {})) {
+  const ev = {};
+  for (const l of (c.eventos || "").split("\n")) {
+    if (!l.trim()) continue;
+    const [r, cat, nm] = l.split("|").map(s => s.trim());
+    if (!CATS[cat]) { erros.push(`Calendário ${ano}: categoria "${cat}" desconhecida.`); continue; }
+    const [a, b] = r.split("..");
+    for (let s = `${ano}-${a}`; s <= `${ano}-${b || a}`; s = somaDias(s, 1)) ev[s] = {cat, nome: nm || ""};
+  }
+  const lista = x => new Set((x || "").split(",").map(s => s.trim()).filter(Boolean).map(s => `${ano}-${s}`));
+  CALS[ano] = {...c, ev, sem: lista(c.semAula), sab: lista(c.sabadosLetivos)};
+}
+const evento = s => CALS[s.slice(0, 4)]?.ev[s] || null;
+function letivo(s) {
+  const c = CALS[s.slice(0, 4)], wd = dataD(s).getDay();
+  if (!c) return wd >= 1 && wd <= 5;
+  if (s < c.inicio || s > c.fim) return false;
+  if (c.sab.has(s)) return true;
+  if (wd === 0 || wd === 6) return false;
+  const e = c.ev[s];
+  if (e && CATS[e.cat].letivo === false) return false;
+  return !c.sem.has(s);
+}
+/* dia com aula para os alunos: letivo e sem evento do tipo "sem aula" (trabalho coletivo etc.) */
+const diaComAula = s => letivo(s) && !(evento(s) && CATS[evento(s).cat].aula === false);
+const nomeEv = e => !e ? "" : !e.nome ? CATS[e.cat].nome : (e.cat === "feriado" || CATS[e.cat].municipal) ? `${CATS[e.cat].nome} – ${e.nome}` : e.nome;
+
+/* situação agora: em aula, intervalo, entre aulas, ou fora de turno */
+function situacao() {
+  const n = agoraBR();
+  const ok = k => T[k].temHora && T[k].temGrade;
+  const temAula = (k, d) => (T[k].G[d] || []).some(r => r.some(Boolean));
+  const hojeLet = !!n.d && diaComAula(n.iso);
+  if (hojeLet) for (const tk of TK) {
+    const t = T[tk]; if (!t.temHora) continue;
+    if (n.m < t.aulas[0].i0 || n.m >= t.aulas[t.aulas.length - 1].i1) continue;
+    const a = t.aulas.findIndex(x => n.m >= x.i0 && n.m < x.i1);
+    if (a >= 0) return {n, tipo: "aula", tk, a};
+    const iv = t.ivs.find(x => n.m >= x.i0 && n.m < x.i1);
+    const prox = t.aulas.findIndex(x => x.i0 > n.m);
+    return {n, tipo: iv ? "int" : "entre", tk, iv, prox};
+  }
+  const ord = k => ORD[k] || 9;
+  if (hojeLet) {
+    const nx = TK.find(k => ok(k) && temAula(k, n.d) && T[k].aulas[0].i0 > n.m);
+    /* turno com grade mas sem horários, entre o último turno encerrado e o próximo com horário */
+    const fim = Math.max(0, ...TK.filter(k => T[k].temHora && T[k].aulas[T[k].aulas.length - 1].i1 <= n.m).map(ord));
+    const semH = TK.find(k => T[k].temGrade && !T[k].temHora && ord(k) > fim && (!nx || ord(k) < ord(nx)));
+    if (semH) return {n, tipo: "semhora", tk: semH, nx: nx || null};
+    if (nx) return {n, tipo: "prox", tk: nx, d: n.d, iso: n.iso, hoje: true, dias: 0};
+  }
+  /* próximo dia letivo, pelo calendário escolar (feriados, recessos e férias não contam) */
+  const motivo = !hojeLet && n.d ? (evento(n.iso) || {cat: null}) : null;
+  for (let k = 1; k <= 200; k++) {
+    const s = somaDias(n.iso, k), d = KEYd[dataD(s).getDay()];
+    if (Object.keys(CALS).length && !CALS[s.slice(0, 4)]) return {n, tipo: "semcal", ano: s.slice(0, 4), motivo};
+    if (!d || !diaComAula(s)) continue;
+    const tk = TK.find(x => ok(x) && temAula(x, d));
+    if (tk) return {n, tipo: "prox", tk, d, iso: s, hoje: false, dias: k, motivo};
+  }
+  return {n, tipo: "nada"};
+}
+
+const pLink = (p, hl) => p === VAGO
+  ? `<span class="def" title="Professor a definir">A definir</span>`
+  : `<a class="p${hl ? " hl" : ""}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}</a>`;
+const ds = (tk, d, a, i) => ((T[tk].DS[d] || [])[a] || [])[i] || "";
+const dTag = s => s ? ` <small class="disc">${esc(s)}</small>` : "";
+const series = tk => { const s = {}; T[tk].turmas.forEach((t, i) => { const k = (t.match(/^\d+/) || ["?"])[0]; (s[k] ||= []).push(i); }); return s; };
+const vazio = tk => `<div class="vazio">A grade do turno <b>${esc(T[tk].nome.toLowerCase())}</b> ainda não foi cadastrada.${T[tk].temHora ? ` Horários já cadastrados: ${T[tk].aulas[0].ini} às ${T[tk].aulas[T[tk].aulas.length - 1].fim}.` : ""}</div>`;
+
+/* ---------- visão Calendário ---------- */
+let calAno = null, calMes = null, calSel = null;
+const corTxt = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#111" : "#fff"; };
+/* atividade na escola: dia útil dentro do ano letivo que não é feriado, recesso nem férias (inclui trabalho coletivo, avaliações etc.) */
+function atividade(s) {
+  const c = CALS[s.slice(0, 4)], wd = dataD(s).getDay();
+  if (!c || s < c.inicio || s > c.fim) return false;
+  if (c.sab.has(s)) return true;
+  if (wd === 0 || wd === 6) return false;
+  const e = c.ev[s];
+  return !(e && CATS[e.cat].letivo === false);
+}
+const rotulo = e => e.nome && (e.cat === "feriado" || CATS[e.cat].municipal) ? e.nome : CATS[e.cat].nome;
+const rotuloCurto = e => CATS[e.cat].curto || CATS[e.cat].nome;
+function renderCalendario() {
+  const anos = Object.keys(CALS).sort();
+  if (!anos.length) { $("calMes").innerHTML = `<div class="vazio">Nenhum calendário cadastrado.</div>`; return; }
+  const hoje = agoraBR().iso;
+  if (!CALS[calAno]) { calAno = CALS[hoje.slice(0, 4)] ? hoje.slice(0, 4) : anos[anos.length - 1]; calMes = null; }
+  if (calMes === null) calMes = hoje.startsWith(calAno) ? +hoje.slice(5, 7) - 1 : 0;
+  const c = CALS[calAno], y = +calAno, m = calMes;
+  $("calTit").textContent = `Calendário escolar ${calAno}`;
+  $("calFonte").textContent = c.fonte ? `Fonte: ${c.fonte}.` : "";
+  $("calAnos").innerHTML = anos.map(a => `<button data-ano="${a}" aria-pressed="${a === calAno}">${a}</button>`).join("");
+  /* dias letivos por mês e totais */
+  const porMes = [], porMesEst = [];
+  MESES.forEach((_, k) => { let n = 0, ne = 0; const nd = new Date(y, k + 1, 0).getDate(); for (let d = 1; d <= nd; d++) { const s = `${calAno}-${p2(k + 1)}-${p2(d)}`; if (letivo(s)) { n++; ne++; } else if (c.ev[s] && CATS[c.ev[s].cat].municipal && dataD(s).getDay() % 6) ne++; } porMes.push(n); porMesEst.push(ne); });
+  const soma = (a, i, j) => a.slice(i, j).reduce((x, b) => x + b, 0);
+  const s1 = soma(porMes, 0, 6), s2 = soma(porMes, 6, 12), e1 = soma(porMesEst, 0, 6), e2 = soma(porMesEst, 6, 12);
+  const of = c.oficial || {};
+  const confere = of.total ? e1 === of.semestre1 && e2 === of.semestre2 && (!of.meses || of.meses.every((v, i) => v === porMesEst[i])) : null;
+  const nMun = e1 + e2 - s1 - s2;
+  $("calStats").innerHTML = `<div><b>${s1}</b>dias letivos no 1º semestre</div><div><b>${s2}</b>no 2º semestre</div><div><b>${s1 + s2}</b>no ano</div>` +
+    (confere === null ? "" : `<div style="align-self:end;max-width:360px">${confere ? `Confere com o calendário estadual (${of.total} dias${nMun ? `, menos ${nMun} feriado${nMun > 1 ? "s" : ""} municipal${nMun > 1 ? "is" : ""} de Aparecida de Goiânia` : ""}).` : `<span class="def">Não confere com os totais oficiais (${of.semestre1} + ${of.semestre2} = ${of.total}).</span>`}</div>`);
+  /* dia selecionado (ou hoje) e próximos eventos */
+  const sel = calSel && calSel.startsWith(calAno) ? calSel : (hoje.startsWith(calAno) ? hoje : null);
+  let info = "";
+  if (sel) {
+    const e = evento(sel), wd = dataD(sel).getDay(), L = letivo(sel), A = atividade(sel);
+    const st2 = L ? "dia letivo" : A ? "atividade na escola, sem aula" : "sem atividade na escola";
+    info += `<div>${e ? `<span class="sw" style="background:${CATS[e.cat].cor}"></span>` : ""}<b>${SEMd[wd][0].toUpperCase() + SEMd[wd].slice(1)}, ${ddmm(sel)}/${calAno}${sel === hoje ? " (hoje)" : ""}</b> · ${e ? esc(nomeEv(e)) + " · " : ""}${st2}</div>`;
+  }
+  const desde = hoje.startsWith(calAno) ? hoje : `${calAno}-01-01`;
+  const prox = [];
+  for (const s of Object.keys(c.ev).sort()) {
+    if (s < desde) continue;
+    const e = c.ev[s], ult = prox[prox.length - 1];
+    if (ult && ult.cat === e.cat && ult.nome === e.nome && somaDias(ult.fim, 1) === s) { ult.fim = s; continue; }
+    if (prox.length >= 8) break;
+    prox.push({ini: s, fim: s, cat: e.cat, nome: e.nome});
+  }
+  if (prox.length) info += `<ul>${prox.map(x => `<li><span class="sw" style="background:${CATS[x.cat].cor}"></span><b>${ddmm(x.ini)}${x.fim !== x.ini ? `–${ddmm(x.fim)}` : ""}</b> ${esc(nomeEv(x))}</li>`).join("")}</ul>`;
+  $("calInfo").innerHTML = `<div style="color:var(--mut);font-size:13px;margin-bottom:2px">Toque num dia para ver o que acontece. ${hoje.startsWith(calAno) ? "Próximos eventos:" : "Eventos do início do ano:"}</div>` + info;
+  /* mês em exibição */
+  $("calMesTit").textContent = `${MESES[m][0].toUpperCase() + MESES[m].slice(1)} de ${calAno}`;
+  $("calMesSub").textContent = `${porMes[m]} dia${porMes[m] === 1 ? "" : "s"} letivo${porMes[m] === 1 ? "" : "s"}`;
+  $("calPrev").disabled = m === 0 && !CALS[String(y - 1)];
+  $("calNext").disabled = m === 11 && !CALS[String(y + 1)];
+  const nd = new Date(y, m + 1, 0).getDate(), w0 = new Date(y, m, 1).getDay();
+  let g = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(x => `<span class="h">${x}</span>`).join("") + "<span></span>".repeat(w0);
+  const usados = {};
+  let nAt = 0;
+  for (let d = 1; d <= nd; d++) {
+    const s = `${calAno}-${p2(m + 1)}-${p2(d)}`, e = c.ev[s], wd = (w0 + d - 1) % 7, L = letivo(s), A = atividade(s);
+    if (e) usados[e.cat] = (usados[e.cat] || 0) + 1;
+    if (A) nAt++;
+    const cls = ["dd", A ? "at" : "", wd === 0 || wd === 6 ? "fds" : "", e ? "ev" : "", s === hoje ? "hoje" : "", s === sel ? "sel" : ""].filter(Boolean).join(" ");
+    const tip = `${d}/${m + 1}: ${e ? nomeEv(e) + "; " : ""}${L ? "dia letivo" : A ? "atividade na escola" : "sem atividade"}`;
+    g += `<button class="${cls}" data-iso="${s}"${e ? ` style="--c:${CATS[e.cat].cor};--t:${corTxt(CATS[e.cat].cor)}"` : ""} title="${esc(tip)}" aria-label="${esc(tip)}"><span class="n">${d}</span>${e ? `<span class="lb full">${esc(rotulo(e))}</span><span class="lb curto">${esc(rotuloCurto(e))}</span>` : ""}</button>`;
+  }
+  $("calMes").innerHTML = `<div class="mgrid">${g}</div><p class="mlet"><span><b>${porMes[m]}</b> dias letivos</span><span><b>${nAt}</b> dias com atividade na escola</span></p>`;
+  /* legenda do mês e feriados do ano */
+  $("calLeg").innerHTML = `<li><span class="u">12</span>Dia com atividade na escola (aula, trabalho coletivo, avaliação...)</li>` + Object.keys(CATS).filter(k => usados[k])
+    .map(k => `<li><i style="background:${CATS[k].cor}"></i>${esc(CATS[k].nome)} <small>(${usados[k]} dia${usados[k] > 1 ? "s" : ""} neste mês)</small>${CATS[k].nota ? `<br><small>${esc(CATS[k].nota)}</small>` : ""}</li>`).join("");
+  $("calFer").innerHTML = Object.keys(c.ev).sort().filter(s => c.ev[s].cat === "feriado" || CATS[c.ev[s].cat].municipal)
+    .map(s => `<li><b>${ddmm(s)}</b>${esc(c.ev[s].nome || "Feriado")} <small>${SEMd[dataD(s).getDay()]}${CATS[c.ev[s].cat].municipal ? " · municipal" : ""}</small></li>`).join("");
+}
+function mudaMes(k) {
+  let y = +calAno, m = calMes + k;
+  if (m < 0) { if (!CALS[String(y - 1)]) return; y--; m = 11; }
+  if (m > 11) { if (!CALS[String(y + 1)]) return; y++; m = 0; }
+  calAno = String(y); calMes = m; renderCalendario();
+}
+$("calPrev").addEventListener("click", () => mudaMes(-1));
+$("calNext").addEventListener("click", () => mudaMes(1));
+$("calHoje").addEventListener("click", () => { const h = agoraBR().iso; if (CALS[h.slice(0, 4)]) { calAno = h.slice(0, 4); calMes = +h.slice(5, 7) - 1; calSel = null; renderCalendario(); } });
+$("calAnos").addEventListener("click", e => { const b = e.target.closest("button[data-ano]"); if (b) { calAno = b.dataset.ano; calMes = null; calSel = null; renderCalendario(); } });
+$("calMes").addEventListener("click", e => { const b = e.target.closest("button[data-iso]"); if (b) { calSel = calSel === b.dataset.iso ? null : b.dataset.iso; renderCalendario(); } });
+addEventListener("keydown", e => { if ($("v-calendario").hidden || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowLeft") mudaMes(-1); if (e.key === "ArrowRight") mudaMes(1); });
+
+/* ---------- estado ---------- */
+const st = {v: "dia", tk: null, dia: null, sem: null, turma: {}, prof: null};
+try { st.prof = localStorage.getItem("horario.prof"); } catch (e) {}
+if (!P[st.prof]) st.prof = null;
+function turnoPadrao() {
+  const s = situacao();
+  if (s.tk && T[s.tk].temGrade) return s.tk;
+  return TKg[0] || TK[0];
+}
+
+/* ---------- painel "Aula agora" / "Próximo turno" ---------- */
+/* linhas do painel: uma por turma, com professor e disciplina da aula "a" (ou a 1ª aula da turma no dia, se a = null) */
+function linhas(tk, d, a) {
+  const t = T[tk], G = t.G[d] || [];
+  const out = [];
+  t.turmas.forEach((tu, i) => {
+    let k = a;
+    if (k === null) { k = G.findIndex(r => r[i]); if (k < 0) return; }
+    const p = (G[k] || [])[i];
+    const sfx = a === null && k > 0 ? ` <small class="disc">(${k + 1}ª)</small>` : "";
+    out.push(`<div class="row"><b>${esc(tu)}</b><span>${p ? pLink(p) + dTag(ds(tk, d, k, i)) + sfx : '<span class="when">—</span>'}</span></div>`);
+  });
+  return `<div class="rows">${out.join("")}</div>`;
+}
+function renderAgora() {
+  const s = situacao(), n = s.n, box = $("agora");
+  const agora = `${n.d ? DN[n.d] : n.wd}, ${n.hhmm}`;
+  box.classList.toggle("emcurso", s.tipo === "aula");
+  if (s.tipo === "aula") {
+    const t = T[s.tk], ah = t.aulas[s.a];
+    box.innerHTML = `<h2><span class="pulse" aria-hidden="true"></span>Aula agora <small>${s.a + 1}ª aula do ${t.nome.toLowerCase()} · ${ah.ini}–${ah.fim} · ${agora}</small></h2>` +
+      (t.temGrade ? linhas(s.tk, n.d, s.a) : `<p>A grade deste turno ainda não foi cadastrada.</p>`);
+    return;
+  }
+  if (s.tipo === "int" || s.tipo === "entre") {
+    const t = T[s.tk], px = s.prox;
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>${s.tipo === "int" ? "Intervalo" : "Entre aulas"} <small>${t.nome} · ${s.iv ? `${s.iv.ini}–${s.iv.fim} · ` : ""}${agora}</small></h2>` +
+      (px >= 0 ? `<p>Próxima: <b>${px + 1}ª aula</b>, às ${t.aulas[px].ini}.</p>` + linhas(s.tk, n.d, px) : "");
+    return;
+  }
+  if (s.tipo === "semhora") {
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>Turno ${T[s.tk].nome.toLowerCase()} <small>${agora}</small></h2><p>Os horários das aulas deste turno ainda não foram cadastrados; por isso a página não consegue dizer se há aula agora, nem qual.${s.nx ? ` Próximo turno com horário: ${T[s.nx].nome.toLowerCase()}, às ${T[s.nx].aulas[0].ini}.` : ""}</p>`;
+    return;
+  }
+  if (s.tipo === "prox") {
+    const t = T[s.tk];
+    const dn = DN[s.d].toLowerCase();
+    const quando = s.hoje ? "hoje" : s.dias === 1 ? `amanhã (${dn})` : s.dias < 7 ? dn : `${dn}, ${ddmm(s.iso)}`;
+    const mot = s.motivo ? `<p><b>Hoje não há aula</b>${s.motivo.cat ? `: ${esc(nomeEv(s.motivo))}` : " (fora do ano letivo)"}.</p>` : "";
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>Próximo turno <small>${t.nome} · ${quando}, às ${t.aulas[0].ini} · ${agora}</small></h2>
+      ${mot}<p>Primeira aula de cada turma:</p>` + linhas(s.tk, s.d, null);
+    return;
+  }
+  if (s.tipo === "semcal") {
+    const m = s.motivo && s.motivo.cat ? `Hoje não há aula: ${esc(nomeEv(s.motivo))}. ` : "";
+    box.innerHTML = `<h2><span class="dot" aria-hidden="true"></span>Próximo turno <small>${agora}</small></h2><p>${m}O ano letivo terminou e o calendário escolar de ${s.ano} ainda não foi cadastrado; por isso a página não consegue dizer quando as aulas voltam.</p>`;
+    return;
+  }
+  box.innerHTML = `<h2>Aula agora <small>${agora}</small></h2><p>Não há aulas cadastradas.</p>`;
+}
+
+/* ---------- seletor de turno ---------- */
+function renderTurnos() {
+  const box = $("turnos");
+  box.hidden = ["professor", "calendario", "avisos"].includes(st.v);
+  box.innerHTML = TK.map(k => {
+    const t = T[k], faixa = t.temHora ? `${t.aulas[0].ini}–${t.aulas[t.aulas.length - 1].fim}` : "sem horário";
+    return `<button data-tk="${k}" aria-pressed="${k === st.tk}">${esc(t.nome)}<small>${t.temGrade ? faixa : "a cadastrar"}</small></button>`;
+  }).join("");
+}
+$("turnos").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tk]"); if (!b) return;
+  location.hash = st.v === "turma" ? `turma/${b.dataset.tk}` : `${st.v}/${b.dataset.tk}`;
+});
+
+/* ---------- visão Dia ---------- */
+let dHl = "";
+/* segunda-feira da semana que contém a data s */
+const segunda = s => { const wd = dataD(s).getDay(); return somaDias(s, wd === 0 ? 1 : 1 - wd); };
+let dVerMesmo = false;
+function renderDia() {
+  const tk = st.tk, t = T[tk], ag = agoraBR(), hoje = ag.d, hojeIso = ag.iso;
+  if (!st.sem) st.sem = segunda(hojeIso);
+  if (!st.dia) st.dia = hoje || "seg";
+  const d = st.dia, iso = somaDias(st.sem, DK.indexOf(d));
+  const temCal = !!CALS[iso.slice(0, 4)];
+  $("dDias").innerHTML = DK.map((x, i) => {
+    const s = somaDias(st.sem, i), off = temCal && !diaComAula(s);
+    return `<button style="--c:${cor(x)}" class="${off ? "off" : ""}" aria-pressed="${x === d}" data-d="${x}" title="${off ? "Sem aula" : ""}">${DC[x]}${s === hojeIso ? '<span class="hj">hoje</span>' : `<span class="dt">${ddmm(s)}</span>`}</button>`;
+  }).join("");
+  $("v-dia").style.setProperty("--c", cor(d));
+  $("dBig").textContent = DN[d].split("-")[0];
+  $("dWhen").innerHTML = `<b>${iso === hojeIso ? "Hoje, " : ""}${ddmm(iso)}/${iso.slice(0, 4)}</b>Turno ${esc(t.nome.toLowerCase())}${t.temGrade ? ` · ${t.NA} aulas · ${t.turmas.length} turmas` : " · grade a cadastrar"}`;
+  /* dia sem aula pelo calendário escolar */
+  const semAula = temCal && !diaComAula(iso);
+  const box = $("dSemAula");
+  if (semAula) {
+    const e = evento(iso);
+    const motivo = e ? esc(nomeEv(e)) : (iso < CALS[iso.slice(0, 4)].inicio || iso > CALS[iso.slice(0, 4)].fim ? "fora do ano letivo" : "dia não letivo");
+    box.innerHTML = `<b>Sem aula ${iso === hojeIso ? "hoje" : `em ${ddmm(iso)}`}:</b> ${motivo}. ${dVerMesmo ? "" : `<button id="dVer">Ver a grade de ${DN[d].split("-")[0].toLowerCase()} mesmo assim</button>`}`;
+    box.hidden = false;
+  } else { box.hidden = true; dVerMesmo = false; }
+  $("cards").classList.toggle("off", semAula);
+  if (!t.temGrade) { $("dTags").innerHTML = ""; $("cards").innerHTML = vazio(tk); $("cards").classList.remove("foco"); return; }
+  if (semAula && !dVerMesmo) { $("dTags").innerHTML = ""; $("cards").innerHTML = ""; $("cards").classList.remove("foco"); return; }
+  const s = situacao();
+  const rows = t.G[d] || [];
+  /* lista de professores do dia, com aulas no dia */
+  const cont = {};
+  rows.forEach(r => r.forEach(p => { if (p) cont[p] = (cont[p] || 0) + 1; }));
+  if (dHl && !profs.some(p => p === dHl && P[p].some(x => x.tk === tk)) && dHl !== VAGO) dHl = "";
+  if (dHl && !cont[dHl]) cont[dHl] = 0;
+  $("dTags").innerHTML = Object.keys(cont).filter(p => p !== VAGO).sort((x, y) => x.localeCompare(y, "pt-BR"))
+    .map(p => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${p === dHl}">${esc(nome(p))} <b>${cont[p]}</b></button>`).join("") +
+    (cont[VAGO] !== undefined ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${dHl === VAGO}"><span class="def">A definir</span> <b>${cont[VAGO]}</b></button>` : "");
+  $("cards").classList.toggle("foco", !!dHl);
+  let h = "";
+  for (const [se, idx] of Object.entries(series(tk))) {
+    h += `<p class="serie">${se}ª série</p><div class="grid">`;
+    for (const i of idx) {
+      h += `<div class="card" style="--c:${cor(d)}"><h3><a href="#turma/${tk}/${encodeURIComponent(t.turmas[i])}">${esc(t.turmas[i])}</a></h3>`;
+      for (let a = 0; a < t.NA; a++) {
+        const p = (rows[a] || [])[i] || "";
+        const now = s.tipo === "aula" && s.tk === tk && iso === hojeIso && s.a === a;
+        h += `<div class="aula${now ? " now" : ""}${dHl && p === dHl ? " sel" : ""}"><span class="n">${a + 1}ª${t.temHora ? `<small>${t.aulas[a].ini}</small>` : ""}</span><span>${p ? pLink(p) + dTag(ds(tk, d, a, i)) : '<span class="when">—</span>'}</span></div>`;
+        for (const iv of t.ivs) if (iv.apos === a + 1) h += `<div class="aula iv">Intervalo ${iv.ini}–${iv.fim}</div>`;
+      }
+      h += `</div>`;
+    }
+    h += `</div>`;
+  }
+  $("cards").innerHTML = h;
+}
+$("dTags").addEventListener("click", e => { const b = e.target.closest("button[data-hl]"); if (!b) return; dHl = dHl === b.dataset.hl ? "" : b.dataset.hl; renderDia(); });
+$("dDias").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (b) { st.dia = b.dataset.d; dVerMesmo = false; renderDia(); } });
+$("dPrev").addEventListener("click", () => { st.sem = somaDias(st.sem, -7); dVerMesmo = false; renderDia(); });
+$("dNext").addEventListener("click", () => { st.sem = somaDias(st.sem, 7); dVerMesmo = false; renderDia(); });
+$("dHoje").addEventListener("click", () => { const a = agoraBR(); st.sem = segunda(a.iso); st.dia = a.d || "seg"; dVerMesmo = false; renderDia(); });
+$("dSemAula").addEventListener("click", e => { if (e.target.closest("#dVer")) { dVerMesmo = true; renderDia(); } });
+
+/* ---------- visão Grade ---------- */
+let gHl = "";
+function renderGrade() {
+  const tk = st.tk, t = T[tk];
+  $("gTit").textContent = `Semana completa · ${t.nome.toLowerCase()}`;
+  const ps = profs.filter(p => P[p].some(x => x.tk === tk));
+  if (!ps.includes(gHl) && gHl !== VAGO) gHl = "";
+  const nDef = deficits.filter(x => x.tk === tk).length;
+  $("gTags").innerHTML = ps.map(p => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${p === gHl}">${esc(nome(p))} <b>${P[p].filter(x => x.tk === tk).length}</b></button>`).join("") +
+    (nDef ? `<button class="tag" data-hl="${VAGO}" aria-pressed="${gHl === VAGO}"><span class="def">A definir</span> <b>${nDef}</b></button>` : "");
+  if (!t.temGrade) { $("gBox").innerHTML = vazio(tk); return; }
+  const nc = t.turmas.length + 1;
+  let h = `<div class="scroll"><table><thead><tr><th>Aula</th>${t.turmas.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const d of DK) {
+    h += `<tr class="dia" style="--c:${cor(d)}"><th colspan="${nc}">${DN[d]}</th></tr>`;
+    for (let a = 0; a < t.NA; a++) {
+      const row = (t.G[d] || [])[a] || [];
+      h += `<tr style="--c:${cor(d)}"><th>${a + 1}ª${t.temHora ? ` <small class="when">${t.aulas[a].ini}</small>` : ""}</th>${t.turmas.map((x, i) => row[i] ? `<td class="on${row[i] === gHl ? " sel" : ""}">${pLink(row[i])}${dTag(ds(tk, d, a, i))}</td>` : `<td class="vz">—</td>`).join("")}</tr>`;
+      for (const iv of t.ivs) if (iv.apos === a + 1) h += `<tr class="iv"><th>Int.</th><td colspan="${nc - 1}">Intervalo ${iv.ini}–${iv.fim}</td></tr>`;
+    }
+  }
+  if (gHl) h = h.replace("<table>", '<table class="foco">');
+  $("gBox").innerHTML = h + "</tbody></table></div>";
+}
+$("gTags").addEventListener("click", e => { const b = e.target.closest("button[data-hl]"); if (!b) return; gHl = gHl === b.dataset.hl ? "" : b.dataset.hl; renderGrade(); });
+
+/* grade semanal (dias nas colunas, aulas nas linhas), usada em Turma e Professor */
+function semGrid(tk, cel) {
+  const t = T[tk];
+  let h = `<div class="sem"><div></div>${DK.map(d => `<div class="h" style="--c:${cor(d)}">${DC[d]}</div>`).join("")}`;
+  for (let a = 0; a < t.NA; a++) {
+    h += `<div class="r">${a + 1}ª${t.temHora ? `<small>${t.aulas[a].ini}</small>` : ""}</div>`;
+    for (const d of DK) h += cel(d, a);
+    for (const iv of t.ivs) if (iv.apos === a + 1) h += `<div class="iv">Intervalo ${iv.ini}–${iv.fim}</div>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------- visão Turma ---------- */
+function renderTurma() {
+  const tk = st.tk, t = T[tk];
+  if (!t.temGrade) { $("tBig").textContent = ""; $("tSub").textContent = ""; $("tSel").innerHTML = ""; $("tBox").innerHTML = vazio(tk); return; }
+  if (!t.turmas.includes(st.turma[tk])) st.turma[tk] = t.turmas[0];
+  const tu = st.turma[tk], i = t.turmas.indexOf(tu);
+  $("tSel").innerHTML = t.turmas.map(x => `<option${x === tu ? " selected" : ""}>${esc(x)}</option>`).join("");
+  $("tBig").textContent = tu;
+  $("tSub").innerHTML = `<b style="font-size:18px">Turno ${esc(t.nome.toLowerCase())}</b>`;
+  const cont = {};
+  const hl = st.hlT;
+  const grid = semGrid(tk, (d, a) => {
+    const p = ((t.G[d] || [])[a] || [])[i] || "";
+    if (p) cont[p] = (cont[p] || 0) + 1;
+    if (p === VAGO) return `<div class="c def${hl === p ? " sel" : ""}" title="Professor a definir">A definir</div>`;
+    if (p) return `<a class="c on lk${hl === p ? " sel" : ""}" style="--c:${cor(d)}" href="#professor/${encodeURIComponent(p)}">${esc(nome(p))}${ds(tk, d, a, i) ? `<small>${esc(ds(tk, d, a, i))}</small>` : ""}</a>`;
+    return `<div class="c">—</div>`;
+  });
+  $("tBox").innerHTML = (hl && cont[hl] ? grid.replace('<div class="sem">', '<div class="sem foco">') : grid) +
+    `<p class="mini">Aulas por professor nesta turma, na semana. Toque num nome para destacar as aulas dele na grade:</p><div class="tags">` +
+    Object.entries(cont).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "pt-BR"))
+      .map(([p, n]) => `<button class="tag" data-hl="${esc(p)}" aria-pressed="${hl === p}">${p === VAGO ? '<span class="def">A definir</span>' : esc(nome(p))} <b>${n}</b></button>`).join("") + `</div>`;
+}
+$("tBox").addEventListener("click", e => {
+  const b = e.target.closest("button[data-hl]"); if (!b) return;
+  st.hlT = st.hlT === b.dataset.hl ? null : b.dataset.hl;
+  renderTurma();
+});
+$("tSel").addEventListener("change", () => { location.hash = `turma/${st.tk}/${encodeURIComponent($("tSel").value)}`; });
+
+/* ---------- visão Professor ---------- */
+const abrev = tk => T[tk].nome.slice(0, 3);
+function renderLista() {
+  const q = semAc($("busca").value.trim());
+  $("lista").innerHTML = profs.filter(p => !q || semAc(p).includes(q)).map(p => {
+    const tks = TKg.filter(k => P[p].some(x => x.tk === k)).map(abrev).join(", ");
+    return `<li><button class="${p === st.prof ? "sel" : ""}" data-p="${esc(p)}"><span>${esc(nome(p))}</span><small>${P[p].length} aulas · ${tks}</small></button></li>`;
+  }).join("") || `<li style="padding:10px 14px;color:var(--mut)">Nenhum nome encontrado.</li>`;
+}
+let pHl = null; /* {tk, turma} destacada no horário do professor */
+function renderProf() {
+  renderLista();
+  const box = $("who"), p = st.prof;
+  if (!p) { box.innerHTML = `<p class="mini">Escolha um professor na lista para ver o horário semanal, somando todos os turnos.</p>`; return; }
+  const L = P[p];
+  const tks = TKg.filter(k => L.some(x => x.tk === k));
+  const turmasU = new Set(L.map(x => x.tk + "|" + T[x.tk].turmas[x.t]));
+  const dias = DK.filter(d => L.some(x => x.d === d));
+  const minT = L.reduce((s, x) => s + durA(x.tk, x.a), 0);
+  const horasOk = tks.every(k => T[k].temHora);
+  const jan = (tk, d) => { const as = L.filter(x => x.tk === tk && x.d === d).map(x => x.a); return as.length ? (Math.max(...as) - Math.min(...as) + 1) - as.length : 0; };
+  const janT = tks.reduce((s, k) => s + DK.reduce((s2, d) => s2 + jan(k, d), 0), 0);
+  const dc = {};
+  L.forEach(x => { const s = ds(x.tk, x.d, x.a, x.t); if (s) dc[s] = (dc[s] || 0) + 1; });
+  const dcTxt = Object.entries(dc).sort((x, y) => y[1] - x[1]).map(([s, n]) => `<b>${esc(s)}</b> (${n})`).join(" · ");
+  let h = `<h2>${esc(nome(p))}</h2>${dcTxt ? `<p class="mini" style="margin-top:4px">Disciplinas: ${dcTxt}</p>` : ""}
+    <div class="stats"><div><b>${L.length}</b>aulas na semana</div>${horasOk ? `<div><b>${fmtH(minT)}</b>de aula</div>` : ""}<div><b>${turmasU.size}</b>turmas</div><div><b>${dias.length}</b>dias na escola</div><div><b>${janT}</b>janelas</div></div>`;
+  for (const tk of tks) {
+    const t = T[tk], Lt = L.filter(x => x.tk === tk);
+    const mt = Lt.reduce((s, x) => s + durA(tk, x.a), 0);
+    h += `<h3>Turno ${esc(t.nome.toLowerCase())} <small>${Lt.length} aulas${t.temHora ? ` · ${fmtH(mt)}` : ""}</small></h3>`;
+    const hlT = pHl && pHl.tk === tk ? pHl.turma : null;
+    let g = semGrid(tk, (d, a) => {
+      const x = Lt.find(y => y.d === d && y.a === a);
+      if (x) return `<a class="c on lk${hlT === t.turmas[x.t] ? " sel" : ""}" style="--c:${cor(d)}" href="#turma/${tk}/${encodeURIComponent(t.turmas[x.t])}" title="${DN[d]}, ${a + 1}ª aula">${esc(t.turmas[x.t])}${ds(tk, d, a, x.t) ? `<small>${esc(ds(tk, d, a, x.t))}</small>` : ""}</a>`;
+      const as = Lt.filter(y => y.d === d).map(y => y.a);
+      const isJan = as.length && a > Math.min(...as) && a < Math.max(...as);
+      return `<div class="c${isJan ? " janela" : ""}">${isJan ? "janela" : ""}</div>`;
+    });
+    if (hlT) g = g.replace('<div class="sem">', '<div class="sem foco">');
+    h += g;
+    const porT = {};
+    Lt.forEach(x => { const n = t.turmas[x.t]; porT[n] = (porT[n] || 0) + 1; });
+    h += `<p class="mini">Turmas no ${esc(t.nome.toLowerCase())}. Toque numa turma para destacar as aulas dela na grade:</p><div class="tags">` +
+      Object.entries(porT).map(([n, c]) => `<button class="tag" data-tk="${tk}" data-hl="${esc(n)}" aria-pressed="${hlT === n}">${esc(n)} <b>${c}</b></button>`).join("") + `</div>`;
+  }
+  box.innerHTML = h;
+}
+$("who").addEventListener("click", e => {
+  const b = e.target.closest("button[data-hl]"); if (!b) return;
+  pHl = pHl && pHl.tk === b.dataset.tk && pHl.turma === b.dataset.hl ? null : {tk: b.dataset.tk, turma: b.dataset.hl};
+  renderProf();
+});
+$("busca").addEventListener("input", renderLista);
+$("lista").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) location.hash = "professor/" + encodeURIComponent(b.dataset.p); });
+
+/* ---------- roteamento: #dia/turno · #grade/turno · #turma/turno/turma · #professor/NOME ---------- */
+function rota() {
+  const parts = location.hash.slice(1).split("/").map(decodeURIComponent);
+  const v = ["dia", "grade", "turma", "professor", "calendario", "avisos"].includes(parts[0]) ? parts[0] : "dia";
+  st.v = v;
+  const semTurno = v === "professor" || v === "calendario" || v === "avisos";
+  if (v === "calendario") { if (parts[1] && CALS[parts[1]]) calAno = parts[1]; }
+  else if (v === "avisos") {}
+  else if (v === "professor") {
+    if (parts[1] && P[parts[1]]) { if (st.prof !== parts[1]) pHl = null; st.prof = parts[1]; try { localStorage.setItem("horario.prof", parts[1]); } catch (e) {} }
+  } else {
+    if (parts[1] && T[parts[1]]) st.tk = parts[1];
+    if (v === "turma" && parts[2]) st.turma[st.tk] = parts[2];
+    st.hlT = null;
+  }
+  if (!st.tk) st.tk = turnoPadrao();
+  document.querySelectorAll("nav.tabs a").forEach(x => {
+    x.href = "#" + x.dataset.v + (["professor", "calendario", "avisos"].includes(x.dataset.v) ? "" : "/" + st.tk);
+    if (x.dataset.v === v) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current");
+  });
+  for (const s of ["dia", "grade", "turma", "professor", "calendario", "avisos"]) $("v-" + s).hidden = s !== v;
+  renderTurnos();
+  $("parc").textContent = T[st.tk].parcial;
+  $("parc").hidden = semTurno || !T[st.tk].parcial;
+  ({dia: renderDia, grade: renderGrade, turma: renderTurma, professor: renderProf, calendario: renderCalendario, avisos: () => {}})[v]();
+}
+addEventListener("hashchange", () => { rota(); window.scrollTo({top: 0}); });
+
+/* ---------- cabeçalho, avisos e rodapé ---------- */
+$("tit").textContent = H.titulo || "Horário escolar";
+$("org").textContent = H.escola || "";
+document.title = H.titulo || "Horário escolar";
+const av = [];
+/* aviso de déficit desativado a pedido do professor Olegário; as aulas sem professor continuam marcadas como "A definir" dentro das grades */
+// if (deficits.length) av.push(`<b>${deficits.length} aula${deficits.length > 1 ? "s" : ""} sem professor (déficit):</b> ` + deficits.map(x => `${T[x.tk].turmas[x.t]} (${T[x.tk].nome.toLowerCase()}), ${DN[x.d].toLowerCase()}, ${x.a + 1}ª aula`).join("; ") + ".");
+av.push(...erros.map(esc));
+if (av.length) { $("aviso").innerHTML = av.join("<br>"); $("aviso").hidden = false; }
+const totA = Object.values(P).reduce((s, l) => s + l.length, 0);
+const turmasTot = TKg.reduce((s, k) => s + T[k].turmas.length, 0);
+const pend = TK.filter(k => !T[k].temGrade).map(k => T[k].nome.toLowerCase());
+$("fonte").innerHTML = `${profs.length} professores, ${turmasTot} turmas, ${totA} aulas por semana com professor${TKg.length ? ` (${TKg.map(k => T[k].nome.toLowerCase()).join(", ")})` : ""}.
+  <ul>
+    ${pend.length ? `<li>Turnos ainda sem grade: ${pend.join(", ")}.</li>` : ""}
+    ${TK.filter(k => T[k].parcial).map(k => `<li>${esc(T[k].nome)}: ${esc(T[k].parcial)}</li>`).join("")}
+    ${TK.filter(k => T[k].nota).map(k => `<li>${esc(T[k].nota)}</li>`).join("")}
+    <li>O mesmo professor é reconhecido em turnos diferentes pela grafia do nome.</li>
+  </ul>`;
+rota();
+/* ---------- faixa do topo: contagem regressiva para o fim das aulas e para o retorno ---------- */
+const diasEntre = (a, b) => Math.round((dataD(b) - dataD(a)) / 864e5);
+const dLonga = s => { const d = dataD(s); return `${SEMd[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+function renderFaixa() {
+  const box = $("faixa"), hoje = agoraBR().iso, ano = hoje.slice(0, 4), c = CALS[ano], prox = CALS[String(+ano + 1)];
+  box.hidden = true;
+  if (!c) return;
+  /* fim das aulas deste ano e retorno no próximo */
+  const fim = c.fim;
+  const volta = prox ? (Object.keys(prox.ev).sort().find(s => prox.ev[s].cat === "acolhimento") || prox.inicio) : null;
+  const profs = prox ? prox.inicio : null;
+  let html = "";
+  /* início do ano: sem faixa (o painel "Próximo turno" já informa a volta) */
+  const voltaAno = Object.keys(c.ev).sort().find(s => c.ev[s].cat === "acolhimento") || c.inicio;
+  if (hoje < voltaAno) return;
+  if (hoje <= fim) {
+    const dias = diasEntre(hoje, fim);
+    if (dias > 30) return;
+    let let_ = 0; for (let s = hoje; s <= fim; s = somaDias(s, 1)) if (letivo(s)) let_++;
+    if (dias === 0) html = `<div class="num">0<small>dias</small></div><div><h2>Hoje é o último dia de aulas do ano!</h2><p>Parabéns pelo ano letivo, professores. ${profs ? `Retorno dos professores em <b>${dLonga(profs)}</b> (${ddmm(profs)})${volta && volta !== profs ? `; aulas a partir de ${ddmm(volta)}` : ""}.` : ""}</p></div>`;
+    else html = `<div class="num">${dias}<small>${dias === 1 ? "dia" : "dias"}</small></div><div><h2>Contagem regressiva para o fim das aulas</h2><p>Último dia de aulas: <b>${dLonga(fim)}</b> (${ddmm(fim)}). Faltam <b>${let_} ${let_ === 1 ? "dia letivo" : "dias letivos"}</b>${profs ? `, e depois recesso até o retorno dos professores em <b>${dLonga(profs)}</b> (${ddmm(profs)})${volta && volta !== profs ? `; aulas a partir de ${ddmm(volta)}` : ""}` : ""}. Força, professores: a reta final chegou!</p></div>`;
+  } else return; /* depois do último dia de aulas a faixa some */
+  box.innerHTML = html; box.hidden = false;
+}
+setInterval(() => { renderAgora(); renderFaixa(); }, 60000);
+renderAgora();
+renderFaixa();
+}
+</script>
+</body>
+</html>
