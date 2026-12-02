@@ -73,7 +73,7 @@ Pronto! Agora o botão do WebApp aparecerá nativamente no Telegram e o sistema 
 
 ## Escalas de plantão (DPLC)
 
-Página estática em `public/escalas/` (servida em `/escalas/` pelo servidor Express, ou aberta direto no navegador).
+Página estática em `public/escalas/` (servida em `/escalas/` pelo servidor Express, ou aberta direto no navegador). No GitHub Pages fica em `/escalas/`.
 
 - **Dia:** quem está de plantão em cada divisão, com faixa do mês clicável.
 - **Mês inteiro:** tabela com todas as divisões, dia a dia.
@@ -83,7 +83,7 @@ Para cadastrar um novo mês, edite `public/escalas/dados.js` e acrescente a chav
 
 ## Horário escolar 2026 (todos os turnos)
 
-Página estática em `public/horario/` (servida em `/horario/` pelo servidor Express, ou aberta direto no navegador).
+Página estática em `public/horario/` (servida em `/horario/` pelo servidor Express, ou aberta direto no navegador). No GitHub Pages é a página inicial do site e pode ser instalada como app (manifesto e ícones em `icones/`).
 
 - **Turnos:** matutino, vespertino e noturno, com seletor de turno; o painel "Aula agora" acha sozinho o turno em andamento (inclusive intervalo).
 - **Dia:** semana atual com as datas (setas trocam a semana); em feriado, recesso ou férias a grade some e aparece o motivo, com opção de ver mesmo assim; um cartão por turma; tocar num nome destaca as aulas do professor (demais em hachura).
