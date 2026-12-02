@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Horário escolar: grade semanal (seg a sex) nas cores da página, sobre o fundo escuro do cabeçalho -->
+  <rect width="512" height="512" rx="112" fill="#141414"/>
+  <rect x="64" y="64" width="384" height="24" rx="6" fill="#f2f2f2"/>
+  <g>
+    <rect x="64"  y="116" width="64" height="332" rx="20" fill="#d93a2b"/>
+    <rect x="144" y="116" width="64" height="332" rx="20" fill="#e58a00"/>
+    <rect x="224" y="116" width="64" height="332" rx="20" fill="#1592cc"/>
+    <rect x="304" y="116" width="64" height="332" rx="20" fill="#23884a"/>
+    <rect x="384" y="116" width="64" height="332" rx="20" fill="#3a56c4"/>
+  </g>
+  <!-- linhas das aulas -->
+  <g fill="#141414" opacity=".55">
+    <rect x="64" y="196" width="384" height="12"/>
+    <rect x="64" y="276" width="384" height="12"/>
+    <rect x="64" y="356" width="384" height="12"/>
+  </g>
+  <!-- aula em curso: marcador vermelho da página -->
+  <circle cx="256" cy="156" r="20" fill="#f2f2f2"/>
+  <circle cx="256" cy="156" r="11" fill="#d4002a"/>
+</svg>
