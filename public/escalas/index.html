@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Plantão DPLC</title>
+<link rel="icon" href="icones/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="icones/icone.svg">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e4002b">
+<meta name="application-name" content="Plantão DPLC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -77,6 +83,7 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .turno{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-block:7px;border-top:1px solid var(--line)}
 .turno .t{font-weight:800;font-stretch:112%;font-size:15px;white-space:nowrap;color:var(--c)}
 .names{display:flex;flex-wrap:wrap;gap:6px}
+.names{align-items:flex-start}
 .nm{font-weight:600;font-size:16px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,transparent);text-decoration:none;color:var(--ink)}
 .nm:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
 .turno .t small{display:block;font-size:13px;font-weight:700;color:var(--mut);font-stretch:100%;line-height:1.2}
@@ -180,7 +187,10 @@ td.pp{color:var(--mut)}
         <input id="busca" type="search" placeholder="Digite um nome" autocomplete="off">
         <ul class="lista" id="lista"></ul>
       </div>
-      <div class="who" id="who"></div>
+      <div>
+        <div class="ctrl" style="justify-content:flex-start;margin-bottom:14px"><select id="pSel" aria-label="Mês do calendário"></select></div>
+        <div class="who" id="who"></div>
+      </div>
     </div>
   </section>
 
@@ -195,7 +205,7 @@ const DIV = E.divisoes;
 const SEM = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const SEMc = ["D","S","T","Q","Q","S","S"];
 const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const HORAS = t => parseInt(t, 10) || 0;
+const HORAS = t => +((String(t).match(/(\d+)\s*h/) || [0, 0])[1]);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
@@ -213,7 +223,7 @@ for (const [k, mes] of Object.entries(E.meses)) {
       dias[+m[1]] = m[2].split("|").map(s => s.trim()).filter(Boolean).map(seg => {
         const p = seg.match(/^([^:]+):\s*(.*)$/);
         if (!p) return null;
-        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : null;
+        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : /^necro/i.test(r) ? "necro" : null;
         return {t: tipo ? r.replace(/^\S+\s*/, "") : r, tipo, nomes: p[2].split(",").map(s => s.trim()).filter(Boolean)};
       }).filter(x => x && x.nomes.length);
     }
@@ -224,8 +234,8 @@ const meses = Object.keys(M).sort();
 const diasNoMes = k => { const [y, m] = k.split("-").map(Number); return new Date(y, m, 0).getDate(); };
 const turnos = (k, div, dia) => (M[k] && M[k][div] && M[k][div][dia]) || [];
 const contaDia = (k, div, dia, f) => turnos(k, div, dia).filter(t => !f || f(t)).reduce((a, t) => a + t.nomes.length, 0);
-const TIPO = {oc: "Ocorrência", laudo: "Laudo"};
-const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : "") + t.t;
+const TIPO = {oc: "Ocorrência", laudo: "Laudo", necro: "Necropsia"};
+const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : t.tipo === "necro" ? "Necro " : "") + t.t;
 const ORD = t => (t.tipo === "laudo" ? 100 : 0) - HORAS(t.t);
 
 /* ---- estado ---- */
@@ -282,6 +292,7 @@ $("agora").onclick = e => { const a = e.target.closest("a.nm"); if (a) { pessoaS
 setInterval(() => { if (vista === "dia") renderAgora(); }, 60000);
 function renderDia() {
   renderAgora();
+  renderFonte();
   const {k, d} = sel, n = diasNoMes(k);
   $("dNum").textContent = pad(d);
   $("dSem").textContent = SEM[dow(k, d)];
@@ -326,7 +337,8 @@ function mover(delta) {
 $("prev").onclick = () => mover(-1);
 $("next").onclick = () => mover(1);
 $("hoje").onclick = () => {
-  if (M[hojeK]) { sel = {k: hojeK, d: hojeD.getDate()}; renderDia(); }
+  const g = agoraGO(), gk = g.year + "-" + pad(g.month);
+  if (M[gk]) { sel = {k: gk, d: g.day}; renderDia(); }
   else { $("aviso").hidden = false; $("aviso").scrollIntoView({block: "nearest"}); }
 };
 $("data").onchange = e => {
@@ -345,7 +357,7 @@ document.addEventListener("keydown", e => {
 
 /* ---- visão Mês ---- */
 $("mSel").innerHTML = meses.map(k => `<option value="${k}">${esc(nomeMes(k))}</option>`).join("");
-$("mSel").onchange = e => { sel = {k: e.target.value, d: 1}; renderMes(); };
+$("mSel").onchange = e => { sel = {k: e.target.value, d: 1}; renderMes(); renderFonte(); };
 function renderMes() {
   const k = sel.k, n = diasNoMes(k);
   $("mSel").value = k;
@@ -387,6 +399,7 @@ function renderPessoa() {
   const p = P.find(x => x.id === pessoaSel);
   if (!p) { $("who").innerHTML = `<h2>Escolha um servidor</h2><p style="color:var(--mut)">Veja os dias de plantão de qualquer colega no mês e com quem ele divide cada plantão.</p>`; return; }
   const k = sel.k, n = diasNoMes(k);
+  $("pSel").value = k;
   const meus = p.dias.filter(x => x.k === k);
   const horas = meus.reduce((a, x) => a + HORAS(x.t), 0);
   const c = {}; meus.slice().sort((a, b) => ORD(a) - ORD(b)).forEach(x => { const r = (x.tipo ? TIPO[x.tipo].toLowerCase() + " " : "") + x.t; c[r] = (c[r] || 0) + 1; });
@@ -401,9 +414,12 @@ function renderPessoa() {
   const top = Object.entries(parceiros).sort((a, b) => b[1] - a[1]).slice(0, 4);
   $("who").innerHTML = `<small><i style="background:${p.div.cor}"></i>${esc(p.div.grupo)} · ${esc(p.div.nome)}</small><h2>${esc(p.nm)}</h2>
     <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}</div>
-    ${p.dias.some(x => x.tipo) ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}<div class="cal">${cal}</div>
+    ${p.dias.some(x => x.tipo) ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}${meus.length ? "" : `<p style="color:var(--mut);margin:0 0 10px">Sem plantões cadastrados em ${esc(nomeMes(k))}.</p>`}<div class="cal">${cal}</div>
     ${top.length ? `<p style="color:var(--mut);font-size:15px;margin-top:14px">Mais vezes no mesmo dia, na mesma divisão: ${top.map(([nm, v]) => `<b style="color:var(--ink)">${esc(nm)}</b> (${v})`).join(", ")}</p>` : ""}`;
 }
+$("pSel").innerHTML = meses.map(k => `<option value="${k}">${esc(nomeMes(k))}</option>`).join("");
+$("pSel").value = sel.k;
+$("pSel").onchange = e => { sel = {k: e.target.value, d: 1}; renderPessoa(); renderFonte(); };
 $("busca").oninput = renderLista;
 $("lista").onclick = e => { const b = e.target.closest("button"); if (b) { pessoaSel = b.dataset.p; guardar(); renderPessoa(); } };
 $("who").onclick = e => { const a = e.target.closest("a[data-d]"); if (a) sel.d = +a.dataset.d; };
