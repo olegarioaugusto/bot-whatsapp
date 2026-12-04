@@ -130,6 +130,8 @@ td.pp{color:var(--mut)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .h{font-size:13px;color:var(--mut);text-align:center;font-weight:700}
 .cal .d{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.cal a.d{display:block;text-decoration:none;cursor:pointer}
+.cal a.d:not(.on):hover{background:var(--soft);border-color:var(--ink);color:var(--ink)}
 .cal .d.on{text-decoration:none;background:var(--c);border-color:var(--c);color:#fff;cursor:pointer}
 .cal .d.on b{display:block;font-size:17px;font-stretch:112%;margin-top:4px}
 .cal .d.on:hover{filter:brightness(1.1)}
@@ -407,7 +409,7 @@ function renderPessoa() {
   for (let i = 0; i < dow(k, 1); i++) cal += "<div></div>";
   for (let i = 1; i <= n; i++) {
     const m = meus.filter(x => x.d === i);
-    cal += m.length ? `<a class="d on${m.every(x => x.tipo === "laudo") ? " laudo" : ""}" href="#dia" data-d="${i}" style="--c:${p.div.cor}" title="${SEM[dow(k, i)]}">${pad(i)}<b>${m.map(x => esc(x.t)).join("+")}</b></a>` : `<div class="d">${pad(i)}</div>`;
+    cal += m.length ? `<a class="d on${m.every(x => x.tipo === "laudo") ? " laudo" : ""}" href="#dia" data-d="${i}" style="--c:${p.div.cor}" title="${SEM[dow(k, i)]}">${pad(i)}<b>${m.map(x => esc(x.t)).join("+")}</b></a>` : `<a class="d" href="#dia" data-d="${i}" title="${SEM[dow(k, i)]} · sem plantão · ver quem está escalado">${pad(i)}</a>`;
   }
   const parceiros = {};
   meus.forEach(x => turnos(k, p.div.id, x.d).forEach(t => t.nomes.forEach(nm => { if (nm !== p.nm) parceiros[nm] = (parceiros[nm] || 0) + 1; })));
@@ -415,6 +417,7 @@ function renderPessoa() {
   $("who").innerHTML = `<small><i style="background:${p.div.cor}"></i>${esc(p.div.grupo)} · ${esc(p.div.nome)}</small><h2>${esc(p.nm)}</h2>
     <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}</div>
     ${p.dias.some(x => x.tipo) ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}${meus.length ? "" : `<p style="color:var(--mut);margin:0 0 10px">Sem plantões cadastrados em ${esc(nomeMes(k))}.</p>`}<div class="cal">${cal}</div>
+    <p style="color:var(--mut);font-size:14px;margin:10px 0 0">Toque em qualquer dia para ver quem está de plantão nessa data.</p>
     ${top.length ? `<p style="color:var(--mut);font-size:15px;margin-top:14px">Mais vezes no mesmo dia, na mesma divisão: ${top.map(([nm, v]) => `<b style="color:var(--ink)">${esc(nm)}</b> (${v})`).join(", ")}</p>` : ""}`;
 }
 $("pSel").innerHTML = meses.map(k => `<option value="${k}">${esc(nomeMes(k))}</option>`).join("");
