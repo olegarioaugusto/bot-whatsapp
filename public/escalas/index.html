@@ -86,6 +86,8 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .names{align-items:flex-start}
 .nm{font-weight:600;font-size:16px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,transparent);text-decoration:none;color:var(--ink)}
 .nm:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.nm.vago{font-weight:500;font-style:italic;color:var(--mut)}
+.ac4{font-style:normal;font-size:.68em;font-weight:800;letter-spacing:.05em;margin-left:6px;padding:1px 5px;border-radius:4px;border:1.5px solid currentColor;vertical-align:.12em;white-space:nowrap}
 .turno .t small{display:block;font-size:13px;font-weight:700;color:var(--mut);font-stretch:100%;line-height:1.2}
 .turno.oc .t small{color:var(--c)}
 .turno.oc .nm{background:var(--c);color:#fff;border:1.5px solid var(--c)}
@@ -135,6 +137,8 @@ td.pp{color:var(--mut)}
 .cal .d.on{text-decoration:none;background:var(--c);border-color:var(--c);color:#fff;cursor:pointer}
 .cal .d.on b{display:block;font-size:17px;font-stretch:112%;margin-top:4px}
 .cal .d.on:hover{filter:brightness(1.1)}
+.cal .d.on.noite{background:color-mix(in srgb,var(--c) 45%,#000);border-color:color-mix(in srgb,var(--c) 45%,#000)}
+.cal .d.on i{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;line-height:1.2}
 .cal .d.on.laudo{background:repeating-linear-gradient(135deg,var(--bg) 0 7px,color-mix(in srgb,var(--c) 16%,var(--bg)) 7px 9px);border:2px dashed var(--c);color:var(--ink)}
 .fonte{font-size:13px;color:var(--mut);padding-block:0 30px;border-top:1px solid var(--line);margin-top:0;padding-top:12px}
 @media(max-width:760px){.hero{grid-template-columns:auto minmax(0,1fr)}.ctrl{grid-column:1/-1;justify-content:flex-start}.pessoa{grid-template-columns:minmax(0,1fr)}.lista{max-height:260px}}
@@ -212,7 +216,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const pad = n => String(n).padStart(2, "0");
 const $ = id => document.getElementById(id);
 
-/* ---- leitura dos dados: mês -> divisão -> dia -> [{t, nomes}] ---- */
+/* ---- leitura dos dados: mês -> divisão -> dia -> [{t, tipo, nomes, ac4}] ---- */
+const VAGO = "A definir";
 const M = {};
 for (const [k, mes] of Object.entries(E.meses)) {
   M[k] = {};
@@ -225,8 +230,14 @@ for (const [k, mes] of Object.entries(E.meses)) {
       dias[+m[1]] = m[2].split("|").map(s => s.trim()).filter(Boolean).map(seg => {
         const p = seg.match(/^([^:]+):\s*(.*)$/);
         if (!p) return null;
-        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : /^necro/i.test(r) ? "necro" : null;
-        return {t: tipo ? r.replace(/^\S+\s*/, "") : r, tipo, nomes: p[2].split(",").map(s => s.trim()).filter(Boolean)};
+        const r = p[1].trim(), tipo = /^ocorr|^oc\b/i.test(r) ? "oc" : /^laudo/i.test(r) ? "laudo" : /^necro/i.test(r) ? "necro" : /^noite/i.test(r) ? "noite" : null;
+        /* AC4 = plantão em hora extra: "Nome (AC4)"; só "AC4" = perito ainda não informado */
+        const ac4 = [], nomes = p[2].split(",").map(s => s.trim()).filter(Boolean).map(n => {
+          const a = n.match(/^(.*?)\s*\(?AC4\)?$/i);
+          if (!a) return n;
+          const nm = a[1].trim() || VAGO; ac4.push(nm); return nm;
+        });
+        return {t: tipo ? r.replace(/^\S+\s*/, "") : r, tipo, nomes, ac4};
       }).filter(x => x && x.nomes.length);
     }
     M[k][d.id] = dias;
@@ -236,13 +247,16 @@ const meses = Object.keys(M).sort();
 const diasNoMes = k => { const [y, m] = k.split("-").map(Number); return new Date(y, m, 0).getDate(); };
 const turnos = (k, div, dia) => (M[k] && M[k][div] && M[k][div][dia]) || [];
 const contaDia = (k, div, dia, f) => turnos(k, div, dia).filter(t => !f || f(t)).reduce((a, t) => a + t.nomes.length, 0);
-const TIPO = {oc: "Ocorrência", laudo: "Laudo", necro: "Necropsia"};
-const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : t.tipo === "necro" ? "Necro " : "") + t.t;
-const ORD = t => (t.tipo === "laudo" ? 100 : 0) - HORAS(t.t);
+const TIPO = {oc: "Ocorrência", laudo: "Laudo", necro: "Necropsia", noite: "Noite"};
+const curto = t => (t.tipo === "oc" ? "Oc " : t.tipo === "laudo" ? "Laudo " : t.tipo === "necro" ? "Necro " : t.tipo === "noite" ? "Noite " : "") + t.t;
+const ORD = t => (t.tipo === "laudo" ? 100 : t.tipo === "noite" ? 50 : 0) - HORAS(t.t);
+const AC4 = `<em class="ac4" title="Plantão em hora extra (AC4)">AC4</em>`;
+/* nome do servidor: link para a visão Por servidor; vaga sem nome não é link */
+const chip = (div, t, nm) => { const x = t.ac4.includes(nm) ? AC4 : ""; return nm === VAGO ? `<span class="nm vago">${esc(nm)}${x}</span>` : `<a class="nm" href="#servidor" data-p="${esc(div + "|" + nm)}">${esc(nm)}${x}</a>`; };
 
 /* ---- estado ---- */
 /* horário de Goiás (UTC-3, sem horário de verão) */
-const INICIO = 7; /* plantões de 24h e 12h começam às 7h */
+const INICIO = 7; /* plantões de 24h e 12h começam às 7h; o de 12h noturno vai das 19h às 7h */
 function agoraGO() {
   const p = {};
   new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date()).forEach(x => p[x.type] = +x.value);
@@ -252,7 +266,7 @@ const G = agoraGO();
 const hojeD = {getFullYear: () => G.year, getMonth: () => G.month - 1, getDate: () => G.day};
 const hojeK = G.year + "-" + pad(G.month);
 /* janela do turno: [início, fim) em horas a partir da 0h do dia; null = horário não informado */
-const janela = t => { const h = HORAS(t.t); return h === 24 || h === 12 ? [INICIO, INICIO + h] : null; };
+const janela = t => { const h = HORAS(t.t); if (t.tipo === "noite") return h === 12 ? [19, 31] : null; return h === 24 || h === 12 ? [INICIO, INICIO + h] : null; };
 const faixa = t => { const j = janela(t); return j ? `${j[0]}h às ${j[1] % 24}h` : ""; };
 let sel = {k: meses[meses.length - 1], d: 1};
 if (M[hojeK]) sel = {k: hojeK, d: hojeD.getDate()};
@@ -286,7 +300,7 @@ function renderAgora() {
   const hora = `${pad(g.hour)}:${pad(g.minute)}`, dataTxt = `${SEM[new Date(Date.UTC(g.year, g.month - 1, g.day)).getUTCDay()]}, ${pad(g.day)}/${pad(g.month)}`;
   const porDiv = DIV.map(x => ({x, ls: linhas.filter(l => l.x === x).sort((a, b) => ORD(a.t) - ORD(b.t))})).filter(o => o.ls.length);
   $("agora").innerHTML = `<h2><span class="pulse"></span>De plantão agora <small>${hora} de ${dataTxt} · horário de Goiás</small></h2>` +
-    (porDiv.length ? `<div class="rows">${porDiv.map(o => `<div class="row" style="--c:${o.x.cor}"><b><i style="background:${o.x.cor}"></i>${esc(o.x.nome)}</b><div>${o.ls.map(l => `<div class="names ${l.t.tipo || ""}">${l.t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(o.x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}<span class="ate">${l.t.tipo ? TIPO[l.t.tipo] + " · " : ""}${esc(l.t.t)} ${l.ate}</span></div>`).join("")}</div></div>`).join("")}</div>`
+    (porDiv.length ? `<div class="rows">${porDiv.map(o => `<div class="row" style="--c:${o.x.cor}"><b><i style="background:${o.x.cor}"></i>${esc(o.x.nome)}</b><div>${o.ls.map(l => `<div class="names ${l.t.tipo || ""}">${l.t.nomes.map(nm => chip(o.x.id, l.t, nm)).join("")}<span class="ate">${l.t.tipo ? TIPO[l.t.tipo] + " · " : ""}${esc(l.t.t)} ${l.ate}</span></div>`).join("")}</div></div>`).join("")}</div>`
       : `<p>Nenhuma escala cadastrada cobre este horário.</p>`) +
     (() => { const kk = g.year + "-" + pad(g.month), f = DIV.filter(x => !(M[kk] || {})[x.id]); return f.length && f.length < DIV.length ? `<p>Escala de ${esc(nomeMes(kk))} ainda não cadastrada: ${f.map(x => esc(x.nome)).join(", ")}.</p>` : ""; })();
 }
@@ -325,7 +339,7 @@ function renderDia() {
     tot += ts.reduce((a, t) => a + t.nomes.length, 0);
     const corpo = !ok ? `<div class="vazio">Escala de ${esc(nomeMes(k))} não cadastrada</div>`
       : !ts.length ? `<div class="vazio">Ninguém escalado neste dia</div>`
-      : ts.slice().sort((a, b) => ORD(a) - ORD(b)).map(t => `<div class="turno ${t.tipo || ""}"><div class="t">${t.tipo ? `<small>${TIPO[t.tipo]}</small>` : ""}${esc(t.t)}${faixa(t) ? `<span class="hr">${faixa(t)}</span>` : ""}</div><div class="names">${t.nomes.map(nm => `<a class="nm" href="#servidor" data-p="${esc(x.id + "|" + nm)}">${esc(nm)}</a>`).join("")}</div></div>`).join("");
+      : ts.slice().sort((a, b) => ORD(a) - ORD(b)).map(t => `<div class="turno ${t.tipo || ""}"><div class="t">${t.tipo ? `<small>${TIPO[t.tipo]}</small>` : ""}${esc(t.t)}${faixa(t) ? `<span class="hr">${faixa(t)}</span>` : ""}</div><div class="names">${t.nomes.map(nm => chip(x.id, t, nm)).join("")}</div></div>`).join("");
     return `<article class="card${ok ? "" : " pend"}" style="--c:${x.cor}"><h3><i style="background:${x.cor}"></i>${esc(x.nome)}</h3><div class="sub">${esc(x.grupo)} · ${esc(x.sigla)}</div>${corpo}</article>`;
   }).join("");
   $("total").innerHTML = `<b>${tot}</b> servidores escalados em ${pad(d)}/${k.slice(5)}/${k.slice(0, 4)}`;
@@ -370,7 +384,7 @@ function renderMes() {
     const w = dow(k, i);
     const hoje = k === hojeK && i === hojeD.getDate();
     h += `<tr class="${w === 0 || w === 6 ? "we" : ""}${hoje ? " hoje" : ""}"><th><a href="#dia" data-d="${i}" style="color:inherit">${pad(i)} ${SEM[w].slice(0, 3)}</a></th>`;
-    h += ativos.map(x => `<td>${turnos(k, x.id, i).slice().sort((a, b) => ORD(a) - ORD(b)).map(t => t.nomes.map(nm => `<span class="x ${t.tipo || ""}"><small class="${t.tipo || ""}">${esc(curto(t))}</small>${esc(nm)}</span>`).join("")).join("") || `<span style="color:var(--mut)">–</span>`}</td>`).join("");
+    h += ativos.map(x => `<td>${turnos(k, x.id, i).slice().sort((a, b) => ORD(a) - ORD(b)).map(t => t.nomes.map(nm => `<span class="x ${t.tipo || ""}"><small class="${t.tipo || ""}">${esc(curto(t))}</small>${esc(nm)}${t.ac4.includes(nm) ? AC4 : ""}</span>`).join("")).join("") || `<span style="color:var(--mut)">–</span>`}</td>`).join("");
     if (pend.length) h += `<td class="pp">${i === 1 ? "não cadastrada" : ""}</td>`;
     h += "</tr>";
   }
@@ -383,9 +397,10 @@ function pessoas() {
   const map = new Map();
   for (const k of meses) for (const x of DIV) for (const [dia, ts] of Object.entries(M[k][x.id] || {}))
     for (const t of ts) for (const nm of t.nomes) {
+      if (nm === VAGO) continue;
       const id = x.id + "|" + nm;
       if (!map.has(id)) map.set(id, {id, nm, div: x, dias: []});
-      map.get(id).dias.push({k, d: +dia, t: t.t, tipo: t.tipo});
+      map.get(id).dias.push({k, d: +dia, t: t.t, tipo: t.tipo, ac4: t.ac4.includes(nm)});
     }
   return [...map.values()].sort((a, b) => a.nm.localeCompare(b.nm, "pt") || a.div.nome.localeCompare(b.div.nome, "pt"));
 }
@@ -409,14 +424,14 @@ function renderPessoa() {
   for (let i = 0; i < dow(k, 1); i++) cal += "<div></div>";
   for (let i = 1; i <= n; i++) {
     const m = meus.filter(x => x.d === i);
-    cal += m.length ? `<a class="d on${m.every(x => x.tipo === "laudo") ? " laudo" : ""}" href="#dia" data-d="${i}" style="--c:${p.div.cor}" title="${SEM[dow(k, i)]}">${pad(i)}<b>${m.map(x => esc(x.t)).join("+")}</b></a>` : `<a class="d" href="#dia" data-d="${i}" title="${SEM[dow(k, i)]} · sem plantão · ver quem está escalado">${pad(i)}</a>`;
+    cal += m.length ? `<a class="d on${m.every(x => x.tipo === "laudo") ? " laudo" : m.every(x => x.tipo === "noite") ? " noite" : ""}" href="#dia" data-d="${i}" style="--c:${p.div.cor}" title="${SEM[dow(k, i)]}${m.some(x => x.tipo === "noite") ? " · noite, 19h às 7h" : ""}${m.some(x => x.ac4) ? " · hora extra (AC4)" : ""}">${pad(i)}<b>${m.map(x => esc(x.t)).join("<br>")}</b>${m.some(x => x.ac4) ? "<i>AC4</i>" : ""}</a>` : `<a class="d" href="#dia" data-d="${i}" title="${SEM[dow(k, i)]} · sem plantão · ver quem está escalado">${pad(i)}</a>`;
   }
   const parceiros = {};
-  meus.forEach(x => turnos(k, p.div.id, x.d).forEach(t => t.nomes.forEach(nm => { if (nm !== p.nm) parceiros[nm] = (parceiros[nm] || 0) + 1; })));
+  meus.forEach(x => turnos(k, p.div.id, x.d).forEach(t => t.nomes.forEach(nm => { if (nm !== p.nm && nm !== VAGO) parceiros[nm] = (parceiros[nm] || 0) + 1; })));
   const top = Object.entries(parceiros).sort((a, b) => b[1] - a[1]).slice(0, 4);
   $("who").innerHTML = `<small><i style="background:${p.div.cor}"></i>${esc(p.div.grupo)} · ${esc(p.div.nome)}</small><h2>${esc(p.nm)}</h2>
-    <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}</div>
-    ${p.dias.some(x => x.tipo) ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}${meus.length ? "" : `<p style="color:var(--mut);margin:0 0 10px">Sem plantões cadastrados em ${esc(nomeMes(k))}.</p>`}<div class="cal">${cal}</div>
+    <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}${meus.some(x => x.ac4) ? `<div><b>${meus.filter(x => x.ac4).length}</b>em hora extra (AC4)</div>` : ""}</div>
+    ${p.dias.some(x => x.tipo === "oc" || x.tipo === "laudo") ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}${p.dias.some(x => x.tipo === "noite") ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px">Tom mais escuro: plantão noturno, das 19h às 7h.</p>` : ""}${meus.length ? "" : `<p style="color:var(--mut);margin:0 0 10px">Sem plantões cadastrados em ${esc(nomeMes(k))}.</p>`}<div class="cal">${cal}</div>
     <p style="color:var(--mut);font-size:14px;margin:10px 0 0">Toque em qualquer dia para ver quem está de plantão nessa data.</p>
     ${top.length ? `<p style="color:var(--mut);font-size:15px;margin-top:14px">Mais vezes no mesmo dia, na mesma divisão: ${top.map(([nm, v]) => `<b style="color:var(--ink)">${esc(nm)}</b> (${v})`).join(", ")}</p>` : ""}`;
 }

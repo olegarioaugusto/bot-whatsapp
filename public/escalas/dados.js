@@ -6,6 +6,8 @@
   Peritos: escreva o tipo antes da carga horária, conforme o bloco da planilha:
     "ocorrência 24h: ..." / "ocorrência 12h: ..." / "laudo 12h: ..." / "laudo 24h: ..."
   Sem tipo (fotógrafos, condutores, atendimento): só a carga horária.
+  Turno noturno (19h às 7h): "noite 12h: ...". Sem "noite", 12h vale das 7h às 19h.
+  Plantão em hora extra (AC4): "Nome (AC4)"; se a escala não disser quem é, escreva só "AC4".
   Divisão sem escala no mês: não inclua a chave (aparece como "não cadastrada").
 */
 window.ESCALAS = {
@@ -25,6 +27,7 @@ window.ESCALAS = {
         hom: "Escala do DPCV dez/2026 - Hugo Cesar Pereira Santos, 22/11/2026",
         pat: "Escala dos peritos do DPVL dez/2026 - Thiago Sirqueira Gomes de Abreu, 19/11/2026",
         tra: "Escala dos peritos do DPCT dez/2026 - Márcio Resende e Silva, 18/11/2026",
+        seeng: "Escala SEENG dez/2026 - Warley Alves Ferreira, 16/11/2026",
         iml: "Escala IML-Vet dez/2026 (foto do mural)",
         fot: "Fotógrafos plantão dez/2026 - Aline Corado Gomes, 23/11/2026",
         con: "Escala dos condutores dez/2026 - Aline Corado Gomes, 23/11/2026",
@@ -128,6 +131,39 @@ window.ESCALAS = {
 29 | ocorrência 24h: Mariana Rosa | laudo 12h: Gyzele Xavier, Lívia
 30 | ocorrência 24h: Jerfferson
 31
+`,
+      seeng: `
+01 | 24h: Felipe | 12h: Giovanni
+02 | 12h: Celso, Felipe | noite 12h: Danilo
+03 | 24h: Giovanni | 12h: Danilo
+04 | 12h: Ernesto, Giovanni | noite 12h: Celso
+05 | 24h: Celso
+06 | 12h: Celso | noite 12h: André
+07 | 24h: André | 12h: Danilo
+08 | 24h: Felipe | 12h: André
+09 | 24h: Danilo | 12h: Celso
+10 | 24h: Giovanni | 12h: Danilo
+11 | 12h: Ernesto, Giovanni | noite 12h: Celso
+12 | 24h: Celso
+13 | 12h: Celso | noite 12h: Giovanni
+14 | 24h: André | 12h: Giovanni
+15 | 24h: Felipe | 12h: André
+16 | 12h: Celso, Felipe | noite 12h: Danilo
+17 | 12h: Danilo, Giovanni | noite 12h: Celso
+18 | 12h: Celso, Danilo | noite 12h: Ernesto
+19 | 24h: Ernesto
+20 | 12h: Ernesto | noite 12h: Giovanni
+21 | 12h: Celso, Giovanni | noite 12h: Ernesto
+22 | 24h: Felipe | 12h: Ernesto
+23 | 12h: Ernesto, Felipe | noite 12h: AC4
+24 | 12h: AC4 | noite 12h: Ernesto
+25 | 24h: Ernesto
+26 | 12h: Ernesto | noite 12h: Felipe
+27 | 12h: Felipe | noite 12h: Giovanni
+28 | 12h: Ernesto, Giovanni | noite 12h: Danilo
+29 | 24h: Danilo | 12h: AC4
+30 | 12h: Danilo, Felipe | noite 12h: AC4
+31 | 12h: AC4 | noite 12h: Danilo
 `,
       iml: `
 01 | 24h: Stephanie | 12h: Daniel
