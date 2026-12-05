@@ -11,6 +11,18 @@
   Divisão sem escala no mês: não inclua a chave (aparece como "não cadastrada").
 */
 window.ESCALAS = {
+  /* Compor equipe: perito que dirige quando não há condutor nem fotógrafo na base.
+     ativo: mostra a aba. janelaDias: período do histórico que conta para a fila.
+     grupos: divisões cujos peritos de ocorrência concorrem (laudo nunca entra).
+     ordem: critérios de desempate, do mais forte ao mais fraco:
+       saidasHoje (menos saídas da base no plantão do dia), composicoes (dirigiu menos vezes na janela),
+       ultima (há mais tempo sem dirigir), nome (ordem alfabética). */
+  equipe: {
+    ativo: false,
+    janelaDias: 180,
+    grupos: ["hom", "pat", "tra", "seeng", "iml"],
+    ordem: ["saidasHoje", "composicoes", "ultima", "nome"]
+  },
   divisoes: [
     { id: "hom", nome: "Homicídios", grupo: "Peritos Criminais", sigla: "DPCV", cor: "#d0021b" },
     { id: "pat", nome: "Patrimônio", grupo: "Peritos Criminais", sigla: "DPVL", cor: "#1d5fd1" },

@@ -87,6 +87,61 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .nm{font-weight:600;font-size:16px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,transparent);text-decoration:none;color:var(--ink)}
 .nm:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
 .nm.vago{font-weight:500;font-style:italic;color:var(--mut)}
+/* ---- Compor equipe ---- */
+.eq-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;padding-block:20px 12px}
+.eq-top .when span{display:block;max-width:70ch}
+.eq-top .when span strong{color:var(--ink)}
+.eq h2{font-size:20px;font-stretch:112%;font-weight:800;line-height:1.2;margin:34px 0 4px}
+.eq-dica{color:var(--mut);font-size:15px;margin:0 0 4px}
+.eq-q{font-weight:700;margin:6px 0 8px}
+.eq-grupos{display:flex;flex-wrap:wrap;gap:8px}
+.eq-grupos button{border-color:var(--c);border-width:2px}
+.eq-grupos button[aria-pressed=true]{background:var(--c);color:#fff}
+.eq .ok{font-size:15px;color:var(--mut)}
+.eq .erro{font-size:15px;color:var(--red);font-weight:600;flex-basis:100%;text-align:right;margin:0}
+button.mini{min-height:36px;padding:0 12px;font-size:14px}
+button.forte{background:var(--ink);color:var(--bg)}
+button.forte:hover{background:var(--ink);filter:brightness(1.25)}
+.vez{border:2px solid var(--ink);border-radius:12px;padding:16px 18px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:14px 24px;flex-wrap:wrap}
+.vez .lbl{font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.vez .nome{font-size:clamp(36px,6.5vw,68px);font-stretch:125%;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--red);margin:4px 0 6px;overflow-wrap:anywhere}
+.vez .porque{font-size:15px;color:var(--mut)}
+.vez .porque i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.alerta{background:#d0021b;color:#fff;border-radius:12px;padding:20px 22px;margin-top:14px}
+.alerta b{display:block;font-size:clamp(28px,5vw,48px);font-stretch:112%;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.alerta span{display:block;font-size:19px;font-weight:600;margin-top:8px}
+.fila{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.fila li{display:grid;grid-template-columns:34px minmax(0,1.5fr) repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.fila li.cab{font-size:13px;font-weight:700;color:var(--mut);padding-block:6px}
+.fila .pos{font-size:22px;font-weight:800;font-stretch:125%;font-variant-numeric:tabular-nums;line-height:1}
+.fila .quem b{display:block;font-size:17px;line-height:1.25}
+.fila .quem small{color:var(--mut)}
+.fila .quem small i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.fila .n{font-variant-numeric:tabular-nums}
+.fila .n small{display:none;color:var(--mut)}
+.fila .ac{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.fila li.fora{color:var(--mut)}
+.fila li.fora .pos{color:var(--mut);font-weight:500}
+.fila li.motivo{grid-template-columns:minmax(0,1fr) auto auto;background:var(--soft);padding:10px}
+.eq .card .p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding-block:8px;border-top:1px solid var(--line)}
+.eq .card .p b{font-size:16px;line-height:1.25}
+.eq .card .p small{display:block;color:var(--mut);font-size:13px}
+.eq .card .p.fora b{color:var(--mut)}
+.eq .card .p .st{font-weight:700;color:var(--red)}
+.eq table small{color:var(--mut)}
+.eq td.nr,.eq th.nr{text-align:right;font-variant-numeric:tabular-nums}
+.reg{list-style:none;margin:0;padding:0}
+.reg li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.reg time{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:8px}
+@media(max-width:700px){
+  .fila li{grid-template-columns:30px minmax(0,1fr);row-gap:2px}
+  .fila li.cab{display:none}
+  .fila .n,.fila .ac{grid-column:2}
+  .fila .n small{display:inline}
+  .fila .ac{justify-content:flex-start;margin-top:4px}
+  .fila li.motivo{grid-template-columns:minmax(0,1fr)}
+  .eq .erro{text-align:left}
+}
 .ac4{font-style:normal;font-size:.68em;font-weight:800;letter-spacing:.05em;margin-left:6px;padding:1px 5px;border-radius:4px;border:1.5px solid currentColor;vertical-align:.12em;white-space:nowrap}
 .turno .t small{display:block;font-size:13px;font-weight:700;color:var(--mut);font-stretch:100%;line-height:1.2}
 .turno.oc .t small{color:var(--c)}
@@ -155,6 +210,7 @@ td.pp{color:var(--mut)}
       <a href="#dia" data-v="dia">Dia</a>
       <a href="#mes" data-v="mes">Mês inteiro</a>
       <a href="#servidor" data-v="servidor">Por servidor</a>
+      <a href="#equipe" data-v="equipe" id="tabEq" hidden>Compor equipe</a>
     </nav>
     <p class="aviso" id="aviso" hidden></p>
   </header>
@@ -198,6 +254,20 @@ td.pp{color:var(--mut)}
         <div class="who" id="who"></div>
       </div>
     </div>
+  </section>
+
+  <section id="v-equipe" class="eq" hidden>
+    <p class="aviso" id="eqTeste" hidden>Versão de teste: os registros ficam guardados só neste aparelho e os colegas não veem. <button data-a="limpar" class="mini">Apagar registros de teste</button></p>
+    <div class="eq-top">
+      <div class="when"><b>Compor equipe</b><span id="eqCtx"></span></div>
+      <div class="ctrl" id="eqMesa"></div>
+    </div>
+    <div id="eqPede"></div>
+    <h2>Peritos de ocorrência de plantão agora</h2>
+    <p class="eq-dica">A mesa marca toda saída da base e o retorno. Cada saída conta para a ordem da fila.</p>
+    <div class="grid" id="eqBase" style="padding-bottom:8px"></div>
+    <h2>Histórico</h2>
+    <div id="eqHist"></div>
   </section>
 
   <p class="fonte" id="fonte"></p>
@@ -430,7 +500,7 @@ function renderPessoa() {
   meus.forEach(x => turnos(k, p.div.id, x.d).forEach(t => t.nomes.forEach(nm => { if (nm !== p.nm && nm !== VAGO) parceiros[nm] = (parceiros[nm] || 0) + 1; })));
   const top = Object.entries(parceiros).sort((a, b) => b[1] - a[1]).slice(0, 4);
   $("who").innerHTML = `<small><i style="background:${p.div.cor}"></i>${esc(p.div.grupo)} · ${esc(p.div.nome)}</small><h2>${esc(p.nm)}</h2>
-    <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}${meus.some(x => x.ac4) ? `<div><b>${meus.filter(x => x.ac4).length}</b>em hora extra (AC4)</div>` : ""}</div>
+    <div class="stats"><div><b>${meus.length}</b>plantões em ${esc(MES[+k.slice(5) - 1])}</div><div><b>${horas}h</b>de escala</div>${Object.entries(c).map(([t, v]) => `<div><b>${v}</b>de ${esc(t)}</div>`).join("")}${meus.some(x => x.ac4) ? `<div><b>${meus.filter(x => x.ac4).length}</b>em hora extra (AC4)</div>` : ""}${EQ.ativo && EQ.grupos.includes(p.div.id) ? (n => `<div><b>${n}</b>${n === 1 ? "vez" : "vezes"} dirigindo em ${EQ.janelaDias} dias</div>`)(eqReg.filter(r => r.p === p.id && r.alvo && r.ts >= Date.now() - EQ.janelaDias * 864e5).length) : ""}</div>
     ${p.dias.some(x => x.tipo === "oc" || x.tipo === "laudo") ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px"><b class="chip oc">Ocorrência</b> cor cheia · <b class="chip laudo">Laudo</b> tracejado</p>` : ""}${p.dias.some(x => x.tipo === "noite") ? `<p style="font-size:14px;color:var(--mut);margin:0 0 8px">Tom mais escuro: plantão noturno, das 19h às 7h.</p>` : ""}${meus.length ? "" : `<p style="color:var(--mut);margin:0 0 10px">Sem plantões cadastrados em ${esc(nomeMes(k))}.</p>`}<div class="cal">${cal}</div>
     <p style="color:var(--mut);font-size:14px;margin:10px 0 0">Toque em qualquer dia para ver quem está de plantão nessa data.</p>
     ${top.length ? `<p style="color:var(--mut);font-size:15px;margin-top:14px">Mais vezes no mesmo dia, na mesma divisão: ${top.map(([nm, v]) => `<b style="color:var(--ink)">${esc(nm)}</b> (${v})`).join(", ")}</p>` : ""}`;
@@ -443,6 +513,158 @@ $("lista").onclick = e => { const b = e.target.closest("button"); if (b) { pesso
 $("who").onclick = e => { const a = e.target.closest("a[data-d]"); if (a) sel.d = +a.dataset.d; };
 function guardar() { try { localStorage.setItem("plantao-pessoa", pessoaSel); } catch (e) {} }
 
+/* ---- visão Compor equipe: perito que dirige quando não há condutor nem fotógrafo na base ---- */
+/* Regras em dados.js (ESCALAS.equipe). Nesta versão os registros ficam no aparelho (teste);
+   a versão final grava em planilha compartilhada, trocando só eqSalvar/eqReg. */
+const EQ = Object.assign({ativo: false, teste: false, janelaDias: 180, grupos: ["hom", "pat", "tra", "seeng", "iml"], ordem: ["saidasHoje", "composicoes", "ultima", "nome"]}, E.equipe || {});
+const EQK = "plantao-equipe-teste";
+let eqReg = [];
+try { eqReg = JSON.parse(localStorage.getItem(EQK) || "[]"); } catch (e) {}
+const eqSalvar = () => { try { localStorage.setItem(EQK, JSON.stringify(eqReg)); } catch (e) {} };
+let eqMesa = false, eqG = null, eqPend = null, eqErro = "";
+try { eqMesa = sessionStorage.getItem("plantao-mesa") === "1"; } catch (e) {}
+const goMs = (y, m, d, h) => Date.UTC(y, m - 1, d, h + 3); /* Goiás = UTC-3 */
+const fmtH = new Intl.DateTimeFormat("pt-BR", {timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
+const fmtD = new Intl.DateTimeFormat("pt-BR", {timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit"});
+const eqHora = ts => fmtH.format(new Date(ts)).replace(":", "h");
+const eqDia = ts => fmtD.format(new Date(ts));
+const divDe = id => DIV.find(x => x.id === id) || {id, nome: id, cor: "#888"};
+const vezes = n => n + (n === 1 ? " vez" : " vezes");
+
+/* quem está com turno em andamento agora nas divisões pedidas */
+function deServico(ids, f) {
+  const g = agoraGO(), agoraMs = Date.UTC(g.year, g.month - 1, g.day, g.hour, g.minute), out = new Map();
+  for (const back of [1, 0]) {
+    const dt = new Date(Date.UTC(g.year, g.month - 1, g.day - back));
+    const k = dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1), d = dt.getUTCDate();
+    if (!M[k]) continue;
+    for (const x of DIV) if (ids.includes(x.id)) for (const t of turnos(k, x.id, d)) {
+      const j = janela(t); if (!j || (f && !f(t))) continue;
+      const ini = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), d, j[0]), fim = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), d, j[1]);
+      if (agoraMs >= ini && agoraMs < fim) for (const nm of t.nomes) if (nm !== VAGO) out.set(x.id + "|" + nm, {id: x.id + "|" + nm, nm, x, t});
+    }
+  }
+  return [...out.values()];
+}
+/* números de um perito: saídas no plantão de hoje (7h às 7h), vezes que dirigiu na janela, última vez, saída em aberto */
+function eqNum(id, now, ini) {
+  let saidas = 0, comp = 0, ultima = 0, fora = null;
+  for (const r of eqReg) if (r.p === id) {
+    if (r.ts >= ini) { saidas++; if (!r.volta) fora = r; }
+    if (r.alvo && r.ts >= now - EQ.janelaDias * 864e5) { comp++; if (r.ts > ultima) ultima = r.ts; }
+  }
+  return {saidas, comp, ultima, fora};
+}
+const EQCMP = {
+  saidasHoje: (a, b) => a.n.saidas - b.n.saidas,
+  composicoes: (a, b) => a.n.comp - b.n.comp,
+  ultima: (a, b) => a.n.ultima - b.n.ultima,
+  nome: (a, b) => a.nm.localeCompare(b.nm, "pt")
+};
+const eqOrdem = (a, b) => { for (const c of EQ.ordem) { const v = EQCMP[c] ? EQCMP[c](a, b) : 0; if (v) return v; } return 0; };
+const eqUlt = (n, now) => !n.ultima ? "nunca dirigiu" : (d => d < 1 ? "dirigiu hoje" : "há " + d + (d === 1 ? " dia" : " dias"))(Math.floor((now - n.ultima) / 864e5));
+
+function renderMesa() {
+  $("eqMesa").innerHTML = eqMesa
+    ? `<span class="ok">Registro liberado para a mesa</span><button data-a="sair" class="mini">Bloquear</button>`
+    : `<input type="password" id="eqSenha" placeholder="Senha da mesa" aria-label="Senha da mesa" autocomplete="off" inputmode="numeric" style="width:170px"><button data-a="entrar">Liberar registro</button>${eqErro ? `<p class="erro">${esc(eqErro)}</p>` : ""}`;
+}
+function renderEquipe() {
+  const g = agoraGO(), now = Date.now(), ini = goMs(g.year, g.month, g.day - (g.hour < INICIO ? 1 : 0), INICIO);
+  const per = deServico(EQ.grupos, t => t.tipo !== "laudo").map(p => ({...p, n: eqNum(p.id, now, ini)})).sort(eqOrdem);
+  const con = deServico(["con"]), fot = deServico(["fot"]);
+  const lista = (a, um, varios) => a.length ? `${a.length} ${a.length === 1 ? um : varios} (${a.map(p => esc(p.nm)).join(", ")})` : `nenhum ${um}`;
+  $("eqTeste").hidden = !EQ.teste;
+  $("eqCtx").innerHTML = `${pad(g.hour)}:${pad(g.minute)} de ${SEM[new Date(Date.UTC(g.year, g.month - 1, g.day)).getUTCDay()]}, ${pad(g.day)}/${pad(g.month)}. Na escala agora: ${lista(con, "condutor", "condutores")} e ${lista(fot, "fotógrafo", "fotógrafos")}.` +
+    (!con.length && !fot.length ? ` <strong>Sem condutor e sem fotógrafo na escala: toda ocorrência depende de um perito para dirigir.</strong>` : !fot.length ? ` <strong>Sem fotógrafo na escala: se os condutores saírem, um perito dirige.</strong>` : "");
+
+  /* de quem é a vez */
+  const grupos = DIV.filter(x => EQ.grupos.includes(x.id));
+  let h = `<p class="eq-q">A ocorrência é de qual grupo?</p><div class="eq-grupos">${grupos.map(x => `<button data-a="grupo" data-g="${x.id}" aria-pressed="${eqG === x.id}" style="--c:${x.cor}">${esc(x.nome)}</button>`).join("")}</div>`;
+  if (eqG) {
+    const cand = per.filter(p => p.x.id !== eqG), disp = cand.filter(p => !p.n.fora), alvo = divDe(eqG).nome;
+    if (!disp.length) {
+      h += `<div class="alerta" role="alert"><b>Nenhum perito disponível na base</b><span>Entre em contato com o coordenador para definir quem dirige para ${esc(alvo)}.</span></div>`;
+    } else {
+      const v = disp[0];
+      h += `<div class="vez"><div><div class="lbl">Vez de dirigir para ${esc(alvo)}</div><div class="nome">${esc(v.nm)}</div><div class="porque"><i style="background:${v.x.cor}"></i>${esc(v.x.nome)} · ${v.n.saidas} ${v.n.saidas === 1 ? "saída" : "saídas"} hoje · dirigiu ${vezes(v.n.comp)} em ${EQ.janelaDias} dias · ${eqUlt(v.n, now)}</div></div>${eqMesa ? `<button class="forte" data-a="dirige" data-p="${esc(v.id)}">Registrar: ${esc(v.nm)} vai dirigir</button>` : ""}</div>`;
+    }
+    if (cand.length) {
+      h += `<ol class="fila"><li class="cab"><span></span><span>Perito</span><span>Saídas hoje</span><span>Dirigiu em ${EQ.janelaDias} dias</span><span>Última vez</span><span></span></li>`;
+      let pos = 0;
+      for (const p of cand) {
+        pos++;
+        const fora = p.n.fora, prim = disp[0] && p.id === disp[0].id;
+        h += `<li class="${fora ? "fora" : ""}"><span class="pos">${pos}</span><span class="quem"><b>${esc(p.nm)}</b><small><i style="background:${p.x.cor}"></i>${esc(p.x.nome)}</small></span>
+          <span class="n"><small>Saídas hoje: </small>${p.n.saidas}</span><span class="n"><small>Dirigiu em ${EQ.janelaDias} dias: </small>${p.n.comp}</span><span class="n"><small>Última vez: </small>${eqUlt(p.n, now)}</span>
+          <span class="ac">${fora ? `Em ocorrência desde ${eqHora(fora.ts)} · pulado` : prim ? `<b style="color:var(--red)">É a vez</b>` : eqMesa ? `<button class="mini" data-a="outro" data-p="${esc(p.id)}">Vai este</button>` : "Aguarda"}</span></li>`;
+        if (eqPend === p.id) h += `<li class="motivo"><input id="eqMotivo" placeholder="Motivo de não seguir a ordem (obrigatório)" aria-label="Motivo de não seguir a ordem" maxlength="120"><button class="mini forte" data-a="confirma" data-p="${esc(p.id)}">Confirmar</button><button class="mini" data-a="cancela">Cancelar</button></li>`;
+      }
+      h += "</ol>";
+    }
+  } else h += `<p class="eq-dica" style="margin-top:10px">Escolha o grupo que recebeu a ocorrência para ver de quem é a vez. Peritos do próprio grupo não entram na fila.</p>`;
+  $("eqPede").innerHTML = h;
+
+  /* quadro da base */
+  $("eqBase").innerHTML = grupos.map(x => {
+    const kk = g.year + "-" + pad(g.month), ok = !!(M[kk] || {})[x.id], ps = per.filter(p => p.x.id === x.id).sort((a, b) => a.nm.localeCompare(b.nm, "pt"));
+    const corpo = !ok ? `<div class="vazio">Escala de ${esc(nomeMes(kk))} não cadastrada</div>` : !ps.length ? `<div class="vazio">Nenhum perito de ocorrência neste horário</div>`
+      : ps.map(p => { const f = p.n.fora; return `<div class="p${f ? " fora" : ""}"><div><b>${esc(p.nm)}</b><small>${f ? `<span class="st">Em ocorrência</span> desde ${eqHora(f.ts)}${f.alvo ? " · dirigindo para " + esc(divDe(f.alvo).nome) : ""}` : "Na base"} · ${p.n.saidas} ${p.n.saidas === 1 ? "saída" : "saídas"} hoje</small></div>${eqMesa ? (f ? `<button class="mini forte" data-a="voltou" data-r="${esc(f.id)}">Voltou</button>` : `<button class="mini" data-a="saiu" data-p="${esc(p.id)}">Saiu</button>`) : ""}</div>`; }).join("");
+    return `<article class="card${ok ? "" : " pend"}" style="--c:${x.cor}"><h3><i style="background:${x.cor}"></i>${esc(x.nome)}</h3><div class="sub">${esc(x.sigla)}</div>${corpo}</article>`;
+  }).join("");
+
+  /* histórico */
+  const mesIni = goMs(g.year, g.month, 1, 0), jan = now - EQ.janelaDias * 864e5, tab = new Map();
+  for (const p of per) tab.set(p.id, {nm: p.nm, div: p.x.id, mes: 0, jan: 0, hoje: p.n.saidas});
+  for (const r of eqReg) {
+    if (r.ts < jan) continue;
+    if (!tab.has(r.p)) tab.set(r.p, {nm: r.nm, div: r.div, mes: 0, jan: 0, hoje: 0});
+    if (r.alvo) { tab.get(r.p).jan++; if (r.ts >= mesIni) tab.get(r.p).mes++; }
+  }
+  const linhas = [...tab.values()].sort((a, b) => b.jan - a.jan || b.mes - a.mes || a.nm.localeCompare(b.nm, "pt"));
+  const regs = eqReg.filter(r => r.ts >= jan).sort((a, b) => b.ts - a.ts);
+  $("eqHist").innerHTML = (linhas.length ? `<div class="scroll" style="margin-block:10px 18px"><table><thead><tr><th>Perito</th><th>Grupo</th><th class="nr">Dirigiu em ${esc(MES[g.month - 1])}</th><th class="nr">Dirigiu em ${EQ.janelaDias} dias</th><th class="nr">Saídas hoje</th></tr></thead><tbody>${linhas.map(l => `<tr><th>${esc(l.nm)}</th><td>${esc(divDe(l.div).nome)}</td><td class="nr">${l.mes}</td><td class="nr">${l.jan}</td><td class="nr">${l.hoje}</td></tr>`).join("")}</tbody></table></div>` : "") +
+    (regs.length ? `<ul class="reg">${regs.slice(0, 80).map(r => `<li><span><time>${eqDia(r.ts)} ${eqHora(r.ts)}</time><b>${esc(r.nm)}</b> (${esc(divDe(r.div).nome)}) ${r.alvo ? `dirigiu para <b>${esc(divDe(r.alvo).nome)}</b>` : "saiu em ocorrência do próprio grupo"}${r.volta ? ` · voltou ${eqHora(r.volta)}` : ""}${r.motivo ? ` · fora da ordem: ${esc(r.motivo)}` : ""}</span>${eqMesa ? `<button class="mini" data-a="apaga" data-r="${esc(r.id)}" aria-label="Apagar registro de ${esc(r.nm)}">Apagar</button>` : ""}</li>`).join("")}</ul>`
+      : `<p class="eq-dica">Nenhuma saída registrada nos últimos ${EQ.janelaDias} dias. A contagem começa do zero para todos.</p>`);
+}
+function eqNova(id, alvo, motivo) {
+  const i = id.indexOf("|");
+  eqReg.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p: id, div: id.slice(0, i), nm: id.slice(i + 1), ts: Date.now(), volta: null, alvo: alvo || null, motivo: motivo || null});
+  eqSalvar();
+}
+function eqEntrar() {
+  const v = ($("eqSenha") || {}).value || "";
+  if (EQ.senhaTeste && v === String(EQ.senhaTeste)) { eqMesa = true; eqErro = ""; try { sessionStorage.setItem("plantao-mesa", "1"); } catch (e) {} }
+  else eqErro = "Senha incorreta.";
+  renderMesa(); renderEquipe();
+  if (!eqMesa && $("eqSenha")) $("eqSenha").focus();
+}
+$("v-equipe").onclick = e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const a = b.dataset.a;
+  if (a === "entrar") return eqEntrar();
+  if (a === "grupo") { eqG = eqG === b.dataset.g ? null : b.dataset.g; eqPend = null; }
+  else if (a === "limpar") { eqReg = []; eqSalvar(); eqPend = null; }
+  else if (a === "sair") { eqMesa = false; eqPend = null; try { sessionStorage.removeItem("plantao-mesa"); } catch (e) {} renderMesa(); }
+  else if (!eqMesa) return;
+  else if (a === "saiu") eqNova(b.dataset.p, null);
+  else if (a === "voltou") { const r = eqReg.find(x => x.id === b.dataset.r); if (r) { r.volta = Date.now(); eqSalvar(); } }
+  else if (a === "dirige") { eqNova(b.dataset.p, eqG); eqPend = null; }
+  else if (a === "outro") eqPend = eqPend === b.dataset.p ? null : b.dataset.p;
+  else if (a === "cancela") eqPend = null;
+  else if (a === "confirma") { const m = ($("eqMotivo").value || "").trim(); if (!m) { $("eqMotivo").focus(); return; } eqNova(b.dataset.p, eqG, m); eqPend = null; }
+  else if (a === "apaga") { eqReg = eqReg.filter(x => x.id !== b.dataset.r); eqSalvar(); }
+  renderEquipe();
+  if (eqPend && $("eqMotivo")) $("eqMotivo").focus();
+};
+$("v-equipe").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (e.target.id === "eqSenha") eqEntrar();
+  if (e.target.id === "eqMotivo") { const b = $("v-equipe").querySelector('button[data-a="confirma"]'); if (b) b.click(); }
+});
+setInterval(() => { if (vista === "equipe" && !eqPend) renderEquipe(); }, 60000);
+$("tabEq").hidden = !EQ.ativo;
+
 /* ---- fontes e rotas ---- */
 function renderFonte() {
   const f = (E.meses[sel.k] || {}).fontes || {};
@@ -451,13 +673,14 @@ function renderFonte() {
 let vista = "dia";
 function rota() {
   const h = location.hash.replace("#", "");
-  vista = ["dia", "mes", "servidor"].includes(h) ? h : "dia";
-  for (const v of ["dia", "mes", "servidor"]) $("v-" + v).hidden = v !== vista;
+  vista = ["dia", "mes", "servidor"].concat(EQ.ativo ? ["equipe"] : []).includes(h) ? h : "dia";
+  for (const v of ["dia", "mes", "servidor", "equipe"]) $("v-" + v).hidden = v !== vista;
   document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === vista ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (!meses.length) { $("aviso").textContent = "Nenhuma escala cadastrada."; $("aviso").hidden = false; return; }
   if (vista === "dia") renderDia();
   if (vista === "mes") renderMes();
   if (vista === "servidor") renderPessoa();
+  if (vista === "equipe") { renderMesa(); renderEquipe(); }
   renderFonte();
 }
 window.addEventListener("hashchange", () => { rota(); window.scrollTo(0, 0); });
