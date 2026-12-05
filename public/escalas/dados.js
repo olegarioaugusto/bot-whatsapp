@@ -16,12 +16,13 @@ window.ESCALAS = {
      grupos: divisões cujos peritos de ocorrência concorrem (laudo nunca entra).
      ordem: critérios de desempate, do mais forte ao mais fraco:
        saidasHoje (menos saídas da base no plantão do dia), composicoes (dirigiu menos vezes na janela),
-       ultima (há mais tempo sem dirigir), nome (ordem alfabética). */
+       ultima (há mais tempo sem dirigir), saidasJanela (menos saídas da base na janela),
+       rodizio (ordem alfabética circular, começando depois do último que dirigiu), nome (alfabética simples). */
   equipe: {
     ativo: false,
     janelaDias: 180,
     grupos: ["hom", "pat", "tra", "seeng", "iml"],
-    ordem: ["saidasHoje", "composicoes", "ultima", "nome"]
+    ordem: ["saidasHoje", "composicoes", "ultima", "saidasJanela", "rodizio"]
   },
   divisoes: [
     { id: "hom", nome: "Homicídios", grupo: "Peritos Criminais", sigla: "DPCV", cor: "#d0021b" },

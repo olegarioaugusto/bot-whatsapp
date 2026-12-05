@@ -119,6 +119,7 @@ button.forte:hover{background:var(--ink);filter:brightness(1.25)}
 .fila .quem small i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
 .fila .n{font-variant-numeric:tabular-nums}
 .fila .n small{display:none;color:var(--mut)}
+.fila .n i{font-style:normal;color:var(--mut);font-size:13px}
 .fila .ac{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .fila li.fora{color:var(--mut)}
 .fila li.fora .pos{color:var(--mut);font-weight:500}
@@ -516,12 +517,12 @@ function guardar() { try { localStorage.setItem("plantao-pessoa", pessoaSel); } 
 /* ---- visão Compor equipe: perito que dirige quando não há condutor nem fotógrafo na base ---- */
 /* Regras em dados.js (ESCALAS.equipe). Nesta versão os registros ficam no aparelho (teste);
    a versão final grava em planilha compartilhada, trocando só eqSalvar/eqReg. */
-const EQ = Object.assign({ativo: false, teste: false, janelaDias: 180, grupos: ["hom", "pat", "tra", "seeng", "iml"], ordem: ["saidasHoje", "composicoes", "ultima", "nome"]}, E.equipe || {});
+const EQ = Object.assign({ativo: false, teste: false, janelaDias: 180, grupos: ["hom", "pat", "tra", "seeng", "iml"], ordem: ["saidasHoje", "composicoes", "ultima", "saidasJanela", "rodizio"]}, E.equipe || {});
 const EQK = "plantao-equipe-teste";
 let eqReg = [];
 try { eqReg = JSON.parse(localStorage.getItem(EQK) || "[]"); } catch (e) {}
 const eqSalvar = () => { try { localStorage.setItem(EQK, JSON.stringify(eqReg)); } catch (e) {} };
-let eqMesa = false, eqG = null, eqPend = null, eqErro = "";
+let eqMesa = false, eqG = null, eqPend = null, eqErro = "", eqUltNome = "";
 try { eqMesa = sessionStorage.getItem("plantao-mesa") === "1"; } catch (e) {}
 const goMs = (y, m, d, h) => Date.UTC(y, m - 1, d, h + 3); /* Goiás = UTC-3 */
 const fmtH = new Intl.DateTimeFormat("pt-BR", {timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23"});
@@ -548,17 +549,21 @@ function deServico(ids, f) {
 }
 /* números de um perito: saídas no plantão de hoje (7h às 7h), vezes que dirigiu na janela, última vez, saída em aberto */
 function eqNum(id, now, ini) {
-  let saidas = 0, comp = 0, ultima = 0, fora = null;
+  let saidas = 0, comp = 0, ultima = 0, tot = 0, fora = null;
   for (const r of eqReg) if (r.p === id) {
     if (r.ts >= ini) { saidas++; if (!r.volta) fora = r; }
+    if (r.ts >= now - EQ.janelaDias * 864e5) tot++;
     if (r.alvo && r.ts >= now - EQ.janelaDias * 864e5) { comp++; if (r.ts > ultima) ultima = r.ts; }
   }
-  return {saidas, comp, ultima, fora};
+  return {saidas, comp, ultima, tot, fora};
 }
 const EQCMP = {
   saidasHoje: (a, b) => a.n.saidas - b.n.saidas,
   composicoes: (a, b) => a.n.comp - b.n.comp,
   ultima: (a, b) => a.n.ultima - b.n.ultima,
+  saidasJanela: (a, b) => a.n.tot - b.n.tot,
+  /* rodízio circular: ordem alfabética que começa logo depois do último que dirigiu */
+  rodizio: (a, b) => { const r = p => eqUltNome && p.nm.localeCompare(eqUltNome, "pt") <= 0 ? 1 : 0; return r(a) - r(b) || a.nm.localeCompare(b.nm, "pt") || a.x.nome.localeCompare(b.x.nome, "pt"); },
   nome: (a, b) => a.nm.localeCompare(b.nm, "pt")
 };
 const eqOrdem = (a, b) => { for (const c of EQ.ordem) { const v = EQCMP[c] ? EQCMP[c](a, b) : 0; if (v) return v; } return 0; };
@@ -571,6 +576,7 @@ function renderMesa() {
 }
 function renderEquipe() {
   const g = agoraGO(), now = Date.now(), ini = goMs(g.year, g.month, g.day - (g.hour < INICIO ? 1 : 0), INICIO);
+  eqUltNome = (eqReg.filter(r => r.alvo && r.ts >= now - EQ.janelaDias * 864e5).sort((a, b) => b.ts - a.ts)[0] || {}).nm || "";
   const per = deServico(EQ.grupos, t => t.tipo !== "laudo").map(p => ({...p, n: eqNum(p.id, now, ini)})).sort(eqOrdem);
   const con = deServico(["con"]), fot = deServico(["fot"]);
   const lista = (a, um, varios) => a.length ? `${a.length} ${a.length === 1 ? um : varios} (${a.map(p => esc(p.nm)).join(", ")})` : `nenhum ${um}`;
@@ -596,7 +602,7 @@ function renderEquipe() {
         pos++;
         const fora = p.n.fora, prim = disp[0] && p.id === disp[0].id;
         h += `<li class="${fora ? "fora" : ""}"><span class="pos">${pos}</span><span class="quem"><b>${esc(p.nm)}</b><small><i style="background:${p.x.cor}"></i>${esc(p.x.nome)}</small></span>
-          <span class="n"><small>Saídas hoje: </small>${p.n.saidas}</span><span class="n"><small>Dirigiu em ${EQ.janelaDias} dias: </small>${p.n.comp}</span><span class="n"><small>Última vez: </small>${eqUlt(p.n, now)}</span>
+          <span class="n"><small>Saídas hoje: </small>${p.n.saidas}<i> · ${p.n.tot} em ${EQ.janelaDias} dias</i></span><span class="n"><small>Dirigiu em ${EQ.janelaDias} dias: </small>${p.n.comp}</span><span class="n"><small>Última vez: </small>${eqUlt(p.n, now)}</span>
           <span class="ac">${fora ? `Em ocorrência desde ${eqHora(fora.ts)} · pulado` : prim ? `<b style="color:var(--red)">É a vez</b>` : eqMesa ? `<button class="mini" data-a="outro" data-p="${esc(p.id)}">Vai este</button>` : "Aguarda"}</span></li>`;
         if (eqPend === p.id) h += `<li class="motivo"><input id="eqMotivo" placeholder="Motivo de não seguir a ordem (obrigatório)" aria-label="Motivo de não seguir a ordem" maxlength="120"><button class="mini forte" data-a="confirma" data-p="${esc(p.id)}">Confirmar</button><button class="mini" data-a="cancela">Cancelar</button></li>`;
       }
@@ -615,15 +621,16 @@ function renderEquipe() {
 
   /* histórico */
   const mesIni = goMs(g.year, g.month, 1, 0), jan = now - EQ.janelaDias * 864e5, tab = new Map();
-  for (const p of per) tab.set(p.id, {nm: p.nm, div: p.x.id, mes: 0, jan: 0, hoje: p.n.saidas});
+  for (const p of per) tab.set(p.id, {nm: p.nm, div: p.x.id, mes: 0, jan: 0, tot: 0, hoje: p.n.saidas});
   for (const r of eqReg) {
     if (r.ts < jan) continue;
-    if (!tab.has(r.p)) tab.set(r.p, {nm: r.nm, div: r.div, mes: 0, jan: 0, hoje: 0});
+    if (!tab.has(r.p)) tab.set(r.p, {nm: r.nm, div: r.div, mes: 0, jan: 0, tot: 0, hoje: 0});
+    tab.get(r.p).tot++;
     if (r.alvo) { tab.get(r.p).jan++; if (r.ts >= mesIni) tab.get(r.p).mes++; }
   }
   const linhas = [...tab.values()].sort((a, b) => b.jan - a.jan || b.mes - a.mes || a.nm.localeCompare(b.nm, "pt"));
   const regs = eqReg.filter(r => r.ts >= jan).sort((a, b) => b.ts - a.ts);
-  $("eqHist").innerHTML = (linhas.length ? `<div class="scroll" style="margin-block:10px 18px"><table><thead><tr><th>Perito</th><th>Grupo</th><th class="nr">Dirigiu em ${esc(MES[g.month - 1])}</th><th class="nr">Dirigiu em ${EQ.janelaDias} dias</th><th class="nr">Saídas hoje</th></tr></thead><tbody>${linhas.map(l => `<tr><th>${esc(l.nm)}</th><td>${esc(divDe(l.div).nome)}</td><td class="nr">${l.mes}</td><td class="nr">${l.jan}</td><td class="nr">${l.hoje}</td></tr>`).join("")}</tbody></table></div>` : "") +
+  $("eqHist").innerHTML = (linhas.length ? `<div class="scroll" style="margin-block:10px 18px"><table><thead><tr><th>Perito</th><th>Grupo</th><th class="nr">Dirigiu em ${esc(MES[g.month - 1])}</th><th class="nr">Dirigiu em ${EQ.janelaDias} dias</th><th class="nr">Saídas em ${EQ.janelaDias} dias</th><th class="nr">Saídas hoje</th></tr></thead><tbody>${linhas.map(l => `<tr><th>${esc(l.nm)}</th><td>${esc(divDe(l.div).nome)}</td><td class="nr">${l.mes}</td><td class="nr">${l.jan}</td><td class="nr">${l.tot}</td><td class="nr">${l.hoje}</td></tr>`).join("")}</tbody></table></div>` : "") +
     (regs.length ? `<ul class="reg">${regs.slice(0, 80).map(r => `<li><span><time>${eqDia(r.ts)} ${eqHora(r.ts)}</time><b>${esc(r.nm)}</b> (${esc(divDe(r.div).nome)}) ${r.alvo ? `dirigiu para <b>${esc(divDe(r.alvo).nome)}</b>` : "saiu em ocorrência do próprio grupo"}${r.volta ? ` · voltou ${eqHora(r.volta)}` : ""}${r.motivo ? ` · fora da ordem: ${esc(r.motivo)}` : ""}</span>${eqMesa ? `<button class="mini" data-a="apaga" data-r="${esc(r.id)}" aria-label="Apagar registro de ${esc(r.nm)}">Apagar</button>` : ""}</li>`).join("")}</ul>`
       : `<p class="eq-dica">Nenhuma saída registrada nos últimos ${EQ.janelaDias} dias. A contagem começa do zero para todos.</p>`);
 }
