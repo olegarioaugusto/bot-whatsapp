@@ -24,6 +24,36 @@ window.ESCALAS = {
     grupos: ["hom", "pat", "tra", "seeng", "iml"],
     ordem: ["saidasHoje", "composicoes", "ultima", "saidasJanela", "rodizio"]
   },
+  /* Aba Passo a passo. Cada item tem "t" (título) e um destes:
+     "url" (link), "notas" (linhas de texto) ou "pares" (lista nome - código). */
+  passos: {
+    titulo: "Passo a passo Homicídios",
+    itens: [
+      { t: "Troca de serviço", url: "https://bit.ly/4gbG5Li" },
+      { t: "Resposta Pendências - PROJUDI", url: "https://bit.ly/ProJd" },
+      { t: "RAI Escala", url: "https://bit.ly/4jvQd2x" },
+      { t: "Férias", url: "https://bit.ly/4Bim26k" },
+      { t: "Licença Capacitação", url: "https://bit.ly/Capc" },
+      { t: "Atestado Médico", url: "https://bit.ly/3Xfhvmp" },
+      { t: "RG Legado", url: "https://bit.ly/3Y9FFin" },
+      { t: "Recadastramento Anual", url: "https://bit.ly/49GFKfW" },
+      { t: "Bluestar", notas: [
+        "O kit para realização do exame se encontra no armário trancado do atendimento.",
+        "ATENÇÃO: SEMPRE que usar um kit, informar imediatamente ao Coordenador, juntamente com o PDF da requisição do ODIN, para que novos kits sejam solicitados."
+      ] },
+      { t: "SEI Reuniões", notas: [
+        "202500016043797 – O SEI apresenta as atas de reuniões realizadas na Divisão a partir de Outubro/2025."
+      ] },
+      { t: "Unidades SEI DPCI", pares: [
+        ["Homicídios", "24133"],
+        ["DPLC", "24132"],
+        ["Gerência", "24035"],
+        ["Apoio RH", "24121"],
+        ["RH", "24159"],
+        ["Central de trâmite de ofícios", "24123"]
+      ] }
+    ]
+  },
   divisoes: [
     { id: "hom", nome: "Homicídios", grupo: "Peritos Criminais", sigla: "DPCV", cor: "#d0021b" },
     { id: "pat", nome: "Patrimônio", grupo: "Peritos Criminais", sigla: "DPVL", cor: "#1d5fd1" },

@@ -87,6 +87,27 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .nm{font-weight:600;font-size:16px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 13%,transparent);text-decoration:none;color:var(--ink)}
 .nm:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
 .nm.vago{font-weight:500;font-style:italic;color:var(--mut)}
+/* ---- Passo a passo ---- */
+.passos{list-style:none;margin:6px 0 40px;padding:0;border-top:3px solid var(--ink)}
+.passos>li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 18px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.passos a.ir{align-self:center}
+.passos .n{font-stretch:125%;font-weight:800;font-size:34px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.passos h3{margin:0;font-size:19px;font-stretch:112%;font-weight:800;line-height:1.2}
+.passos h3 a{color:inherit;text-decoration:none}
+.passos h3 a:hover{text-decoration:underline}
+.passos .u{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.passos a.ir{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:8px;font-weight:600;text-decoration:none;color:var(--bg);background:var(--ink)}
+.passos a.ir:hover{filter:brightness(1.25)}
+.passos p{margin:6px 0 0;font-size:15px;max-width:75ch}
+.passos p.av{border-left:4px solid var(--red);padding-left:10px;font-weight:600}
+.passos dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:8px 0 0;font-size:15px;width:fit-content;max-width:100%}
+.passos dt{color:var(--mut)}
+.passos dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;user-select:all}
+@media(max-width:600px){
+  .passos>li{grid-template-columns:44px minmax(0,1fr)}
+  .passos .n{font-size:26px}
+  .passos a.ir{grid-column:2;justify-self:start}
+}
 /* ---- Compor equipe ---- */
 .eq-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;padding-block:20px 12px}
 .eq-top .when span{display:block;max-width:70ch}
@@ -211,6 +232,7 @@ td.pp{color:var(--mut)}
       <a href="#dia" data-v="dia">Dia</a>
       <a href="#mes" data-v="mes">Mês inteiro</a>
       <a href="#servidor" data-v="servidor">Por servidor</a>
+      <a href="#passos" data-v="passos" id="tabPa" hidden>Passo a passo</a>
       <a href="#equipe" data-v="equipe" id="tabEq" hidden>Compor equipe</a>
     </nav>
     <p class="aviso" id="aviso" hidden></p>
@@ -255,6 +277,11 @@ td.pp{color:var(--mut)}
         <div class="who" id="who"></div>
       </div>
     </div>
+  </section>
+
+  <section id="v-passos" hidden>
+    <div class="eq-top"><div class="when"><b id="paTit">Passo a passo</b><span>Roteiros e referências do dia a dia. Toque em Abrir para ver o roteiro.</span></div></div>
+    <ol class="passos" id="paLista"></ol>
   </section>
 
   <section id="v-equipe" class="eq" hidden>
@@ -672,6 +699,22 @@ $("v-equipe").addEventListener("keydown", e => {
 setInterval(() => { if (vista === "equipe" && !eqPend) renderEquipe(); }, 60000);
 $("tabEq").hidden = !EQ.ativo;
 
+/* ---- visão Passo a passo (conteúdo em dados.js, ESCALAS.passos) ---- */
+const PA = E.passos && (E.passos.itens || []).length ? E.passos : null;
+$("tabPa").hidden = !PA;
+if (PA) {
+  $("paTit").textContent = PA.titulo || "Passo a passo";
+  const seguro = u => /^https:\/\//.test(u || "");
+  $("paLista").innerHTML = PA.itens.map((it, i) => {
+    const link = seguro(it.url);
+    return `<li><span class="n">${i + 1}</span><div><h3>${link ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.t)}</a>` : esc(it.t)}</h3>` +
+      (link ? `<div class="u">${esc(it.url.replace(/^https:\/\//, ""))}</div>` : "") +
+      (it.notas || []).map(n => `<p class="${/^ATENÇÃO/i.test(n) ? "av" : ""}">${esc(n)}</p>`).join("") +
+      (it.pares ? `<dl>${it.pares.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : "") +
+      `</div>${link ? `<a class="ir" href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(it.t)}">Abrir</a>` : ""}</li>`;
+  }).join("");
+}
+
 /* ---- fontes e rotas ---- */
 function renderFonte() {
   const f = (E.meses[sel.k] || {}).fontes || {};
@@ -680,8 +723,9 @@ function renderFonte() {
 let vista = "dia";
 function rota() {
   const h = location.hash.replace("#", "");
-  vista = ["dia", "mes", "servidor"].concat(EQ.ativo ? ["equipe"] : []).includes(h) ? h : "dia";
-  for (const v of ["dia", "mes", "servidor", "equipe"]) $("v-" + v).hidden = v !== vista;
+  vista = ["dia", "mes", "servidor"].concat(PA ? ["passos"] : [], EQ.ativo ? ["equipe"] : []).includes(h) ? h : "dia";
+  for (const v of ["dia", "mes", "servidor", "passos", "equipe"]) $("v-" + v).hidden = v !== vista;
+  $("fonte").hidden = vista === "passos";
   document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.v === vista ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (!meses.length) { $("aviso").textContent = "Nenhuma escala cadastrada."; $("aviso").hidden = false; return; }
   if (vista === "dia") renderDia();
