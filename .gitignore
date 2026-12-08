@@ -1,3 +1,4 @@
-# Telas dos roteiros do Passo a passo: ficam fora do repositorio (publico).
-# O app mostra os roteiros so com o texto quando elas nao estao presentes.
+# Telas dos roteiros e texto das atas de reuniao: ficam fora do repositorio (publico).
+# Sem esses arquivos o app mostra os roteiros so com o texto e o item das atas sem a pagina.
 public/escalas/passos/
+public/escalas/atas.js

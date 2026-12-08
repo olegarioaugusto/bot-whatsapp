@@ -26,7 +26,8 @@ window.ESCALAS = {
   },
   /* Aba Passo a passo. Cada item tem "t" (título) e um destes:
      "url" (link do PDF original), "notas" (linhas de texto) ou "pares" (lista nome - código).
-     "id" liga o item ao roteiro transcrito em passos.js, que abre dentro do app. */
+     "id" liga o item ao roteiro transcrito em passos.js, que abre dentro do app.
+     O id "atas" abre a página das atas de reunião (conteúdo em atas.js, que fica fora do repositório). */
   passos: {
     titulo: "Passo a passo Homicídios",
     itens: [
@@ -44,7 +45,7 @@ window.ESCALAS = {
       ] },
       { t: "SEI Reuniões", notas: [
         "202500016043797 – O SEI apresenta as atas de reuniões realizadas na Divisão a partir de Outubro/2025."
-      ] },
+      ], id: "atas" },
       { t: "Unidades SEI DPCI", pares: [
         ["Homicídios", "24133"],
         ["DPLC", "24132"],
