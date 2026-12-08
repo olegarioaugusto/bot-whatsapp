@@ -25,18 +25,19 @@ window.ESCALAS = {
     ordem: ["saidasHoje", "composicoes", "ultima", "saidasJanela", "rodizio"]
   },
   /* Aba Passo a passo. Cada item tem "t" (título) e um destes:
-     "url" (link), "notas" (linhas de texto) ou "pares" (lista nome - código). */
+     "url" (link do PDF original), "notas" (linhas de texto) ou "pares" (lista nome - código).
+     "id" liga o item ao roteiro transcrito em passos.js, que abre dentro do app. */
   passos: {
     titulo: "Passo a passo Homicídios",
     itens: [
-      { t: "Troca de serviço", url: "https://bit.ly/4gbG5Li" },
-      { t: "Resposta Pendências - PROJUDI", url: "https://bit.ly/ProJd" },
-      { t: "RAI Escala", url: "https://bit.ly/4jvQd2x" },
-      { t: "Férias", url: "https://bit.ly/4Bim26k" },
-      { t: "Licença Capacitação", url: "https://bit.ly/Capc" },
-      { t: "Atestado Médico", url: "https://bit.ly/3Xfhvmp" },
-      { t: "RG Legado", url: "https://bit.ly/3Y9FFin" },
-      { t: "Recadastramento Anual", url: "https://bit.ly/49GFKfW" },
+      { t: "Troca de serviço", url: "https://bit.ly/4gbG5Li", id: "troca" },
+      { t: "Resposta Pendências - PROJUDI", url: "https://bit.ly/ProJd", id: "projudi" },
+      { t: "RAI Escala", url: "https://bit.ly/4jvQd2x", id: "rai" },
+      { t: "Férias", url: "https://bit.ly/4Bim26k", id: "ferias" },
+      { t: "Licença Capacitação", url: "https://bit.ly/Capc", id: "capacitacao" },
+      { t: "Atestado Médico", url: "https://bit.ly/3Xfhvmp", id: "atestado" },
+      { t: "RG Legado", url: "https://bit.ly/3Y9FFin", id: "rg" },
+      { t: "Recadastramento Anual", url: "https://bit.ly/49GFKfW", id: "recad" },
       { t: "Bluestar", notas: [
         "O kit para realização do exame se encontra no armário trancado do atendimento.",
         "ATENÇÃO: SEMPRE que usar um kit, informar imediatamente ao Coordenador, juntamente com o PDF da requisição do ODIN, para que novos kits sejam solicitados."

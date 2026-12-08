@@ -103,10 +103,45 @@ button.icon{width:44px;padding:0;font-size:20px;line-height:1}
 .passos dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:8px 0 0;font-size:15px;width:fit-content;max-width:100%}
 .passos dt{color:var(--mut)}
 .passos dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;user-select:all}
+.guia{max-width:900px;margin:0 0 48px;padding-top:10px}
+.guia a{color:inherit}
+.guia .volta{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.guia .volta:hover{text-decoration:underline}
+.guia header{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 18px;align-items:center;padding:6px 0 14px;border-bottom:3px solid var(--ink)}
+.guia header .n{font-stretch:125%;font-weight:800;font-size:34px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.guia h2{margin:0;font-size:clamp(22px,2.6vw,30px);font-stretch:112%;font-weight:800;line-height:1.1}
+.guia header small{display:block;margin-top:4px;color:var(--mut);font-size:14px}
+.guia h3{margin:30px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:20px;font-stretch:112%;font-weight:800;line-height:1.2}
+.guia header+h3{border-top:0;margin-top:8px}
+.guia p,.guia li{font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.guia p{margin:10px 0 0;max-width:75ch}
+.guia ul{margin:10px 0 0;padding-left:20px;max-width:75ch}
+.guia li+li{margin-top:6px}
+.guia .ps{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;margin-top:28px}
+.guia header+.ps,.guia h3+.ps{margin-top:16px}
+.guia .ps .k{font-stretch:125%;font-weight:800;font-size:26px;line-height:1.15;color:var(--red);font-variant-numeric:tabular-nums}
+.guia .ps .t{margin-top:0;font-weight:700}
+.guia p.av{border-left:4px solid var(--red);padding-left:10px;font-weight:600}
+.guia p.nota{color:var(--mut);font-size:14px}
+.guia figure{margin:14px 0 0}
+.guia .tela{display:inline-block;max-width:100%;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft);cursor:zoom-in;line-height:0}
+.guia .tela img{display:block;max-width:100%;height:auto}
+.guia .modelo{margin:10px 0 0;padding:4px 14px 12px;border:1px dashed var(--mut);border-radius:8px;background:var(--soft);max-width:75ch}
+.guia .fim{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin-top:34px;padding-top:12px;border-top:1px solid var(--line)}
+.guia a.orig{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:8px;font-weight:600;text-decoration:none}
+.guia a.orig:hover{background:var(--soft)}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.93);overflow:auto;overscroll-behavior:contain}
+.zoom img{display:block;margin:64px auto 20px;max-width:none}
+.zoom button{position:fixed;top:10px;right:10px;min-height:44px;padding:0 18px;border:1.5px solid #fff;border-radius:8px;background:#000;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+html.travado{overflow:hidden}
 @media(max-width:600px){
   .passos>li{grid-template-columns:44px minmax(0,1fr)}
   .passos .n{font-size:26px}
   .passos a.ir{grid-column:2;justify-self:start}
+  .guia header{grid-template-columns:44px minmax(0,1fr);gap:0 12px}
+  .guia header .n{font-size:26px}
+  .guia .ps{grid-template-columns:30px minmax(0,1fr);gap:0 8px}
+  .guia .ps .k{font-size:22px}
 }
 /* ---- Compor equipe ---- */
 .eq-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;padding-block:20px 12px}
@@ -280,8 +315,11 @@ td.pp{color:var(--mut)}
   </section>
 
   <section id="v-passos" hidden>
-    <div class="eq-top"><div class="when"><b id="paTit">Passo a passo</b><span>Roteiros e referências do dia a dia. Toque em Abrir para ver o roteiro.</span></div></div>
-    <ol class="passos" id="paLista"></ol>
+    <div id="paIndice">
+      <div class="eq-top"><div class="when"><b id="paTit">Passo a passo</b><span>Roteiros e referências do dia a dia. Toque em um item para abrir o roteiro.</span></div></div>
+      <ol class="passos" id="paLista"></ol>
+    </div>
+    <article class="guia" id="paGuia" hidden></article>
   </section>
 
   <section id="v-equipe" class="eq" hidden>
@@ -301,7 +339,10 @@ td.pp{color:var(--mut)}
   <p class="fonte" id="fonte"></p>
 </div>
 
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Tela ampliada" hidden><button type="button" id="zoomX">Fechar</button><img id="zoomImg" alt=""></div>
+
 <script src="dados.js"></script>
+<script src="passos.js"></script>
 <script>
 {
 const E = window.ESCALAS || {divisoes: [], meses: {}};
@@ -699,21 +740,75 @@ $("v-equipe").addEventListener("keydown", e => {
 setInterval(() => { if (vista === "equipe" && !eqPend) renderEquipe(); }, 60000);
 $("tabEq").hidden = !EQ.ativo;
 
-/* ---- visão Passo a passo (conteúdo em dados.js, ESCALAS.passos) ---- */
+/* ---- visão Passo a passo (lista em dados.js, ESCALAS.passos; roteiros em passos.js, PASSOS) ---- */
 const PA = E.passos && (E.passos.itens || []).length ? E.passos : null;
+const GU = window.PASSOS || {};
+const seguro = u => /^https:\/\//.test(u || "");
+const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+const guiaDe = id => PA && id && GU[id] && PA.itens.some(it => it.id === id) ? GU[id] : null;
 $("tabPa").hidden = !PA;
 if (PA) {
   $("paTit").textContent = PA.titulo || "Passo a passo";
-  const seguro = u => /^https:\/\//.test(u || "");
   $("paLista").innerHTML = PA.itens.map((it, i) => {
-    const link = seguro(it.url);
-    return `<li><span class="n">${i + 1}</span><div><h3>${link ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.t)}</a>` : esc(it.t)}</h3>` +
-      (link ? `<div class="u">${esc(it.url.replace(/^https:\/\//, ""))}</div>` : "") +
+    const g = guiaDe(it.id), link = seguro(it.url);
+    const href = g ? "#passos/" + esc(it.id) : link ? esc(it.url) : "";
+    const fora = g ? "" : ' target="_blank" rel="noopener"';
+    const np = g ? g.blocos.filter(b => b.n).length : 0, nt = g ? g.blocos.filter(b => b.img).length : 0;
+    const resumo = [np ? np + " passos" : "", nt ? nt + (nt === 1 ? " tela" : " telas") : ""].filter(Boolean).join(" · ");
+    return `<li><span class="n">${i + 1}</span><div><h3>${href ? `<a href="${href}"${fora}>${esc(it.t)}</a>` : esc(it.t)}</h3>` +
+      (g ? (resumo ? `<div class="u">${resumo}</div>` : "") : link ? `<div class="u">${esc(it.url.replace(/^https:\/\//, ""))}</div>` : "") +
       (it.notas || []).map(n => `<p class="${/^ATENÇÃO/i.test(n) ? "av" : ""}">${esc(n)}</p>`).join("") +
       (it.pares ? `<dl>${it.pares.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` : "") +
-      `</div>${link ? `<a class="ir" href="${esc(it.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(it.t)}">Abrir</a>` : ""}</li>`;
+      `</div>${href ? `<a class="ir" href="${href}"${fora} aria-label="${g ? "Ver roteiro: " : "Abrir "}${esc(it.t)}">${g ? "Ver roteiro" : "Abrir"}</a>` : ""}</li>`;
   }).join("");
 }
+function renderGuia(id) {
+  const g = guiaDe(id), el = $("paGuia");
+  $("paIndice").hidden = !!g;
+  el.hidden = !g;
+  if (!g) { el.innerHTML = ""; return; }
+  const it = PA.itens.find(x => x.id === id);
+  const ul = l => l && l.length ? `<ul>${l.map(x => `<li>${fmt(x)}</li>`).join("")}</ul>` : "";
+  const orig = seguro(it.url) ? `<a class="orig" href="${esc(it.url)}" target="_blank" rel="noopener">Abrir o PDF original</a>` : "";
+  el.innerHTML = `<a class="volta" href="#passos">&lsaquo; ${esc(PA.titulo || "Passo a passo")}</a>` +
+    `<header><span class="n">${PA.itens.indexOf(it) + 1}</span><div><h2>${esc(g.titulo)}</h2>${g.sub ? `<small>${esc(g.sub)}</small>` : ""}</div></header>` +
+    `<p class="nota" id="paSemTela" hidden>As telas ilustrativas não estão disponíveis nesta versão do app. O texto do roteiro está completo; as telas estão no PDF original.</p>` +
+    g.blocos.map(b =>
+      b.img ? `<figure><button type="button" class="tela" data-z="passos/${esc(b.img)}.webp" aria-label="Ampliar a tela: ${esc(b.alt)}"><img src="passos/${esc(b.img)}.webp" alt="${esc(b.alt)}" width="${+b.w}" height="${+b.h}" loading="lazy"></button></figure>` :
+      b.h ? `<h3>${fmt(b.h)}</h3>` :
+      b.n ? `<div class="ps"><span class="k">${esc(b.n)}</span><div><p class="t">${fmt(b.t)}</p>${ul(b.l)}${(b.d || []).map(x => `<p>${fmt(x)}</p>`).join("")}</div></div>` :
+      b.av ? `<p class="av">${fmt(b.av)}</p>` :
+      b.pre ? `<blockquote class="modelo">${b.pre.split("\n").map(x => `<p>${fmt(x)}</p>`).join("")}</blockquote>` :
+      b.l ? ul(b.l) :
+      b.p ? `<p>${fmt(b.p)}</p>` : "").join("") +
+    `<div class="fim"><a class="volta" href="#passos">&lsaquo; Voltar à lista</a>${orig}</div>`;
+  el.querySelectorAll(".tela img").forEach(im => im.addEventListener("error", () => { im.closest("figure").hidden = true; $("paSemTela").hidden = false; }));
+}
+/* ampliar uma tela do roteiro (fecha com o botão, Esc, toque fora da imagem ou o Voltar do aparelho) */
+let zoomDe = null;
+function zoomFecha(peloVoltar) {
+  if ($("zoom").hidden) return;
+  $("zoom").hidden = true;
+  document.documentElement.classList.remove("travado");
+  if (!peloVoltar) { try { if (history.state && history.state.zoom) history.back(); } catch (e) {} }
+  if (zoomDe && zoomDe.isConnected) zoomDe.focus();
+  zoomDe = null;
+}
+$("paGuia").addEventListener("click", e => {
+  const b = e.target.closest(".tela");
+  if (!b) return;
+  zoomDe = b;
+  $("zoomImg").src = b.dataset.z;
+  $("zoomImg").alt = b.querySelector("img").alt;
+  $("zoom").hidden = false;
+  $("zoom").scrollTo(0, 0);
+  document.documentElement.classList.add("travado");
+  try { history.pushState({zoom: 1}, ""); } catch (e) {}
+  $("zoomX").focus();
+});
+$("zoom").addEventListener("click", e => { if (e.target.id !== "zoomImg") zoomFecha(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") zoomFecha(); });
+window.addEventListener("popstate", () => zoomFecha(true));
 
 /* ---- fontes e rotas ---- */
 function renderFonte() {
@@ -722,7 +817,8 @@ function renderFonte() {
 }
 let vista = "dia";
 function rota() {
-  const h = location.hash.replace("#", "");
+  const [h, sub] = location.hash.replace("#", "").split("/");
+  zoomFecha(true);
   vista = ["dia", "mes", "servidor"].concat(PA ? ["passos"] : [], EQ.ativo ? ["equipe"] : []).includes(h) ? h : "dia";
   for (const v of ["dia", "mes", "servidor", "passos", "equipe"]) $("v-" + v).hidden = v !== vista;
   $("fonte").hidden = vista === "passos";
@@ -732,6 +828,7 @@ function rota() {
   if (vista === "mes") renderMes();
   if (vista === "servidor") renderPessoa();
   if (vista === "equipe") { renderMesa(); renderEquipe(); }
+  if (vista === "passos") renderGuia(sub);
   renderFonte();
 }
 window.addEventListener("hashchange", () => { rota(); window.scrollTo(0, 0); });
