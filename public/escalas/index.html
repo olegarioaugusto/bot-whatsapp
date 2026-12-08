@@ -145,7 +145,21 @@ html.travado{overflow:hidden}
 .at-busca input::-webkit-search-cancel-button{display:none}
 .at-busca input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 .at-busca button{min-height:48px;padding:0 14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.at-busca .cont{margin-top:4px;font-size:14px;color:var(--mut)}
+.at-busca .lin{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:6px}
+.at-busca .todos{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}
+.at-busca .todos[hidden]{display:none}
+.at-busca .cont{font-size:14px;color:var(--mut)}
+#atCorpo.so{min-height:100vh}
+.at-pas{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:28px}
+.at-pas a{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1.5px solid var(--ink);border-radius:8px;font-weight:600;line-height:1.2;text-decoration:none}
+.at-pas a:hover{background:var(--soft)}
+.guia ul.at-lista{list-style:none;margin:12px 0 0;padding:0;max-width:none;border-top:1px solid var(--line)}
+.at-lista li{margin:0}
+.at-lista a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.at-lista a:hover{background:var(--soft)}
+.at-lista b{font-size:18px;font-stretch:112%;font-weight:800}
+.at-lista span,.at-lista small{color:var(--mut)}
+.at-lista small{grid-column:1/-1;font-size:14px}
 .at-ind b{display:block;margin-top:14px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .at-ind .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .at-ind a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--soft);font-size:15px;font-weight:600;line-height:1.2;text-decoration:none}
@@ -153,7 +167,6 @@ html.travado{overflow:hidden}
 .at-ind a small{margin-left:6px;color:var(--mut);font-weight:400}
 .atas p.gr{margin:40px 0 0;padding-top:8px;border-top:3px solid var(--ink);max-width:none;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .atas p.gr+section>h3{border-top:0;margin-top:0;padding-top:8px}
-.atas section,.at-tr,.atas h4{scroll-margin-top:92px}
 .atas h4{margin:22px 0 0;font-size:17px;font-weight:800}
 .at-tr{margin-top:12px;padding:8px 14px 14px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:0 8px 8px 0}
 .at-tr.alvo{background:var(--soft);border-color:var(--ink) var(--ink) var(--ink) var(--red)}
@@ -878,71 +891,96 @@ function atMeta(d, comEnc) {
 const atRodape = d => [(d.local_data || ""), (d.assinante || []).join(", "), d.assinatura, d.autent, (d.cab || []).concat(d.endereco || []).join(" · "), d.obs || ""].filter(Boolean);
 const atMetaTxt = (d, comEnc) => semAc([d.rot, atBr(d.data)].concat(atMeta(d, comEnc).map(x => x.join(" ")), comEnc ? [] : atRodape(d)).join(" "));
 const atDl = (l, T) => `<dl class="at-meta">${l.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${marca(b, T)}</dd>`).join("")}</dl>`;
-function atAssuntos(T) {
+const AT_SEQ = AT ? AT_AS.map(a => a.id).concat("reunioes") : [];   // ordem de leitura dos assuntos
+const atNomeAs = id => id === "reunioes" ? "Reuniões realizadas" : (AT_AS.find(a => a.id === id) || {}).nome || id;
+const atGrupo = id => id === "reunioes" ? "Reuniões" : (AT.grupos.find(g => g.assuntos.some(a => a.id === id)) || {}).nome || "";
+const atPassos = (ant, prox) => `<nav class="at-pas" aria-label="Anterior e próximo">${ant ? `<a href="${ant[0]}">&lsaquo; ${esc(ant[1])}</a>` : "<span></span>"}${prox ? `<a href="${prox[0]}">${esc(prox[1])} &rsaquo;</a>` : ""}</nav>`;
+let atAlvo = "", atItem = "";
+/* um assunto: seus trechos, da ata mais recente para a mais antiga */
+function atSecao(id, T) {
   const ok = s => T.every(q => s.includes(q));
-  let n = 0, h = "";
-  for (const g of AT.grupos) {
-    let hg = "";
-    for (const a of g.assuntos) {
-      const na = semAc(a.nome);
-      const trs = AT_TR.filter(t => t.p.as.includes(a.id) && ok(t.txt + " " + na)).sort((x, y) => y.d.data.localeCompare(x.d.data) || x.ii - y.ii || x.pi - y.pi);
-      if (!trs.length) continue;
-      n += trs.length;
-      hg += `<section id="at-s-${esc(a.id)}"><h3>${marca(a.nome, T)}</h3>` + trs.map(({d, it, ii, p}) =>
-        `<div class="at-tr"><a class="ref" data-x="ata" href="#passos/atas/ata/${esc(d.id)}-i${ii}"><span><b>${marca(d.rot, T)}</b> · ${marca(atBr(d.data), T)}${it.n ? " · item " + marca(it.n, T) : ""}</span><i>ver na ata</i></a>` +
-        (it.t ? `<p class="tt">${marca(it.t, T)}</p>` : "") + atPars(p, T) + `</div>`).join("") + `</section>`;
+  if (id === "reunioes") {
+    const rs = AT.docs.filter(d => d.tipo === "ata" && ok(atMetaTxt(d, true) + " reunioes realizadas")).sort((x, y) => y.data.localeCompare(x.data));
+    return {n: rs.length, h: !rs.length ? "" : `<section id="at-s-reunioes"><h3>${marca("Reuniões realizadas", T)}</h3>` + rs.map(d =>
+      `<div class="at-tr"><a class="ref" data-x="ata" href="#passos/atas/ata/${esc(d.id)}"><span><b>${marca(d.rot, T)}</b> · ${marca(atBr(d.data), T)}</span><i>ver a ata completa</i></a>${atDl(atMeta(d, true).slice(1), T)}</div>`).join("") + `</section>`};
+  }
+  const a = AT_AS.find(x => x.id === id), na = semAc(a.nome);
+  const trs = AT_TR.filter(t => t.p.as.includes(id) && ok(t.txt + " " + na)).sort((x, y) => y.d.data.localeCompare(x.d.data) || x.ii - y.ii || x.pi - y.pi);
+  return {n: trs.length, h: !trs.length ? "" : `<section id="at-s-${esc(id)}"><h3>${marca(a.nome, T)}</h3>` + trs.map(({d, it, ii, p}) =>
+    `<div class="at-tr"><a class="ref" data-x="ata" href="#passos/atas/ata/${esc(d.id)}-i${ii}"><span><b>${marca(d.rot, T)}</b> · ${marca(atBr(d.data), T)}${it.n ? " · item " + marca(it.n, T) : ""}</span><i>ver na ata</i></a>` +
+    (it.t ? `<p class="tt">${marca(it.t, T)}</p>` : "") + atPars(p, T) + `</div>`).join("") + `</section>`};
+}
+function atAssuntos(T, alvo) {
+  if (T.length) {   // busca: todos os assuntos que têm trecho encontrado
+    let n = 0, h = "", gAnt = "";
+    for (const id of AT_SEQ) {
+      const s = atSecao(id, T);
+      if (!s.n) continue;
+      n += s.n;
+      h += (atGrupo(id) !== gAnt ? `<p class="gr">${esc(atGrupo(id))}</p>` : "") + s.h;
+      gAnt = atGrupo(id);
     }
-    if (hg) h += `<p class="gr">${esc(g.nome)}</p>` + hg;
+    return {n, h};
   }
-  const rs = AT.docs.filter(d => d.tipo === "ata" && ok(atMetaTxt(d, true) + " reunioes realizadas")).sort((x, y) => y.data.localeCompare(x.data));
-  if (rs.length) {
-    n += rs.length;
-    h += `<p class="gr">Reuniões</p><section id="at-s-reunioes"><h3>Reuniões realizadas</h3>` + rs.map(d =>
-      `<div class="at-tr"><a class="ref" data-x="ata" href="#passos/atas/ata/${esc(d.id)}"><span><b>${marca(d.rot, T)}</b> · ${marca(atBr(d.data), T)}</span><i>ver a ata completa</i></a>${atDl(atMeta(d, true).slice(1), T)}</div>`).join("") + `</section>`;
+  if (alvo) {       // um assunto por tela
+    const s = atSecao(alvo, T), i = AT_SEQ.indexOf(alvo), elo = id => id && ["#passos/atas/assunto/" + esc(id), atNomeAs(id)];
+    return {n: s.n, h: `<p class="gr">${esc(atGrupo(alvo))}</p>` + s.h + atPassos(elo(AT_SEQ[i - 1]), elo(AT_SEQ[i + 1]))};
   }
-  if (T.length) return {n, h};
   const conta = id => AT_TR.filter(t => t.p.as.includes(id)).length;
-  const ind = `<p class="nota">Em cada assunto, a ata mais recente aparece primeiro. Toque na referência de um trecho para ver esse trecho dentro da ata completa.</p>` +
+  return {n: 0, h: `<p class="nota">Escolha um assunto ou digite na busca. Cada assunto abre em uma tela própria, com a ata mais recente primeiro.</p>` +
     `<nav class="at-ind" aria-label="Assuntos">` + AT.grupos.map(g => `<b>${esc(g.nome)}</b><div class="chips">` +
       g.assuntos.map(a => `<a href="#passos/atas/assunto/${esc(a.id)}">${esc(a.nome)}<small>${conta(a.id)}</small></a>`).join("") + `</div>`).join("") +
-    `<b>Reuniões</b><div class="chips"><a href="#passos/atas/assunto/reunioes">Reuniões realizadas<small>${AT_N}</small></a></div></nav>`;
-  return {n, h: ind + h};
+    `<b>Reuniões</b><div class="chips"><a href="#passos/atas/assunto/reunioes">Reuniões realizadas<small>${AT_N}</small></a></div></nav>`};
 }
-function atDocs(T) {
+/* um documento: com busca, só os trechos encontrados; sem busca, o texto integral */
+function atDoc(d, T) {
   const ok = s => T.every(q => s.includes(q));
-  const nomeAs = id => id === "reunioes" ? "Reuniões realizadas" : (AT_AS.find(a => a.id === id) || {}).nome || id;
-  let n = 0, h = "";
-  for (const d of AT.docs) {
-    const mOk = ok(atMetaTxt(d));
-    let hi = "", pend = "";
-    d.itens.forEach((it, ii) => {
-      const cab = marca((it.n ? it.n + ". " : "") + it.t, T);
-      if (it.nv === 1 && !it.partes.length) { pend = `<h4>${cab}</h4>`; return; }
-      const ps = it.partes.filter((p, pi) => ok(AT_TR.find(t => t.d === d && t.ii === ii && t.pi === pi).txt));
-      if (!ps.length) return;
-      n += ps.length;
-      if (it.nv === 1) pend = "";
-      hi += pend + (it.nv === 1 ? `<h4>${cab}</h4>` : "") + `<div class="at-tr" id="at-d-${esc(d.id)}-i${ii}">` +
-        (it.nv !== 1 && it.t ? `<p class="tt">${cab}</p>` : "") +
-        ps.map(p => atPars(p, T) + `<p class="tags">Assunto: ${p.as.map(a => `<a data-x="assunto" href="#passos/atas/assunto/${esc(a)}">${esc(nomeAs(a))}</a>`).join(" · ")}</p>`).join("") + `</div>`;
-      pend = "";
-    });
-    if (!hi && !(mOk && T.length)) continue;
-    if (T.length && mOk) n++;
-    h += `<section class="at-doc" id="at-d-${esc(d.id)}"><h3>${marca(d.rot, T)}<small>${marca(d.dataExt || atBr(d.data), T)}</small></h3>` +
-      (!T.length || mOk ? atDl(atMeta(d), T) : "") + hi +
-      (!T.length || mOk ? atRodape(d).map(x => `<p class="nota">${marca(x, T)}</p>`).join("") : "") + `</section>`;
+  const mOk = ok(atMetaTxt(d));
+  let n = 0, hi = "", pend = "";
+  d.itens.forEach((it, ii) => {
+    const cab = marca((it.n ? it.n + ". " : "") + it.t, T);
+    if (it.nv === 1 && !it.partes.length) { pend = `<h4>${cab}</h4>`; return; }
+    const ps = it.partes.filter((p, pi) => ok(AT_TR.find(t => t.d === d && t.ii === ii && t.pi === pi).txt));
+    if (!ps.length) return;
+    n += ps.length;
+    if (it.nv === 1) pend = "";
+    hi += pend + (it.nv === 1 ? `<h4>${cab}</h4>` : "") + `<div class="at-tr" id="at-d-${esc(d.id)}-i${ii}">` +
+      (it.nv !== 1 && it.t ? `<p class="tt">${cab}</p>` : "") +
+      ps.map(p => atPars(p, T) + `<p class="tags">Assunto: ${p.as.map(a => `<a data-x="assunto" href="#passos/atas/assunto/${esc(a)}">${esc(atNomeAs(a))}</a>`).join(" · ")}</p>`).join("") + `</div>`;
+    pend = "";
+  });
+  if (!hi && !(mOk && T.length)) return {n: 0, h: ""};
+  if (T.length && mOk) n++;
+  return {n, h: `<section class="at-doc" id="at-d-${esc(d.id)}"><h3>${marca(d.rot, T)}<small>${marca(d.dataExt || atBr(d.data), T)}</small></h3>` +
+    (!T.length || mOk ? atDl(atMeta(d), T) : "") + hi +
+    (!T.length || mOk ? atRodape(d).map(x => `<p class="nota">${marca(x, T)}</p>`).join("") : "") + `</section>`};
+}
+function atDocs(T, alvo) {
+  if (T.length) {
+    let n = 0, h = "";
+    for (const d of AT.docs) { const r = atDoc(d, T); n += r.n; h += r.h; }
+    return {n, h};
   }
-  if (T.length) return {n, h};
-  return {n, h: `<p class="nota">Texto integral de cada documento, na ordem do processo no SEI.</p><nav class="at-ind" aria-label="Documentos"><div class="chips">` +
-    AT.docs.map(d => `<a href="#passos/atas/ata/${esc(d.id)}">${esc(d.rot)}<small>${atBr(d.data)}</small></a>`).join("") + `</div></nav>` + h};
+  if (alvo) {       // um documento por tela
+    const i = AT.docs.findIndex(d => d.id === alvo), elo = d => d && ["#passos/atas/ata/" + esc(d.id), d.rot];
+    return {n: 0, h: atDoc(AT.docs[i], T).h + atPassos(elo(AT.docs[i - 1]), elo(AT.docs[i + 1]))};
+  }
+  return {n: 0, h: `<p class="nota">Texto integral de cada documento, na ordem do processo no SEI. Toque em um documento para abrir.</p><ul class="at-lista">` +
+    AT.docs.map(d => `<li><a href="#passos/atas/ata/${esc(d.id)}"><b>${esc(d.rot)}</b><span>${esc(d.dataExt || atBr(d.data))}</span><small>${esc(d.pauta || ((d.campos || []).find(c => c[0] === "Assunto") || [])[1] || "")}</small></a></li>`).join("") + `</ul>`};
 }
 function atCorpo() {
   const q = atQ[atModo].trim(), T = semAc(q).split(/\s+/).filter(Boolean);
-  const r = atModo === "ata" ? atDocs(T) : atAssuntos(T);
+  const alvo = T.length ? "" : atAlvo, ata = atModo === "ata";
+  const r = ata ? atDocs(T, alvo) : atAssuntos(T, alvo);
   $("atCorpo").innerHTML = r.h || `<p>Nada encontrado para “${esc(q)}”. Tente outra palavra ou só o começo dela, como “plant”, “laudo” ou “escala”.</p>`;
-  $("atCont").textContent = !T.length ? `${AT_AS.length} assuntos em ${AT_N} atas e 1 despacho` :
-    r.n ? r.n + (r.n === 1 ? " trecho encontrado" : " trechos encontrados") : "Nenhum trecho encontrado";
+  $("atCont").textContent = T.length ? (r.n ? r.n + (r.n === 1 ? " trecho encontrado" : " trechos encontrados") : "Nenhum trecho encontrado") :
+    !alvo ? `${AT_AS.length} assuntos em ${AT_N} atas e 1 despacho` :
+    ata ? "" : alvo === "reunioes" ? r.n + " reuniões" : r.n + (r.n === 1 ? " trecho neste assunto" : " trechos neste assunto");
+  $("atCorpo").classList.toggle("so", !!alvo);   // tela de um assunto ou de uma ata: altura mínima para a busca ficar no topo
+  const v = $("atTodos");
+  v.hidden = !alvo;
+  v.textContent = ata ? "‹ Todas as atas" : "‹ Todos os assuntos";
+  v.setAttribute("href", ata ? "#passos/atas/ata" : "#passos/atas");
   $("atLimpa").hidden = !q;
 }
 function renderAtas(resto) {
@@ -950,7 +988,15 @@ function renderAtas(resto) {
   $("paIndice").hidden = true;
   el.hidden = false;
   atModo = resto[0] === "ata" ? "ata" : "assunto";
-  const alvo = resto[0] === "ata" || resto[0] === "assunto" ? resto[1] || "" : "";
+  const pedido = resto[0] === "ata" || resto[0] === "assunto" ? resto[1] || "" : "";
+  if (atModo === "ata") {
+    atAlvo = pedido.replace(/-i\d+$/, "");
+    if (!AT.docs.some(d => d.id === atAlvo)) atAlvo = "";
+    atItem = atAlvo && pedido !== atAlvo ? pedido : "";
+  } else {
+    atAlvo = AT_SEQ.includes(pedido) ? pedido : "";
+    atItem = "";
+  }
   if (el.dataset.k !== "atas") {
     el.dataset.k = "atas";
     el.classList.add("atas");
@@ -958,7 +1004,8 @@ function renderAtas(resto) {
     el.innerHTML = `<a class="volta" href="#passos">&lsaquo; ${esc(PA.titulo || "Passo a passo")}</a>` +
       `<header><span class="n">${PA.itens.indexOf(it) + 1}</span><div><h2>${esc(it.t)}</h2><small>Atas de reunião da Divisão · processo SEI <b class="sel">${esc(AT.processo)}</b> · ${AT_N} atas, de ${atBr(ds[0])} a ${atBr(ds[ds.length - 1])}</small></div></header>` +
       `<nav class="at-modo" aria-label="Modo de leitura"><a data-m="assunto" href="#passos/atas">Por assunto</a><a data-m="ata" href="#passos/atas/ata">Por ata</a></nav>` +
-      `<div class="at-busca"><div class="cx"><label class="vh" for="atQ">Buscar nas atas</label><input id="atQ" type="search" placeholder="Buscar nas atas" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="atLimpa" hidden>Limpar</button></div><div class="cont" id="atCont" role="status"></div></div>` +
+      `<div class="at-busca"><div class="cx"><label class="vh" for="atQ">Buscar nas atas</label><input id="atQ" type="search" placeholder="Buscar nas atas" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="atLimpa" hidden>Limpar</button></div>` +
+      `<div class="lin"><a class="todos" id="atTodos" href="#passos/atas" hidden></a><div class="cont" id="atCont" role="status"></div></div></div>` +
       `<div id="atCorpo"></div><div class="fim"><a class="volta" href="#passos">&lsaquo; Voltar à lista</a></div>`;
   }
   el.querySelectorAll(".at-modo a").forEach(a => a.dataset.m === atModo ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -968,10 +1015,11 @@ function renderAtas(resto) {
   atClique = false;
   delete atRol[location.hash];
   if (!porLink && y != null) { window.scrollTo(0, y); return true; }   // voltou pelo Voltar: retoma de onde estava
-  const t = alvo && document.getElementById((atModo === "ata" ? "at-d-" : "at-s-") + alvo);
-  if (!t) return false;
-  t.classList.add("alvo");
-  t.scrollIntoView();
+  if (!porLink && !atAlvo) return false;                                // chegou pela lista: começa do topo da página
+  /* navegando dentro das atas: o campo de busca fica no topo e o conteúdo começa logo abaixo dele */
+  const barra = el.querySelector(".at-busca").offsetHeight, t = atItem && document.getElementById("at-d-" + atItem);
+  if (t) t.classList.add("alvo");
+  window.scrollTo(0, (t || $("atCorpo")).getBoundingClientRect().top + window.scrollY - barra - (t ? 8 : 0));
   return true;
 }
 $("paGuia").addEventListener("input", e => {
