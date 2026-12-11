@@ -3,6 +3,7 @@ name: Publicar no GitHub Pages
 # Um único site por repositório:
 #   /          -> horário escolar (public/horario)
 #   /escalas/  -> escalas de plantão (public/escalas)
+#   /flash/    -> contador de flashes (public/flash)
 
 on:
   push:
@@ -10,6 +11,7 @@ on:
     paths:
       - "public/horario/**"
       - "public/escalas/**"
+      - "public/flash/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -32,9 +34,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Montar o site
         run: |
-          mkdir -p site/escalas
+          mkdir -p site/escalas site/flash
           cp -r public/horario/. site/
           cp -r public/escalas/. site/escalas/
+          cp -r public/flash/. site/flash/
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
