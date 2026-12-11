@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contador de flashes</title>
+<meta name="claude:search" content="Ferramenta que conta disparos de flash fotográfico pela imagem da câmera ou de um vídeo gravado. Cada clarão detectado soma um ao contador, com registro do horário e do intervalo entre disparos. Mostra um gráfico do sinal de brilho, ajuste de sensibilidade e botões de correção manual. Útil para testar quantos disparos a bateria de um flash aguenta.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#121418,#eef0f3);--mut:light-dark(#5b616b,#9aa1ab);--line:light-dark(#e3e5e9,#262a31);--pan:light-dark(#f3f4f6,#171a1f);--acc:#e8452c;--ok:light-dark(#0f7a4a,#4fd18f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif}
+button,select,input{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header h1{font-size:40px;line-height:1.05;margin:8px 0 4px}
+header p{margin:0;color:var(--mut)}
+</style>
+<header class="wrap"><h1>Contador de flashes</h1><p>Cada clarão que a câmera enxerga soma 1. Feito para o teste de bateria: dispara até acabar e o número fica registrado.</p></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ctr{background:var(--pan);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .15s}
+.ctr.hit{background:var(--acc);color:#fff}
+.big{font-size:min(38vw,190px);font-weight:800;line-height:.95;font-variant-numeric:tabular-nums}
+.st{color:inherit;opacity:.85;text-align:center;font-weight:600}
+.meta{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:14px;margin-top:8px}
+.cam{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:4/3}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;font-size:15px;background:rgba(0,0,0,.72)}
+.cam .msg[hidden]{display:none}
+#graph{width:100%;height:90px;display:block;margin-top:12px;border-radius:10px;background:var(--pan)}
+</style>
+<section class="wrap">
+  <div class="hero">
+    <div class="ctr" id="ctr">
+      <div class="big" id="num">0</div>
+      <div class="st" id="st">Parado</div>
+      <div class="meta"><span>Tempo: <b id="el">0:00</b></span><span>Último intervalo: <b id="li">–</b></span><span>Média (10 últ.): <b id="av">–</b></span></div>
+    </div>
+    <div>
+      <div class="cam"><video id="vid" playsinline muted></video><div class="msg" id="msg">Escolha um modo abaixo para começar.</div></div>
+    </div>
+  </div>
+  <canvas id="graph" aria-label="Sinal de brilho ao longo do tempo"></canvas>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pane[hidden]{display:none}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.prog{height:8px;background:var(--pan);border-radius:4px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<section class="wrap">
+  <div class="tabs" role="group" aria-label="Modo">
+    <button id="tLive" aria-pressed="true">Câmera ao vivo</button>
+    <button id="tVid" aria-pressed="false">Analisar vídeo gravado</button>
+  </div>
+  <div class="pane" id="pLive">
+    <div class="row"><button class="pri" id="go">Iniciar contagem</button><button id="stop">Pausar</button><button id="plus">+1</button><button id="minus">−1</button><button id="reset">Zerar</button></div>
+    <p class="note">A câmera traseira fica olhando para o ambiente; cada clarão do flash conta uma vez. A tela fica acesa enquanto conta.</p>
+  </div>
+  <div class="pane" id="pVid" hidden>
+    <div class="row"><label class="file">Escolher ou gravar vídeo<input type="file" id="file" accept="video/*"></label>
+      <select id="rate" aria-label="Velocidade da análise"><option value="1">Velocidade 1x (mais preciso)</option><option value="2">2x</option><option value="4">4x (pode pular quadros)</option></select>
+      <button id="vstop">Parar análise</button></div>
+    <div class="prog"><i id="bar"></i></div>
+    <p class="note" id="vnote">Grave o teste com a câmera do celular e depois escolha o vídeo aqui. A análise zera a contagem e percorre o vídeo quadro a quadro.</p>
+  </div>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;background:var(--pan);border-radius:16px;padding:16px}
+.set label{display:block;font-weight:600;font-size:15px}
+.set input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.set small{color:var(--mut);display:block}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+</style>
+<section class="wrap">
+  <h2 style="font-size:28px;margin:8px 0 10px">Ajustes</h2>
+  <div class="set">
+    <div><label for="sens">Sensibilidade: <span id="sensV"></span></label><input type="range" id="sens" min="4" max="80" value="20"><small>Quanto menor o número, mais sensível. Suba se contar sem disparo; desça se deixar passar flashes.</small></div>
+    <div><label for="gap">Intervalo mínimo entre disparos: <span id="gapV"></span></label><input type="range" id="gap" min="100" max="3000" step="50" value="400"><small>Evita contar o mesmo clarão duas vezes. Use menos que o tempo de reciclagem do flash.</small></div>
+    <div><div class="chk"><input type="checkbox" id="snd" checked><label for="snd">Bipe a cada disparo</label></div><div class="chk"><input type="checkbox" id="vib" checked><label for="vib">Vibrar (Android)</label></div></div>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.logbox{max-height:360px;overflow-y:auto}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
+<section class="wrap">
+  <div class="hd"><h2 style="font-size:28px;margin:8px 0">Registro</h2><button id="copy">Copiar registro (CSV)</button></div>
+  <div class="logbox"><table><thead><tr><th>Nº</th><th>Hora</th><th>Intervalo</th><th>Origem</th></tr></thead><tbody id="log"></tbody></table></div>
+  <p class="note" id="copied"></p>
+</section>
+
+<style>
+.tips ol{padding-left:22px;margin:6px 0}
+.tips li{margin:4px 0}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg[hidden]{display:none}
+.dlg div{background:var(--bg);border-radius:16px;padding:20px;max-width:380px}
+</style>
+<section class="wrap tips">
+  <h2 style="font-size:28px;margin:16px 0 4px">Para não perder nenhum disparo</h2>
+  <ol>
+    <li><b>Ambiente com pouca luz.</b> No escuro a câmera usa exposição longa e o clarão sempre cai dentro do quadro.</li>
+    <li><b>Celular parado</b>, apoiado, mirando uma parede ou teto que o flash ilumina. Não precisa mirar o flash direto.</li>
+    <li><b>Potência fixa no flash</b> (ex.: 1/1) durante todo o teste, para o resultado ser comparável.</li>
+    <li><b>Confira no início:</b> dispare 10 vezes e veja se contou 10. Ajuste a sensibilidade se precisar.</li>
+    <li>O <b>intervalo</b> entre disparos mostra a reciclagem: quando ele cresce muito, a bateria está no fim.</li>
+  </ol>
+</section>
+
+<div class="dlg" id="dlg" hidden><div><p id="dq" style="margin-top:0"></p><div class="row"><button class="pri" id="dy">Sim</button><button id="dn">Cancelar</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=48,H=36,NB=6,KEY='contador-flashes-v1';
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+const cx=cv.getContext('2d',{willReadFrequently:true});
+const vid=$('vid'),msg=$('msg');
+const S={count:0,log:[],t0:null,armed:true,last:-1e9,base:null,mode:'live',run:false,hist:[],stream:null,pf:null,skip:0,lock:null,ac:null};
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.count=d.count||0;S.log=d.log||[];S.t0=d.t0||null}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({count:S.count,log:S.log,t0:S.t0}))}catch(e){}}
+
+const fmtT=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const fmtI=s=>s==null?'–':s.toFixed(s<10?2:1).replace('.',',')+' s';
+const clock=ms=>new Date(ms).toLocaleTimeString('pt-BR');
+
+function render(){
+  $('num').textContent=S.count;
+  const L=S.log,last=L[L.length-1];
+  $('li').textContent=last?fmtI(last.dt):'–';
+  const iv=L.slice(-10).map(e=>e.dt).filter(v=>v!=null);
+  $('av').textContent=iv.length?fmtI(iv.reduce((a,b)=>a+b,0)/iv.length):'–';
+  $('log').innerHTML=L.slice(-300).reverse().map(e=>'<tr><td>'+e.n+'</td><td>'+(e.vt!=null?fmtT(e.vt)+' (vídeo)':clock(e.at))+'</td><td>'+fmtI(e.dt)+'</td><td>'+(e.man?'manual':e.vt!=null?'vídeo':'câmera')+'</td></tr>').join('');
+}
+function tick(){if(S.mode==='live'&&S.t0&&S.run)$('el').textContent=fmtT((Date.now()-S.t0)/1000)}
+setInterval(tick,500);
+
+function beep(){if(!$('snd').checked||!S.ac)return;try{const o=S.ac.createOscillator(),g=S.ac.createGain();o.frequency.value=1600;g.gain.value=.15;o.connect(g).connect(S.ac.destination);o.start();o.stop(S.ac.currentTime+.05)}catch(e){}}
+function pulse(){const c=$('ctr');c.classList.add('hit');setTimeout(()=>c.classList.remove('hit'),140);if($('vib').checked&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}beep()}
+
+function add(t,src,man){
+  const prev=S.log[S.log.length-1];S.count++;
+  const e={n:S.count,at:Date.now(),man:!!man};
+  if(src==='video'){e.vt=t;e.dt=prev&&prev.vt!=null?t-prev.vt:null}
+  else e.dt=prev&&prev.vt==null?(e.at-prev.at)/1000:null;
+  S.log.push(e);save();render();pulse();
+}
+
+function measure(){
+  cx.drawImage(vid,0,0,W,H);
+  const p=cx.getImageData(0,0,W,H).data,b=new Array(NB).fill(0),rb=H/NB;
+  for(let y=0;y<H;y++){let s=0;for(let x=0;x<W;x++){const i=(y*W+x)*4;s+=p[i]*.299+p[i+1]*.587+p[i+2]*.114}b[Math.floor(y/rb)]+=s/W/rb}
+  return b;
+}
+function step(t,src){
+  const b=measure();
+  if(!S.base){S.base=b.slice();S.armed=true;return}
+  let m=0;for(let i=0;i<NB;i++){const d=b[i]-S.base[i];if(d>m)m=d}
+  const thr=+$('sens').value,gap=+$('gap').value/1000;
+  let hit=false;
+  if(S.armed){
+    if(m>thr){S.armed=false;if(t-S.last>=gap){S.last=t;hit=true;add(t,src)}}
+    else for(let i=0;i<NB;i++)S.base[i]+=(b[i]-S.base[i])*.06;
+  }else if(m<thr*.4)S.armed=true;
+  else if(t-S.last>2){S.base=b.slice();S.armed=true}
+  S.hist.push([m,hit]);if(S.hist.length>400)S.hist.shift();
+  draw();
+}
+
+const g=$('graph');
+function draw(){
+  const w=g.clientWidth,h=g.clientHeight,r=devicePixelRatio||1;
+  if(g.width!==w*r){g.width=w*r;g.height=h*r}
+  const c=g.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
+  const thr=+$('sens').value,max=Math.max(thr*2.5,40),n=S.hist.length,dx=w/400;
+  const y=v=>h-4-Math.min(v,max)/max*(h-8);
+  c.strokeStyle='#e8452c';c.setLineDash([5,4]);c.beginPath();c.moveTo(0,y(thr));c.lineTo(w,y(thr));c.stroke();c.setLineDash([]);
+  c.strokeStyle=getComputedStyle(document.body).color;c.lineWidth=1.5;c.beginPath();
+  S.hist.forEach(([v],i)=>{const X=w-(n-i)*dx;i?c.lineTo(X,y(v)):c.moveTo(X,y(v))});c.stroke();
+  c.fillStyle='#e8452c';S.hist.forEach(([v,hit],i)=>{if(hit){c.beginPath();c.arc(w-(n-i)*dx,y(v),4,0,7);c.fill()}});
+}
+new ResizeObserver(draw).observe(g);
+
+function next(fn){vid.requestVideoFrameCallback?vid.requestVideoFrameCallback(fn):requestAnimationFrame(()=>fn(0,null))}
+function liveFrame(){if(!S.run||S.mode!=='live')return;step(performance.now()/1000,'live');next(liveFrame)}
+
+async function wake(){try{if(navigator.wakeLock)S.lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(S.run&&document.visibilityState==='visible')wake()});
+function audio(){try{if(!S.ac)S.ac=new (window.AudioContext||window.webkitAudioContext)();S.ac.resume()}catch(e){}}
+
+function status(t){$('st').textContent=t}
+function showMsg(t){msg.textContent=t;msg.hidden=!t}
+
+async function startLive(){
+  audio();
+  if(!S.stream){
+    try{
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('none');
+      S.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:60}}});
+    }catch(e){
+      showMsg('A câmera foi bloqueada nesta janela. Dentro do app Claude as páginas não recebem acesso à câmera. Use "Analisar vídeo gravado" ou abra o arquivo HTML direto no navegador.');
+      status('Câmera indisponível');return;
+    }
+  }
+  vid.removeAttribute('src');vid.srcObject=S.stream;
+  try{await vid.play()}catch(e){}
+  showMsg('');S.base=null;S.hist=[];S.run=true;S.last=-1e9;
+  if(!S.t0){S.t0=Date.now();save()}
+  status('Contando… dispare o flash');wake();next(liveFrame);
+}
+function stopLive(){S.run=false;status('Pausado');try{S.lock&&S.lock.release()}catch(e){}S.lock=null}
+
+function ask(q,yes){$('dq').textContent=q;$('dlg').hidden=false;$('dy').onclick=()=>{$('dlg').hidden=true;yes()};$('dn').onclick=()=>{$('dlg').hidden=true}}
+function clear(){S.count=0;S.log=[];S.t0=S.run?Date.now():null;S.last=-1e9;$('el').textContent='0:00';save();render()}
+
+$('go').onclick=startLive;
+$('stop').onclick=stopLive;
+$('plus').onclick=()=>{audio();add(performance.now()/1000,'live',true)};
+$('minus').onclick=()=>{if(!S.count)return;S.log.pop();S.count--;save();render()};
+$('reset').onclick=()=>ask('Zerar a contagem e apagar o registro?',clear);
+
+function setMode(m){
+  S.mode=m;$('tLive').setAttribute('aria-pressed',m==='live');$('tVid').setAttribute('aria-pressed',m==='video');
+  $('pLive').hidden=m!=='live';$('pVid').hidden=m!=='video';
+  if(m==='video'){stopLive();status('Pronto para analisar');showMsg('Escolha um vídeo do teste.')}
+  else{vid.pause();status(S.run?'Contando…':'Parado');showMsg(S.stream?'':'Toque em "Iniciar contagem".')}
+}
+$('tLive').onclick=()=>setMode('live');
+$('tVid').onclick=()=>setMode('video');
+
+let vurl=null;
+function vFrame(now,md){
+  if(S.mode!=='video'||vid.paused||vid.ended)return;
+  if(md){if(S.pf!=null&&md.presentedFrames-S.pf>1)S.skip+=md.presentedFrames-S.pf-1;S.pf=md.presentedFrames}
+  step(md?md.mediaTime:vid.currentTime,'video');
+  if(vid.duration)$('bar').style.width=(vid.currentTime/vid.duration*100)+'%';
+  $('el').textContent=fmtT(vid.currentTime);
+  next(vFrame);
+}
+function vDone(){
+  $('bar').style.width='100%';
+  status('Análise concluída');
+  $('vnote').textContent='Resultado: '+S.count+' flashes em '+fmtT(vid.duration||0)+'.'+(S.skip?' Atenção: '+S.skip+' quadros pulados durante a análise; refaça em 1x para mais precisão.':' Nenhum quadro pulado.');
+}
+$('file').onchange=()=>{
+  const f=$('file').files[0];if(!f)return;
+  const run=async()=>{
+    audio();clear();
+    if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(f);
+    vid.srcObject=null;vid.src=vurl;vid.muted=true;
+    S.base=null;S.hist=[];S.pf=null;S.skip=0;S.last=-1e9;$('bar').style.width='0';
+    vid.onended=vDone;
+    try{await vid.play()}catch(e){showMsg('Não consegui abrir este vídeo.');return}
+    vid.playbackRate=+$('rate').value;
+    showMsg('');status('Analisando vídeo…');$('vnote').textContent='Analisando '+f.name+'…';
+    next(vFrame);
+  };
+  S.count?ask('A análise zera a contagem atual ('+S.count+'). Continuar?',run):run();
+  $('file').value='';
+};
+$('rate').onchange=()=>{vid.playbackRate=+$('rate').value};
+$('vstop').onclick=()=>{if(S.mode==='video'&&vid.src){vid.pause();status('Análise interrompida em '+fmtT(vid.currentTime))}};
+
+$('copy').onclick=async()=>{
+  const csv='n;hora;tempo_video;intervalo_s;origem\n'+S.log.map(e=>[e.n,clock(e.at),e.vt!=null?fmtT(e.vt):'',e.dt!=null?e.dt.toFixed(2).replace('.',','):'',e.man?'manual':e.vt!=null?'video':'camera'].join(';')).join('\n');
+  try{await navigator.clipboard.writeText(csv);$('copied').textContent='Registro copiado.'}catch(e){$('copied').textContent='Não foi possível copiar aqui.'}
+};
+
+const sv=()=>{$('sensV').textContent=$('sens').value;$('gapV').textContent=(+$('gap').value/1000).toFixed(2).replace('.',',')+' s';draw()};
+$('sens').oninput=sv;$('gap').oninput=sv;sv();
+
+load();render();
+if(S.count)status('Contagem salva: '+S.count+'. Toque em Iniciar para continuar.');
+}
+</script>
+</body></html>
